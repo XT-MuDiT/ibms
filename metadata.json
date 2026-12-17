@@ -1,0 +1,6 @@
+{
+  "name": "IBMS",
+  "description": "Inventory & Billing Management System for wholesale grocery, FMCG & tobacco distribution with dynamic 1-4 level units, supplier route dues, Vyapar-style PDF invoices, customer/supplier khata, AI forecasts, and boss-verified staff permissions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

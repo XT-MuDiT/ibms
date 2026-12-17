@@ -1,0 +1,359 @@
+{
+  "entities": {
+    "BusinessProfile": {
+      "description": "Shop profile, shop code, boss PIN lock, language, bill counters, training mode, owner signature, and item code category ranges",
+      "properties": {
+        "userId": "string",
+        "shopCode": "string",
+        "bossPin": "string",
+        "bossEmail": "string",
+        "bossPasswordHash": "string",
+        "businessName": "string",
+        "ownerName": "string",
+        "businessAddress": "string",
+        "businessCategory": "string",
+        "gstNumber": "string",
+        "mobileNumber": "string",
+        "upiId": "string",
+        "signatureStrokes": "string",
+        "language": "EN | HI | HINGLISH",
+        "itemCodeRanges": "list<string>",
+        "trainingModeEnabled": "boolean",
+        "billCounterSale": "int",
+        "billCounterPurchase": "int",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "ShopCodeEntry": {
+      "description": "Publicly resolvable 6-character shop code mapping to owner workspace UID for 3rd-person staff sign-up",
+      "properties": {
+        "ownerUid": "string",
+        "businessName": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "Product": {
+      "description": "Wholesale product with dynamic 1-4 level units, tier MRP/CP/SP pricing, item code, barcode, and stock",
+      "properties": {
+        "userId": "string",
+        "name": "string",
+        "sku": "string",
+        "itemCode": "int",
+        "category": "string",
+        "supplierName": "string",
+        "barcode": "string",
+        "unitLevels": "int (1..4)",
+        "unit1Name": "string",
+        "unit2Name": "string",
+        "unit3Name": "string",
+        "unit4Name": "string",
+        "unit1PerUnit2": "int",
+        "unit2PerUnit3": "int",
+        "unit3PerUnit4": "int",
+        "weightMinGrams": "int (1..1000)",
+        "stockTotalPieces": "int",
+        "openingStockPieces": "int",
+        "lowStockThresholdPieces": "int",
+        "lowStockAlertLevel": "int (1..4)",
+        "mrp1": "number",
+        "cp1": "number",
+        "sp1": "number",
+        "mrp2": "number",
+        "cp2": "number",
+        "sp2": "number",
+        "mrp3": "number",
+        "cp3": "number",
+        "sp3": "number",
+        "mrp4": "number",
+        "cp4": "number",
+        "sp4": "number",
+        "totalSoldPieces": "int",
+        "totalRevenue": "number",
+        "totalProfit": "number",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "BusinessTransaction": {
+      "description": "Sale or Purchase bill with bill number, bill date, credit days, due date, payment mode, status, and line items JSON",
+      "properties": {
+        "userId": "string",
+        "type": "SALE | PURCHASE",
+        "billNumber": "string",
+        "billDateMs": "int",
+        "creditDays": "int",
+        "dueDateMs": "int",
+        "partyId": "string",
+        "partyName": "string",
+        "paymentMode": "CASH | CHEQUE | MONEY_TRANSFER | UPI | UDHAR | PARTIAL",
+        "paymentStatus": "PAID | PENDING | PARTIAL",
+        "totalAmount": "number",
+        "paidAmount": "number",
+        "udharAmount": "number",
+        "couponAmount": "number",
+        "couponNote": "string",
+        "excessAdvanceAmount": "number",
+        "totalProfit": "number",
+        "staffName": "string",
+        "note": "string",
+        "itemsSummary": "string",
+        "lineItemsJson": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "CashbookEntry": {
+      "description": "Cashbook (Galla) inflow or outflow entry",
+      "properties": {
+        "userId": "string",
+        "type": "IN | OUT",
+        "amount": "number",
+        "mode": "CASH | CHEQUE | MONEY_TRANSFER | UPI | BANK",
+        "category": "string",
+        "description": "string",
+        "staffName": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "KhataParty": {
+      "description": "Customer or Supplier account with weekly route day and net credit balance",
+      "properties": {
+        "userId": "string",
+        "name": "string",
+        "phone": "string",
+        "partyType": "CUSTOMER | SUPPLIER",
+        "routeDay": "string",
+        "balance": "number",
+        "address": "string",
+        "gstNumber": "string",
+        "lastNote": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "KhataEntry": {
+      "description": "Udhar / credit ledger movement for a party",
+      "properties": {
+        "userId": "string",
+        "partyId": "string",
+        "partyName": "string",
+        "entryType": "UDHAR_GIVEN | PAYMENT_RECEIVED | CREDIT_TAKEN | PAYMENT_PAID",
+        "amount": "number",
+        "note": "string",
+        "staffName": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "StaffMember": {
+      "description": "Boss and staff operators with authUid, email/password hash, boss verification status, granular screen access list, and monthly days-based salary tracking",
+      "properties": {
+        "userId": "string",
+        "authUid": "string",
+        "name": "string",
+        "email": "string",
+        "phone": "string",
+        "role": "string",
+        "pin": "string",
+        "passwordHash": "string",
+        "verificationStatus": "APPROVED | PENDING | REJECTED",
+        "allowedScreens": "list<string>",
+        "isActive": "boolean",
+        "monthlySalary": "number",
+        "salaryStartDateMs": "int",
+        "absentDays": "int",
+        "linkedPartyId": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "StaffAttendanceRecord": {
+      "description": "Daily staff attendance exception record (auto-present default; stores PRESENT, ABSENT, HALF_DAY, PAID_LEAVE)",
+      "properties": {
+        "userId": "string",
+        "staffId": "string",
+        "dateKey": "string",
+        "dateMs": "int",
+        "status": "PRESENT | ABSENT | HALF_DAY | PAID_LEAVE",
+        "note": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "ShopDocument": {
+      "description": "Boss-only synced cloud vault storing compressed shop papers, GST certificates, licenses, and PDFs",
+      "properties": {
+        "userId": "string",
+        "title": "string",
+        "category": "GST | LICENSE | RENT_AGREEMENT | SUPPLIER_DEAL | INVOICE_COPY | ID_PROOF | OTHER",
+        "fileName": "string",
+        "mimeType": "string",
+        "fileSizeBytes": "int",
+        "fileBase64": "string",
+        "expiryDateMs": "int",
+        "notes": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "StaffExpenseEntry": {
+      "description": "Per-staff cash advance, mobile recharge, shop goods taken, misc expense, or cycle settlement entry",
+      "properties": {
+        "userId": "string",
+        "staffId": "string",
+        "staffName": "string",
+        "entryType": "ADVANCE | RECHARGE | GOODS | EXPENSE | SETTLEMENT",
+        "amount": "number",
+        "note": "string",
+        "entryDateMs": "int",
+        "settled": "boolean",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UnitTemplate": {
+      "description": "Reusable 1-4 level unit hierarchy preset for quick product creation",
+      "properties": {
+        "userId": "string",
+        "name": "string",
+        "unitLevels": "int (1..4)",
+        "unit1Name": "string",
+        "unit2Name": "string",
+        "unit3Name": "string",
+        "unit4Name": "string",
+        "unit1PerUnit2": "int",
+        "unit2PerUnit3": "int",
+        "unit3PerUnit4": "int",
+        "defaultAlertLevel": "int (1..4)",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "PaymentCollection": {
+      "description": "Verified or manual UPI QR collection entry linked to a bill or standalone counter receipt",
+      "properties": {
+        "userId": "string",
+        "transactionId": "string",
+        "billNumber": "string",
+        "partyName": "string",
+        "amount": "number",
+        "sourceApp": "GPAY_BUSINESS | PHONEPE_BUSINESS | PAYTM_BUSINESS | BHIM | BANK_UPI | UPI_QR",
+        "verificationMode": "AUTO_LISTENER | MANUAL",
+        "referenceNote": "string",
+        "collectedAtMs": "int",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "StockExchangeEntry": {
+      "description": "Bidirectional B2B stock borrow/lend ledger with counterparty shop and goods/cash settlement",
+      "properties": {
+        "userId": "string",
+        "direction": "TAKEN_FROM_OTHER | GIVEN_TO_OTHER",
+        "counterpartyShopName": "string",
+        "counterpartyPhone": "string",
+        "productId": "string",
+        "productName": "string",
+        "itemCode": "int",
+        "unitLevel": "int",
+        "unitName": "string",
+        "quantity": "int",
+        "piecesPerUnit": "int",
+        "totalPieces": "int",
+        "settledPieces": "int",
+        "unitValueInr": "number",
+        "totalValueInr": "number",
+        "settledCashInr": "number",
+        "status": "OPEN | PARTIAL | SETTLED_GOODS | SETTLED_CASH",
+        "exchangeDateMs": "int",
+        "dueDateMs": "int",
+        "notes": "string",
+        "itemsSummary": "string",
+        "itemsJson": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "ReturnNote": {
+      "description": "Credit Note (SALES_RETURN) and Debit Note (PURCHASE_RETURN) with atomic stock and Khata/Cashbook adjustment",
+      "properties": {
+        "userId": "string",
+        "noteType": "SALES_RETURN | PURCHASE_RETURN",
+        "noteNumber": "string",
+        "linkedTxnId": "string",
+        "linkedBillNumber": "string",
+        "partyId": "string",
+        "partyName": "string",
+        "refundMode": "KHATA_ADJUST | CASH | UPI | BANK",
+        "totalAmount": "number",
+        "noteDateMs": "int",
+        "reason": "string",
+        "staffName": "string",
+        "itemsSummary": "string",
+        "lineItemsJson": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "FinanceVaultItem": {
+      "description": "Boss-only secure vault for shop owner bank accounts, credit cards, debit cards, PINs, CVVs, and billing cycles",
+      "properties": {
+        "userId": "string",
+        "itemType": "BANK_ACCOUNT | CREDIT_CARD | DEBIT_CARD",
+        "institutionName": "string",
+        "holderName": "string",
+        "numberOrAccount": "string",
+        "ifscOrExpiry": "string",
+        "branchOrCvv": "string",
+        "pinCode": "string",
+        "upiId": "string",
+        "creditLimit": "number",
+        "billingDay": "int",
+        "dueDay": "int",
+        "notes": "string",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "CouponBatch": {
+      "description": "Cash coupon scheme batch with face value, count, serial prefix, and per-serial checked checklist",
+      "properties": {
+        "userId": "string",
+        "title": "string",
+        "faceValueInr": "number",
+        "couponCount": "int",
+        "serialPrefix": "string",
+        "startSerial": "int",
+        "checkedIndicesJson": "string",
+        "notes": "string",
+        "staffName": "string",
+        "countedAtMs": "int",
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    }
+  },
+  "collections": {
+    "shopCodes/{code}": "ShopCodeEntry",
+    "users/{userId}": "BusinessProfile",
+    "users/{userId}/memberLinks/{memberUid}": "StaffMember",
+    "users/{userId}/products/{productId}": "Product",
+    "users/{userId}/transactions/{transactionId}": "BusinessTransaction",
+    "users/{userId}/cashbook/{entryId}": "CashbookEntry",
+    "users/{userId}/parties/{partyId}": "KhataParty",
+    "users/{userId}/khataEntries/{entryId}": "KhataEntry",
+    "users/{userId}/staff/{staffId}": "StaffMember",
+    "users/{userId}/staffAttendance/{attendanceId}": "StaffAttendanceRecord",
+    "users/{userId}/staffExpenses/{expenseId}": "StaffExpenseEntry",
+    "users/{userId}/shopDocuments/{docId}": "ShopDocument",
+    "users/{userId}/unitTemplates/{templateId}": "UnitTemplate",
+    "users/{userId}/paymentCollections/{collectionId}": "PaymentCollection",
+    "users/{userId}/stockExchanges/{exchangeId}": "StockExchangeEntry",
+    "users/{userId}/returnNotes/{noteId}": "ReturnNote",
+    "users/{userId}/financeVault/{itemId}": "FinanceVaultItem",
+    "users/{userId}/couponBatches/{batchId}": "CouponBatch"
+  }
+}

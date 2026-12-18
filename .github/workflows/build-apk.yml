@@ -25,7 +25,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # The runner already ships with the Android SDK; only the licences need accepting so Gradle can fetch missing parts.
+      - name: Accept Android SDK licences
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
 

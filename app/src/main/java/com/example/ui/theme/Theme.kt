@@ -55,74 +55,73 @@ data class IbmsPalette(
 
 val LightIbmsPalette = IbmsPalette(
     isDark = false,
-    canvas = Color(0xFFF8FAFF),
+    canvas = Color(0xFFF5F1E8),
     card = Color(0xFFFFFFFF),
     cardGlass = Color(0xF6FFFFFF),
-    cardMuted = Color(0xFFF1F5FF),
-    border = Color(0xFFDDE5F7),
-    textPrimary = Color(0xFF0F172A),
-    textSecondary = Color(0xFF334155),
-    heroStart = Color(0xFF0F172A),
-    heroMid = Color(0xFF1E2952),
-    heroEnd = Color(0xFF311E5E),
+    cardMuted = Color(0xFFEFEADF),
+    border = Color(0xFFDDD6C6),
+    textPrimary = Color(0xFF14201A),
+    textSecondary = Color(0xFF3C4A41),
+    heroStart = Color(0xFF14201A),
+    heroMid = Color(0xFF1B2B22),
+    heroEnd = Color(0xFF24382C),
     paperBg = ThermalPaperLight,
     paperBorder = ThermalPaperBorderLight,
     navBarBg = Color(0xF8FFFFFF),
-    navBarBorder = Color(0xFFD9E3F8),
-    accentPurple = Color(0xFF6D28D9),
-    accentBlue = Color(0xFF2563EB),
-    accentPink = Color(0xFF9333EA),
-    accentEmerald = Color(0xFF059669),
-    accentAmber = Color(0xFFD97706),
-    accentRose = Color(0xFFDC2626),
-    accentCyan = Color(0xFF0284C7),
-    mintInk = Color(0xFF059669),
-    goldAccent = Color(0xFFB45309),
-    gradientStart = Color(0x2060A5FA),
-    gradientEnd = Color(0x1E8B5CF6)
+    navBarBorder = Color(0xFFDDD6C6),
+    accentPurple = Color(0xFFB85A0B),   // Nova primary (deep saffron, white text passes AA)
+    accentBlue = Color(0xFF2B6E8F),
+    accentPink = Color(0xFF9A5800),
+    accentEmerald = Color(0xFF08794F),
+    accentAmber = Color(0xFFB45309),
+    accentRose = Color(0xFFC2321F),
+    accentCyan = Color(0xFF0F7C8F),
+    mintInk = Color(0xFF08794F),
+    goldAccent = Color(0xFF9A5800),
+    gradientStart = Color(0x20FFB02E),
+    gradientEnd = Color(0x1E46E0A0)
 )
 
 val DarkIbmsPalette = IbmsPalette(
     isDark = true,
     canvas = DarkCanvas,
     card = DarkSurface,
-    cardGlass = Color(0xF50E1118),
+    cardGlass = Color(0xF5151D18),
     cardMuted = DarkSurfaceElevated,
     border = DarkBorder,
     textPrimary = DarkTextPrimary,
     textSecondary = DarkTextSecondary,
-    heroStart = Color(0xFF05070B),
-    heroMid = Color(0xFF101526),
-    heroEnd = Color(0xFF1B1230),
+    heroStart = Color(0xFF0B120D),
+    heroMid = Color(0xFF142019),
+    heroEnd = Color(0xFF1B2E22),
     paperBg = ThermalPaperDark,
     paperBorder = ThermalPaperBorderDark,
-    navBarBg = Color(0xF7080A0F),
-    navBarBorder = Color(0xFF282E3E),
-    accentPurple = Color(0xFF8B5CF6),
-    accentBlue = Color(0xFF60A5FA),
-    accentPink = Color(0xFFC084FC),
-    accentEmerald = Color(0xFF34D399),
-    accentAmber = Color(0xFFFBBF24),
-    accentRose = Color(0xFFFB7185),
-    accentCyan = Color(0xFF38BDF8),
-    mintInk = Color(0xFF34D399),
-    goldAccent = Color(0xFFFBBF24),
-    gradientStart = Color(0x1A60A5FA),
-    gradientEnd = Color(0x1A8B5CF6)
+    navBarBg = Color(0xF7151D18),
+    navBarBorder = Color(0xFF2A372F),
+    accentPurple = Color(0xFFD9730D),   // Nova primary on dark
+    accentBlue = Color(0xFF6FB3D2),
+    accentPink = Color(0xFFF5B83A),
+    accentEmerald = Color(0xFF46E0A0),
+    accentAmber = Color(0xFFFFB02E),
+    accentRose = Color(0xFFFF7A6B),
+    accentCyan = Color(0xFF4CC9DC),
+    mintInk = Color(0xFF46E0A0),
+    goldAccent = Color(0xFFFFB02E),
+    gradientStart = Color(0x1AFFB02E),
+    gradientEnd = Color(0x1A46E0A0)
 )
 
 val LocalIbmsPalette = staticCompositionLocalOf { LightIbmsPalette }
 
 private val IbmsShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp)
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp)
 )
 
 /**
- * Light mode: Crisp White with Light Transparent Blue & Light Transparent Purple gradient washes.
- * Dark mode: Bold Black (#000000) with crisp deep edge gradients and high-contrast Ink.
- * Synchronizes crossfade alpha & base lerp over 220ms for seamless theme transitions.
+ * Nova background: a flat warm-paper (light) or night-green (dark) canvas, cross-faded over 220ms on theme change.
+ * The old blue/purple mesh washes were removed on purpose; the function name is kept so no caller changes.
  */
 fun Modifier.auroraMeshBackground(isDark: Boolean): Modifier = composed {
     val darkProgress by animateFloatAsState(
@@ -131,75 +130,7 @@ fun Modifier.auroraMeshBackground(isDark: Boolean): Modifier = composed {
         label = "theme_mesh_progress"
     )
     this.drawBehind {
-        val lightAlpha = (1f - darkProgress).coerceIn(0f, 1f)
-        val darkAlpha = darkProgress.coerceIn(0f, 1f)
-        val baseColor = lerp(
-            Color(0xFFFFFFFF),
-            DarkCanvas,
-            darkAlpha
-        )
-        drawRect(color = baseColor)
-
-        if (lightAlpha > 0.01f) {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0x1F60A5FA).copy(alpha = 0.12f * lightAlpha),
-                        Color(0x09FFFFFF).copy(alpha = 0.04f * lightAlpha),
-                        Color(0x1C8B5CF6).copy(alpha = 0.11f * lightAlpha)
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, size.height)
-                )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x2860A5FA).copy(alpha = 0.16f * lightAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.14f, size.height * 0.08f),
-                    radius = size.width * 0.85f
-                ),
-                radius = size.width * 0.85f,
-                center = Offset(size.width * 0.14f, size.height * 0.08f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x248B5CF6).copy(alpha = 0.14f * lightAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.24f),
-                    radius = size.width * 0.78f
-                ),
-                radius = size.width * 0.78f,
-                center = Offset(size.width * 0.88f, size.height * 0.24f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x1A60A5FA).copy(alpha = 0.10f * lightAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.24f, size.height * 0.85f),
-                    radius = size.width * 0.72f
-                ),
-                radius = size.width * 0.72f,
-                center = Offset(size.width * 0.24f, size.height * 0.85f)
-            )
-        }
-        if (darkAlpha > 0.01f) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x1760A5FA).copy(alpha = 0.09f * darkAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.15f, size.height * 0.07f),
-                    radius = size.width * 0.75f
-                ),
-                radius = size.width * 0.75f,
-                center = Offset(size.width * 0.15f, size.height * 0.07f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x188B5CF6).copy(alpha = 0.09f * darkAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.22f),
-                    radius = size.width * 0.70f
-                ),
-                radius = size.width * 0.70f,
-                center = Offset(size.width * 0.88f, size.height * 0.22f)
-            )
-        }
+        drawRect(color = lerp(Color(0xFFF5F1E8), DarkCanvas, darkProgress.coerceIn(0f, 1f)))
     }
 }
 
@@ -255,16 +186,16 @@ fun IbmsTheme(
         darkColorScheme(
             primary = animatedPalette.accentPurple,
             onPrimary = Color.White,
-            primaryContainer = Color(0xFF1F1638),
-            onPrimaryContainer = Color(0xFFEDE9FE),
+            primaryContainer = Color(0xFF3A2305),
+            onPrimaryContainer = Color(0xFFFFE2B8),
             secondary = animatedPalette.accentBlue,
-            onSecondary = Color(0xFF041329),
-            secondaryContainer = Color(0xFF111C33),
-            onSecondaryContainer = Color(0xFFDBEAFE),
+            onSecondary = Color(0xFF06141C),
+            secondaryContainer = Color(0xFF14262E),
+            onSecondaryContainer = Color(0xFFD3ECF8),
             tertiary = animatedPalette.accentAmber,
             onTertiary = Color(0xFF281A04),
-            tertiaryContainer = Color(0xFF291F0D),
-            onTertiaryContainer = Color(0xFFFDE68A),
+            tertiaryContainer = Color(0xFF2A2314),
+            onTertiaryContainer = Color(0xFFFFEBC2),
             background = animatedPalette.canvas,
             onBackground = animatedPalette.textPrimary,
             surface = animatedPalette.card,
@@ -274,24 +205,24 @@ fun IbmsTheme(
             outline = animatedPalette.border,
             outlineVariant = animatedPalette.border,
             error = animatedPalette.accentRose,
-            onError = Color(0xFF2D0A12),
-            errorContainer = Color(0xFF2E1219),
-            onErrorContainer = Color(0xFFFDE2E7)
+            onError = Color(0xFF2A0A06),
+            errorContainer = Color(0xFF2E1612),
+            onErrorContainer = Color(0xFFFFDAD4)
         )
     } else {
         lightColorScheme(
             primary = animatedPalette.accentPurple,
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFEDE9FE),
-            onPrimaryContainer = Color(0xFF4C1D95),
+            primaryContainer = Color(0xFFFFE9CC),
+            onPrimaryContainer = Color(0xFF5A2A02),
             secondary = animatedPalette.accentBlue,
             onSecondary = Color.White,
-            secondaryContainer = Color(0xFFDBEAFE),
-            onSecondaryContainer = Color(0xFF1E3A8A),
+            secondaryContainer = Color(0xFFD9ECF5),
+            onSecondaryContainer = Color(0xFF123A4D),
             tertiary = animatedPalette.accentAmber,
             onTertiary = Color.White,
-            tertiaryContainer = Color(0xFFFEF3C7),
-            onTertiaryContainer = Color(0xFF78350F),
+            tertiaryContainer = Color(0xFFFBEBC8),
+            onTertiaryContainer = Color(0xFF5A3A06),
             background = animatedPalette.canvas,
             onBackground = animatedPalette.textPrimary,
             surface = animatedPalette.card,
@@ -302,8 +233,8 @@ fun IbmsTheme(
             outlineVariant = animatedPalette.border,
             error = animatedPalette.accentRose,
             onError = Color.White,
-            errorContainer = Color(0xFFFEF2F2),
-            onErrorContainer = Color(0xFFDC2626)
+            errorContainer = Color(0xFFFDEBE8),
+            onErrorContainer = Color(0xFF8A1F10)
         )
     }
 

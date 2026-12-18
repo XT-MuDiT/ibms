@@ -982,7 +982,7 @@ private fun ThemeStudioPreviewCard(
                     Icon(
                         imageVector = if (isDarkPreview) Icons.Default.DarkMode else Icons.Default.LightMode,
                         contentDescription = title,
-                        tint = if (isDarkPreview) Color(0xFFFBBF24) else Color(0xFF6D28D9),
+                        tint = if (isDarkPreview) Color(0xFFFFB02E) else Color(0xFFB85A0B),
                         modifier = Modifier.size(20.dp)
                     )
                     if (selected) {
@@ -1015,14 +1015,14 @@ private fun ThemeStudioPreviewCard(
                             .weight(1f)
                             .height(5.dp)
                             .clip(RoundedCornerShape(99.dp))
-                            .background(if (isDarkPreview) Color(0xFF60A5FA) else Color(0xFF2563EB))
+                            .background(if (isDarkPreview) Color(0xFF6FB3D2) else Color(0xFF2B6E8F))
                     )
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .height(5.dp)
                             .clip(RoundedCornerShape(99.dp))
-                            .background(if (isDarkPreview) Color(0xFFA78BFA) else Color(0xFF7C3AED))
+                            .background(if (isDarkPreview) Color(0xFFF29B1D) else Color(0xFFD9730D))
                     )
                     Box(
                         modifier = Modifier

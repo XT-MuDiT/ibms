@@ -188,7 +188,7 @@ fun FintechSuccessOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(FintechNavy.copy(alpha = 0.72f))
+                .background(androidx.compose.ui.graphics.Color(0xB80D130F))
                 .clickable(onClick = onDismiss)
                 .testTag("fintech_success_overlay"),
             contentAlignment = Alignment.Center
@@ -239,73 +239,12 @@ fun FintechSuccessOverlay(
                             )
                         }
 
-                        Box(
-                            modifier = Modifier.size(120.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            JsonVectorAnimation(
-                                rawJsonRes = com.example.R.raw.anim_success_wave,
-                                centerVectorRes = null,
-                                size = 120.dp
-                            )
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val center = Offset(size.width / 2f, size.height / 2f)
-                                val maxR = size.minDimension / 2f
-                                val r1 = maxR * (0.55f + 0.45f * rippleProgress.value)
-                                val a1 = (1f - rippleProgress.value).coerceIn(0f, 1f) * 0.35f
-                                drawCircle(
-                                    color = FintechEmeraldBright.copy(alpha = a1),
-                                    radius = r1,
-                                    center = center
-                                )
-                                val r2 = maxR * (0.42f + 0.35f * rippleProgress.value)
-                                val a2 = (1f - rippleProgress.value * 0.7f).coerceIn(0f, 1f) * 0.25f
-                                drawCircle(
-                                    color = FintechEmerald.copy(alpha = a2),
-                                    radius = r2,
-                                    center = center
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .scale(circleScale.value)
-                                    .clip(CircleShape)
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(FintechEmerald, FintechEmeraldBright)
-                                        )
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Canvas(modifier = Modifier.size(34.dp)) {
-                                    val fullPath = Path().apply {
-                                        moveTo(size.width * 0.16f, size.height * 0.52f)
-                                        lineTo(size.width * 0.42f, size.height * 0.78f)
-                                        lineTo(size.width * 0.86f, size.height * 0.24f)
-                                    }
-                                    val measure = PathMeasure()
-                                    measure.setPath(fullPath, false)
-                                    val partialPath = Path()
-                                    measure.getSegment(
-                                        0f,
-                                        measure.length * checkProgress.value,
-                                        partialPath,
-                                        true
-                                    )
-                                    drawPath(
-                                        path = partialPath,
-                                        color = Color.White,
-                                        style = Stroke(
-                                            width = 4.2.dp.toPx(),
-                                            cap = StrokeCap.Round,
-                                            join = StrokeJoin.Round
-                                        )
-                                    )
-                                }
-                            }
-                        }
+                        // Nova: one Lottie (ring + tick + saffron/mint burst) replaces the old hand-drawn circle, ripple and tick.
+                        com.example.ui.nova.NovaLottie(
+                            rawRes = com.example.ui.nova.NovaAnimations.Success,
+                            size = 140.dp,
+                            iterations = 1
+                        )
 
                         Surface(
                             color = FintechEmeraldTint,

@@ -817,10 +817,10 @@ fun CredAnimatedLoadingScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
             modifier = Modifier.padding(32.dp)
         ) {
-            JsonVectorAnimation(
-                rawJsonRes = com.example.R.raw.anim_vault_orbit,
-                centerVectorRes = com.example.R.drawable.ic_hero_vault,
-                size = 128.dp
+            // Nova: three bouncing saffron dots (res/raw/nova_loading.json) instead of the old blue/purple orbit.
+            com.example.ui.nova.NovaLottie(
+                rawRes = com.example.ui.nova.NovaAnimations.Loading,
+                size = 112.dp
             )
 
             Column(
@@ -1924,7 +1924,7 @@ fun BarcodeScannerScreen(
                 // Luminous Aurora Corner Brackets
                 val cornerLen = 44f
                 val bracketBrush = Brush.linearGradient(
-                    listOf(Color(0xFFA78BFA), Color(0xFF34D399), Color(0xFF60A5FA))
+                    listOf(Color(0xFFFFB02E), Color(0xFF46E0A0), Color(0xFF6FB3D2))
                 )
                 val stroke = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 // Top-Left

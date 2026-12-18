@@ -8,22 +8,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-// Signature Trio: Bricolage Grotesque (Display) + Manrope (Body/UI) + JetBrains Mono (Currency/Data)
-val BricolageDisplayFamily = FontFamily(
-    Font(R.font.bricolage_grotesque, FontWeight.Normal),
-    Font(R.font.bricolage_grotesque, FontWeight.Medium),
-    Font(R.font.bricolage_grotesque, FontWeight.SemiBold),
-    Font(R.font.bricolage_grotesque, FontWeight.Bold),
-    Font(R.font.bricolage_grotesque, FontWeight.ExtraBold)
+// Nova typography: Baloo 2 (display, Indian-script friendly) + Hind (body, Latin + Devanagari) + JetBrains Mono (numbers)
+val NovaDisplayFamily = FontFamily(
+    Font(R.font.baloo2_medium, FontWeight.Normal),
+    Font(R.font.baloo2_medium, FontWeight.Medium),
+    Font(R.font.baloo2_semibold, FontWeight.SemiBold),
+    Font(R.font.baloo2_bold, FontWeight.Bold),
+    Font(R.font.baloo2_extrabold, FontWeight.ExtraBold)
 )
 
-val ManropeBodyFamily = FontFamily(
-    Font(R.font.manrope, FontWeight.Normal),
-    Font(R.font.manrope, FontWeight.Medium),
-    Font(R.font.manrope, FontWeight.SemiBold),
-    Font(R.font.manrope, FontWeight.Bold),
-    Font(R.font.manrope, FontWeight.ExtraBold)
+val NovaBodyFamily = FontFamily(
+    Font(R.font.hind_regular, FontWeight.Normal),
+    Font(R.font.hind_medium, FontWeight.Medium),
+    Font(R.font.hind_semibold, FontWeight.SemiBold),
+    Font(R.font.hind_bold, FontWeight.Bold),
+    Font(R.font.hind_bold, FontWeight.ExtraBold)
 )
+
+// Old names kept so every existing screen picks up the new fonts without edits
+val BricolageDisplayFamily = NovaDisplayFamily
+val ManropeBodyFamily = NovaBodyFamily
 
 val JetBrainsMonoFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.Normal),

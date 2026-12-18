@@ -1,0 +1,653 @@
+package com.example.ui.nova
+
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.data.model.AppLanguage
+import com.example.data.model.BusinessTransaction
+import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NovaBodyFamily
+import com.example.ui.theme.NovaDisplayFamily
+import com.example.ui.util.formatCompactInr
+import com.example.ui.util.formatDateShort
+import com.example.ui.util.formatInr
+import com.example.ui.viewmodel.ChartBucketPoint
+import com.example.ui.viewmodel.DashboardPeriod
+import com.example.ui.viewmodel.DashboardSummary
+import kotlinx.coroutines.delay
+
+/**
+ * The new Home. Everything the old dashboard linked to is still reachable:
+ * the big tiles, the quick row and the "all features" grid call the same navigation callbacks.
+ * It only reads data that MainActivity already has (DashboardSummary + the transaction list).
+ */
+@Composable
+fun NovaHomeScreen(
+    shopName: String,
+    shopInitials: String,
+    operatorName: String,
+    isBoss: Boolean,
+    isDark: Boolean,
+    trainingMode: Boolean,
+    language: AppLanguage,
+    summary: DashboardSummary,
+    transactions: List<BusinessTransaction>,
+    onToggleTheme: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenProfile: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenBill: (BusinessTransaction) -> Unit,
+    onOpenSales: () -> Unit,
+    onOpenPurchase: () -> Unit,
+    onOpenCustomers: () -> Unit,
+    onOpenSuppliers: () -> Unit,
+    onOpenStock: () -> Unit,
+    onOpenCashbook: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenInsights: () -> Unit,
+    onOpenStaff: () -> Unit,
+    onOpenReturnNotes: () -> Unit,
+    onOpenStockExchange: () -> Unit,
+    onOpenCouponCounter: () -> Unit,
+    onOpenFinanceVault: () -> Unit,
+    onOpenShopDocuments: () -> Unit,
+    onOpenAiAssistant: () -> Unit,
+    onOpenPaymentCollections: () -> Unit,
+    onOpenUnitTemplates: () -> Unit,
+    onExportDesktopConsole: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val s = novaStringsFor(language)
+    val palette = LocalIbmsPalette.current
+    val recent = remember(transactions) {
+        transactions.sortedByDescending { it.effectiveBillDateMs() }.take(3)
+    }
+    val weekPoints = remember(summary.chartPoints) { summary.chartPoints.takeLast(7) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+    ) {
+        Spacer(Modifier.height(12.dp))
+
+        // ---- Header ----
+        Row(
+            modifier = Modifier.fillMaxWidth().novaRise(0),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(NovaSaffron)
+                    .clickable(role = Role.Button, onClick = onOpenProfile)
+                    .semantics { contentDescription = s.profile },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(shopInitials, color = NovaInk, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = s.greeting(operatorName),
+                    color = palette.textSecondary,
+                    fontFamily = NovaBodyFamily,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = shopName,
+                    color = palette.textPrimary,
+                    fontFamily = NovaDisplayFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 21.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            NovaIconButton(R.drawable.ic_nova_search, s.search, onOpenSearch)
+            NovaIconButton(if (isDark) R.drawable.ic_nova_sun else R.drawable.ic_nova_moon, s.themeToggle, onToggleTheme)
+        }
+
+        if (trainingMode) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = s.trainingOn,
+                color = palette.goldAccent,
+                fontFamily = NovaBodyFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.5.sp,
+                modifier = Modifier
+                    .novaRise(1)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(palette.goldAccent.copy(alpha = 0.14f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // ---- Hero: today's sales ----
+        val todaySales = rememberCountUp(summary.todaySalesTotal)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .novaRise(1)
+                .clip(RoundedCornerShape(30.dp))
+                .background(NovaSaffron)
+                .padding(20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(s.salesToday, color = NovaInk, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(
+                    text = "${s.bills} ${summary.todayBillsCount}",
+                    color = NovaInk,
+                    fontFamily = NovaBodyFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(NovaInk.copy(alpha = 0.14f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+            Text(
+                text = formatInr(todaySales),
+                color = NovaInk,
+                fontFamily = NovaDisplayFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 44.sp,
+                maxLines = 1
+            )
+            NovaSparkline(
+                values = weekPoints.map { it.sales },
+                color = NovaInk,
+                modifier = Modifier.fillMaxWidth().height(56.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroStat(s.profit, formatCompactInr(summary.todayProfitTotal), Modifier.weight(1f))
+                HeroStat(s.cashInHand, formatCompactInr(summary.cashInHand), Modifier.weight(1f))
+                HeroStat(s.fStock, formatCompactInr(summary.totalStockValue), Modifier.weight(1f))
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        // ---- Lena / Dena ----
+        Row(
+            modifier = Modifier.fillMaxWidth().novaRise(2),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            NovaCard(modifier = Modifier.weight(1f), onClick = onOpenCustomers) {
+                Text(s.toReceive, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp, maxLines = 1)
+                Text(
+                    formatCompactInr(summary.totalReceivable),
+                    color = palette.accentEmerald,
+                    fontFamily = NovaDisplayFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp,
+                    maxLines = 1
+                )
+                Text(s.partiesNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+            }
+            NovaCard(modifier = Modifier.weight(1f), onClick = onOpenSuppliers) {
+                Text(s.toPay, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp, maxLines = 1)
+                Text(
+                    formatCompactInr(summary.totalPayable),
+                    color = palette.accentRose,
+                    fontFamily = NovaDisplayFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp,
+                    maxLines = 1
+                )
+                Text(s.suppliersNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // ---- Quick actions ----
+        Row(
+            modifier = Modifier.fillMaxWidth().novaRise(3),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            QuickAction(R.drawable.ic_nova_bill, s.sheetSale, onOpenSales)
+            QuickAction(R.drawable.ic_nova_cart, s.sheetPurchase, onOpenPurchase)
+            QuickAction(R.drawable.ic_nova_pay, s.quickPayment, onOpenPaymentCollections)
+            QuickAction(R.drawable.ic_nova_book, s.cashInHand, onOpenCashbook)
+            QuickAction(R.drawable.ic_nova_undo, s.quickReturn, onOpenReturnNotes)
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // ---- Needs attention ----
+        val alerts = buildList<AlertRow> {
+            if (summary.lowStockCount > 0) add(AlertRow(palette.accentRose, s.lowStock(summary.lowStockCount), s.lowStockSub, onOpenStock))
+            if (summary.todayDueAlerts.isNotEmpty()) add(AlertRow(NovaSaffron, s.dueBills(summary.todayDueAlerts.size), s.dueBillsSub, onOpenSuppliers))
+            if (isBoss && summary.pendingStaffCount > 0) add(AlertRow(palette.accentBlue, s.staffPending(summary.pendingStaffCount), s.staffPendingSub, onOpenStaff))
+        }
+        NovaCard(modifier = Modifier.fillMaxWidth().novaRise(4), padding = 0.dp) {
+            Text(
+                s.attention,
+                color = palette.textPrimary,
+                fontFamily = NovaDisplayFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp)
+            )
+            if (alerts.isEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    NovaLottie(NovaAnimations.Success, size = 52.dp, iterations = 1)
+                    Column {
+                        Text(s.allGood, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(s.allGoodSub, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp)
+                    }
+                }
+            } else {
+                alerts.forEach { alert ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClick = alert.onClick)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(Modifier.size(10.dp).clip(RoundedCornerShape(99.dp)).background(alert.dot))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(alert.title, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(alert.sub, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp)
+                        }
+                        Icon(painterResource(R.drawable.ic_nova_chev), null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        // ---- This week ----
+        NovaCard(modifier = Modifier.fillMaxWidth().novaRise(5)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(if (summary.period == DashboardPeriod.WEEKLY) s.recentSales else s.recentTrend, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(formatCompactInr(weekPoints.sumOf { it.sales }), color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+            NovaBars(weekPoints)
+        }
+
+        Spacer(Modifier.height(22.dp))
+
+        // ---- Recent bills ----
+        Row(
+            modifier = Modifier.fillMaxWidth().novaRise(6),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(s.recentBills, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+            Text(
+                s.seeAll,
+                color = palette.goldAccent,
+                fontFamily = NovaBodyFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenHistory).padding(vertical = 8.dp)
+            )
+        }
+        if (recent.isEmpty()) {
+            NovaCard(modifier = Modifier.fillMaxWidth().novaRise(7)) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    NovaLottie(NovaAnimations.Empty, size = 96.dp)
+                    Text(s.noBills, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(s.noBillsSub, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp)
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                recent.forEachIndexed { i, txn ->
+                    RecentBillRow(txn, s.paid, s.due, s.purchaseTag, Modifier.novaRise(7 + i)) { onOpenBill(txn) }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        // ---- All features ----
+        Text(
+            s.allFeatures,
+            color = palette.textPrimary,
+            fontFamily = NovaDisplayFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 19.sp,
+            modifier = Modifier.novaRise(10)
+        )
+        Spacer(Modifier.height(10.dp))
+        val features = buildList<Feature> {
+            add(Feature(R.drawable.ic_nova_bill, s.fSales, onOpenSales))
+            add(Feature(R.drawable.ic_nova_cart, s.fPurchase, onOpenPurchase))
+            add(Feature(R.drawable.ic_nova_box, s.fStock, onOpenStock))
+            add(Feature(R.drawable.ic_nova_users, s.fCustomers, onOpenCustomers))
+            add(Feature(R.drawable.ic_nova_truck, s.fSuppliers, onOpenSuppliers))
+            add(Feature(R.drawable.ic_nova_book, s.fCashbook, onOpenCashbook))
+            add(Feature(R.drawable.ic_nova_chart, s.fReports, onOpenReports))
+            add(Feature(R.drawable.ic_nova_trend, s.fInsights, onOpenInsights))
+            if (isBoss) add(Feature(R.drawable.ic_nova_person, s.fStaff, onOpenStaff))
+            add(Feature(R.drawable.ic_nova_undo, s.fReturns, onOpenReturnNotes))
+            add(Feature(R.drawable.ic_nova_exchange, s.fExchange, onOpenStockExchange))
+            add(Feature(R.drawable.ic_nova_gift, s.fCoupons, onOpenCouponCounter))
+            add(Feature(R.drawable.ic_nova_qr, s.fUpi, onOpenPaymentCollections))
+            if (isBoss) add(Feature(R.drawable.ic_nova_lock, s.fVault, onOpenFinanceVault))
+            if (isBoss) add(Feature(R.drawable.ic_nova_file, s.fDocuments, onOpenShopDocuments))
+            add(Feature(R.drawable.ic_nova_spark, s.fAi, onOpenAiAssistant))
+            add(Feature(R.drawable.ic_nova_history, s.fHistory, onOpenHistory))
+            add(Feature(R.drawable.ic_nova_list, s.fTemplates, onOpenUnitTemplates))
+            if (isBoss) add(Feature(R.drawable.ic_nova_desk, s.fConsole, onExportDesktopConsole))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.novaRise(11)) {
+            features.chunked(3).forEach { rowItems ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowItems.forEach { f -> FeatureTile(f, Modifier.weight(1f)) }
+                    repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+
+        // Room for the floating bottom bar.
+        Spacer(Modifier.height(130.dp))
+    }
+}
+
+private data class AlertRow(val dot: Color, val title: String, val sub: String, val onClick: () -> Unit)
+private data class Feature(@DrawableRes val icon: Int, val label: String, val onClick: () -> Unit)
+
+@Composable
+internal fun NovaCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    padding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(palette.card)
+            .border(1.dp, palette.border, shape)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(padding),
+        content = content
+    )
+}
+
+@Composable
+internal fun NovaIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(15.dp)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(shape)
+            .background(palette.card)
+            .border(1.dp, palette.border, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun HeroStat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(NovaInk.copy(alpha = 0.12f))
+            .padding(horizontal = 12.dp, vertical = 9.dp)
+    ) {
+        Text(label, color = NovaInk, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, maxLines = 1)
+        Text(value, color = NovaInk, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun QuickAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = Modifier
+            .width(62.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(shape)
+                .background(palette.card)
+                .border(1.dp, palette.border, shape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(icon), contentDescription = null, tint = palette.goldAccent, modifier = Modifier.size(24.dp))
+        }
+        Text(label, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun RecentBillRow(
+    txn: BusinessTransaction,
+    paidLabel: String,
+    dueLabel: String,
+    purchaseLabel: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val palette = LocalIbmsPalette.current
+    val pending = txn.isPending()
+    val statusColor = if (pending) palette.accentRose else palette.accentEmerald
+    NovaCard(modifier = modifier.fillMaxWidth(), onClick = onClick, padding = 13.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(palette.cardMuted),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painterResource(R.drawable.ic_nova_bill), null, tint = palette.goldAccent, modifier = Modifier.size(20.dp))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = txn.partyName.ifBlank { txn.billNumber },
+                    color = palette.textPrimary,
+                    fontFamily = NovaBodyFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${txn.billNumber} · ${formatDateShort(txn.effectiveBillDateMs())}",
+                    color = palette.textSecondary,
+                    fontFamily = NovaBodyFamily,
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(formatInr(txn.totalAmount), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+                Text(
+                    text = if (!txn.isSale) purchaseLabel else if (pending) dueLabel else paidLabel,
+                    color = if (!txn.isSale) palette.textSecondary else statusColor,
+                    fontFamily = NovaBodyFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeatureTile(feature: Feature, modifier: Modifier = Modifier) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = modifier
+            .height(88.dp)
+            .clip(shape)
+            .background(palette.card)
+            .border(1.dp, palette.border, shape)
+            .clickable(role = Role.Button, onClick = feature.onClick)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(painterResource(feature.icon), contentDescription = null, tint = palette.goldAccent, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            feature.label,
+            color = palette.textPrimary,
+            fontFamily = NovaBodyFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** A smooth line through the week's sales that draws itself from left to right. */
+@Composable
+fun NovaSparkline(values: List<Double>, color: Color, modifier: Modifier = Modifier) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(values) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(1200, delayMillis = 250, easing = FastOutSlowInEasing))
+    }
+    Canvas(modifier = modifier) {
+        val pts = if (values.size >= 2) values else listOf(0.0, 0.0)
+        val peak = (pts.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
+        val pad = 4.dp.toPx()
+        val stepX = size.width / (pts.size - 1)
+        fun yOf(v: Double): Float = size.height - pad - (v / peak).toFloat() * (size.height - pad * 2)
+        val path = Path()
+        var prevX = 0f
+        var prevY = yOf(pts[0])
+        path.moveTo(prevX, prevY)
+        for (i in 1 until pts.size) {
+            val x = i * stepX
+            val y = yOf(pts[i])
+            val midX = (prevX + x) / 2f
+            path.cubicTo(midX, prevY, midX, y, x, y)
+            prevX = x
+            prevY = y
+        }
+        val measure = PathMeasure()
+        measure.setPath(path, false)
+        val drawn = Path()
+        measure.getSegment(0f, measure.length * progress.value, drawn, true)
+        drawPath(drawn, color = color, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+/** Seven bars that grow up one after another; the tallest is highlighted in saffron. */
+@Composable
+private fun NovaBars(points: List<ChartBucketPoint>) {
+    val palette = LocalIbmsPalette.current
+    val peak = (points.maxOfOrNull { it.sales } ?: 0.0).coerceAtLeast(1.0)
+    val maxHeight = 84.dp
+    Row(
+        modifier = Modifier.fillMaxWidth().height(maxHeight + 22.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        points.forEachIndexed { i, p ->
+            val grow = remember { Animatable(0f) }
+            LaunchedEffect(p.sales) {
+                delay(i * 60L + 250L)
+                grow.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
+            }
+            val fraction = (p.sales / peak).toFloat().coerceIn(0.04f, 1f)
+            val isPeak = p.sales >= peak && p.sales > 0.0
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(maxHeight * (fraction * grow.value))
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isPeak) NovaSaffron else palette.cardMuted)
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = p.label.take(3),
+                    color = palette.textSecondary,
+                    fontFamily = NovaBodyFamily,
+                    fontSize = 11.5.sp,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}

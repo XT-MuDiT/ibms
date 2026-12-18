@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -119,6 +120,12 @@ import com.example.ui.screens.StaffManagementScreen
 import com.example.ui.screens.StockExchangeScreen
 import com.example.ui.screens.StockScreen
 import com.example.ui.screens.UnitTemplatesScreen
+import com.example.ui.nova.NovaBottomBar
+import com.example.ui.nova.NovaHomeScreen
+import com.example.ui.nova.NovaMoreScreen
+import com.example.ui.nova.NovaQuickSheet
+import com.example.ui.nova.NovaTab
+import com.example.ui.nova.novaStringsFor
 import com.example.ui.theme.IbmsTheme
 import com.example.ui.theme.LocalIbmsPalette
 import com.example.ui.theme.LossCrimson
@@ -141,6 +148,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/**
+ * Nova UI switch. true = new bottom bar, new plus sheet and new Home. false = the old Aurora shell exactly as before.
+ * Data, ViewModel and every other screen are shared, so flipping this is safe at any time.
+ */
+private const val USE_NOVA_UI = true
 
 class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -463,6 +476,8 @@ private fun MainWorkspaceScreen(
     var activeTab by remember { mutableStateOf(MainTab.HOME) }
     var isPlusMenuOpen by remember { mutableStateOf(false) }
     var isGlobalSearchOpen by remember { mutableStateOf(false) }
+    // Nova: the "Advanced settings" row on the More tab opens the old settings hub in the same tab.
+    var novaClassicSettings by remember { mutableStateOf(false) }
     var showBottomNavCustomizer by remember { mutableStateOf(false) }
     var showQuickCalculator by remember { mutableStateOf(false) }
 
@@ -1765,8 +1780,13 @@ private fun MainWorkspaceScreen(
                     showDeleteAccountDialog -> showDeleteAccountDialog = false
                     isPlusMenuOpen -> isPlusMenuOpen = false
                     isGlobalSearchOpen -> isGlobalSearchOpen = false
+                    USE_NOVA_UI && novaClassicSettings && activeTab == MainTab.SETTINGS -> novaClassicSettings = false
                     else -> activeTab = MainTab.HOME
                 }
+            }
+            // Leaving the More tab always returns it to the Nova landing page next time.
+            LaunchedEffect(activeTab) {
+                if (activeTab != MainTab.SETTINGS) novaClassicSettings = false
             }
 
             if (showBottomNavCustomizer) {
@@ -1804,26 +1824,52 @@ private fun MainWorkspaceScreen(
                         containerColor = Color.Transparent,
                         snackbarHost = { SnackbarHost(snackbarHostState) },
                         topBar = {
-                            AuroraTopSearchBar(
-                                shopInitials = shopInitials,
-                                isDark = darkModeEnabled,
-                                showSettingsShortcut = !hasSettingsInBottomNav,
-                                onOpenProfile = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.PROFILE)) {
-                                        subRouteStack.add(SubRoute.Profile)
-                                    }
-                                },
-                                onOpenGlobalSearch = { isGlobalSearchOpen = true },
-                                onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
-                                onOpenSettings = {
-                                    isPlusMenuOpen = false
-                                    activeTab = MainTab.SETTINGS
-                                },
-                                onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) }
-                            )
+                            // Nova Home and Nova More draw their own headers, so the shared bar is skipped there.
+                            if (!(USE_NOVA_UI && (activeTab == MainTab.HOME || (activeTab == MainTab.SETTINGS && !novaClassicSettings)))) {
+                                AuroraTopSearchBar(
+                                    shopInitials = shopInitials,
+                                    isDark = darkModeEnabled,
+                                    showSettingsShortcut = !hasSettingsInBottomNav,
+                                    onOpenProfile = {
+                                        if (isBoss || permittedModules.contains(ScreenPermission.PROFILE)) {
+                                            subRouteStack.add(SubRoute.Profile)
+                                        }
+                                    },
+                                    onOpenGlobalSearch = { isGlobalSearchOpen = true },
+                                    onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
+                                    onOpenSettings = {
+                                        isPlusMenuOpen = false
+                                        activeTab = MainTab.SETTINGS
+                                    },
+                                    onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) }
+                                )
+                            }
                         },
                         bottomBar = {
-                            if (!isTabletWide) {
+                            if (!isTabletWide && USE_NOVA_UI) {
+                                NovaBottomBar(
+                                    selected = when (activeTab) {
+                                        MainTab.HOME, MainTab.INSIGHTS -> NovaTab.HOME
+                                        MainTab.STAFF, MainTab.SETTINGS -> NovaTab.MORE
+                                    },
+                                    isMenuOpen = isPlusMenuOpen,
+                                    strings = novaStringsFor(language),
+                                    onSelect = { tab ->
+                                        isPlusMenuOpen = false
+                                        when (tab) {
+                                            NovaTab.HOME -> activeTab = MainTab.HOME
+                                            NovaTab.KHATA -> if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
+                                                subRouteStack.add(SubRoute.Customers)
+                                            }
+                                            NovaTab.STOCK -> if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
+                                                subRouteStack.add(SubRoute.StockManager)
+                                            }
+                                            NovaTab.MORE -> activeTab = MainTab.SETTINGS
+                                        }
+                                    },
+                                    onToggleMenu = { isPlusMenuOpen = !isPlusMenuOpen }
+                                )
+                            } else if (!isTabletWide) {
                                 AuroraFloatingBottomNav(
                                     activeTab = activeTab,
                                     isPlusMenuOpen = isPlusMenuOpen,
@@ -1878,10 +1924,16 @@ private fun MainWorkspaceScreen(
                             }
                         }
                     ) { innerPadding ->
+                        // Home has no top bar in Nova mode; animating the gap stops the other tabs from jumping while they slide in.
+                        val contentTopPadding by animateDpAsState(
+                            targetValue = innerPadding.calculateTopPadding(),
+                            animationSpec = tween(240),
+                            label = "nova_content_top_padding"
+                        )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(top = innerPadding.calculateTopPadding())
+                                .padding(top = contentTopPadding)
                         ) {
                     AnimatedContent(
                         targetState = activeTab,
@@ -1895,7 +1947,82 @@ private fun MainWorkspaceScreen(
                         label = "aurora_tab_transition"
                     ) { tab ->
                         when (tab) {
-                            MainTab.HOME -> DashboardScreen(
+                            MainTab.HOME -> if (USE_NOVA_UI) NovaHomeScreen(
+                                shopName = shopNameDisplay,
+                                shopInitials = shopInitials,
+                                operatorName = operatorDisplay,
+                                isBoss = isBoss,
+                                isDark = darkModeEnabled,
+                                trainingMode = trainingMode,
+                                language = language,
+                                summary = summary,
+                                transactions = transactions,
+                                onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) },
+                                onOpenSearch = { isGlobalSearchOpen = true },
+                                onOpenProfile = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.PROFILE)) {
+                                        subRouteStack.add(SubRoute.Profile)
+                                    }
+                                },
+                                onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
+                                onOpenBill = { txn -> subRouteStack.add(SubRoute.InvoiceDetail(txn.id)) },
+                                onOpenSales = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.SALES)) {
+                                        viewModel.clearCart(true)
+                                        selectedSaleCustomerId = null
+                                        subRouteStack.add(SubRoute.SalesBill)
+                                    }
+                                },
+                                onOpenPurchase = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.PURCHASE)) {
+                                        viewModel.clearCart(false)
+                                        selectedPurchaseSupplierId = null
+                                        subRouteStack.add(SubRoute.PurchaseBill)
+                                    }
+                                },
+                                onOpenCustomers = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
+                                        subRouteStack.add(SubRoute.Customers)
+                                    }
+                                },
+                                onOpenSuppliers = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
+                                        subRouteStack.add(SubRoute.Suppliers)
+                                    }
+                                },
+                                onOpenStock = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
+                                        subRouteStack.add(SubRoute.StockManager)
+                                    }
+                                },
+                                onOpenCashbook = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
+                                        subRouteStack.add(SubRoute.Cashbook)
+                                    }
+                                },
+                                onOpenReports = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
+                                        subRouteStack.add(SubRoute.Reports)
+                                    }
+                                },
+                                onOpenInsights = { activeTab = MainTab.INSIGHTS },
+                                onOpenStaff = {
+                                    if (isBoss) activeTab = MainTab.STAFF
+                                },
+                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
+                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
+                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
+                                onOpenFinanceVault = {
+                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
+                                },
+                                onOpenShopDocuments = {
+                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
+                                },
+                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) },
+                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
+                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
+                                onExportDesktopConsole = exportDesktopConsole
+                            ) else DashboardScreen(
                                 shopName = shopNameDisplay,
                                 activeOperatorName = operatorDisplay,
                                 isBoss = isBoss,
@@ -2046,7 +2173,66 @@ private fun MainWorkspaceScreen(
                                 embedded = true
                             )
 
-                            MainTab.SETTINGS -> SettingsHubScreen(
+                            MainTab.SETTINGS -> if (USE_NOVA_UI && !novaClassicSettings) NovaMoreScreen(
+                                shopName = shopNameDisplay,
+                                shopInitials = shopInitials,
+                                operatorLabel = operatorBadgeLabel,
+                                isOwner = isWorkspaceOwnerBoss,
+                                isDark = darkModeEnabled,
+                                language = language,
+                                onToggleDark = viewModel::setDarkMode,
+                                onSelectLanguage = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
+                                onOpenProfile = { subRouteStack.add(SubRoute.Profile) },
+                                onOpenStock = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
+                                        subRouteStack.add(SubRoute.StockManager)
+                                    }
+                                },
+                                onOpenCustomers = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
+                                        subRouteStack.add(SubRoute.Customers)
+                                    }
+                                },
+                                onOpenSuppliers = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
+                                        subRouteStack.add(SubRoute.Suppliers)
+                                    }
+                                },
+                                onOpenCashbook = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
+                                        subRouteStack.add(SubRoute.Cashbook)
+                                    }
+                                },
+                                onOpenReports = {
+                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
+                                        subRouteStack.add(SubRoute.Reports)
+                                    }
+                                },
+                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
+                                onOpenShopDocuments = {
+                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
+                                },
+                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
+                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
+                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
+                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
+                                onOpenFinanceVault = {
+                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
+                                },
+                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) },
+                                onExportDesktopConsole = exportDesktopConsole,
+                                onOpenChangePin = {
+                                    changeOldPin = ""
+                                    changeNewPin = ""
+                                    showChangePinDialog = true
+                                },
+                                onSwitchOperator = {
+                                    showOperatorPortalExplicitly = true
+                                    viewModel.switchToOperatorPortal()
+                                },
+                                onSignOut = signOutGoogle,
+                                onOpenAdvanced = { novaClassicSettings = true }
+                            ) else SettingsHubScreen(
                                 shopName = shopNameDisplay,
                                 operatorLabel = operatorBadgeLabel,
                                 isBoss = isWorkspaceOwnerBoss,
@@ -2143,27 +2329,52 @@ private fun MainWorkspaceScreen(
                 }
             }
 
-            // Animated '+' Center Orb Action Launcher Overlay
-            PlusActionLauncherOverlay(
-                visible = isPlusMenuOpen,
-                canPurchase = isBoss || permittedModules.contains(ScreenPermission.PURCHASE),
-                canSale = isBoss || permittedModules.contains(ScreenPermission.SALES),
-                canStock = isBoss || permittedModules.contains(ScreenPermission.STOCK),
-                canCashbook = isBoss || permittedModules.contains(ScreenPermission.CASHBOOK),
-                onDismiss = { isPlusMenuOpen = false },
-                onOpenPurchase = {
-                    viewModel.clearCart(false)
-                    selectedPurchaseSupplierId = null
-                    subRouteStack.add(SubRoute.PurchaseBill)
-                },
-                onOpenSale = {
-                    viewModel.clearCart(true)
-                    selectedSaleCustomerId = null
-                    subRouteStack.add(SubRoute.SalesBill)
-                },
-                onOpenAddStock = { subRouteStack.add(SubRoute.ProductEditor(null)) },
-                onOpenCashbook = { subRouteStack.add(SubRoute.AddCashEntry) }
-            )
+            // Plus menu: Nova quick sheet, or the old orb launcher when USE_NOVA_UI is false.
+            if (USE_NOVA_UI) {
+                NovaQuickSheet(
+                    visible = isPlusMenuOpen,
+                    strings = novaStringsFor(language),
+                    canPurchase = isBoss || permittedModules.contains(ScreenPermission.PURCHASE),
+                    canSale = isBoss || permittedModules.contains(ScreenPermission.SALES),
+                    canStock = isBoss || permittedModules.contains(ScreenPermission.STOCK),
+                    canCashbook = isBoss || permittedModules.contains(ScreenPermission.CASHBOOK),
+                    onDismiss = { isPlusMenuOpen = false },
+                    onOpenPurchase = {
+                        viewModel.clearCart(false)
+                        selectedPurchaseSupplierId = null
+                        subRouteStack.add(SubRoute.PurchaseBill)
+                    },
+                    onOpenSale = {
+                        viewModel.clearCart(true)
+                        selectedSaleCustomerId = null
+                        subRouteStack.add(SubRoute.SalesBill)
+                    },
+                    onOpenAddStock = { subRouteStack.add(SubRoute.ProductEditor(null)) },
+                    onOpenCashbook = { subRouteStack.add(SubRoute.AddCashEntry) }
+                )
+            } else {
+                // Animated '+' Center Orb Action Launcher Overlay
+                PlusActionLauncherOverlay(
+                    visible = isPlusMenuOpen,
+                    canPurchase = isBoss || permittedModules.contains(ScreenPermission.PURCHASE),
+                    canSale = isBoss || permittedModules.contains(ScreenPermission.SALES),
+                    canStock = isBoss || permittedModules.contains(ScreenPermission.STOCK),
+                    canCashbook = isBoss || permittedModules.contains(ScreenPermission.CASHBOOK),
+                    onDismiss = { isPlusMenuOpen = false },
+                    onOpenPurchase = {
+                        viewModel.clearCart(false)
+                        selectedPurchaseSupplierId = null
+                        subRouteStack.add(SubRoute.PurchaseBill)
+                    },
+                    onOpenSale = {
+                        viewModel.clearCart(true)
+                        selectedSaleCustomerId = null
+                        subRouteStack.add(SubRoute.SalesBill)
+                    },
+                    onOpenAddStock = { subRouteStack.add(SubRoute.ProductEditor(null)) },
+                    onOpenCashbook = { subRouteStack.add(SubRoute.AddCashEntry) }
+                )
+            }
 
             // Full-Height IME-Safe Global Search Overlay
             GlobalQuickSearchOverlay(

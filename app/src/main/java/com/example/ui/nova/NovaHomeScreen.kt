@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +24,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.BusinessTransaction
+import com.example.data.model.KhataParty
+import com.example.data.model.Product
 import com.example.ui.theme.LocalIbmsPalette
 import com.example.ui.theme.NovaBodyFamily
 import com.example.ui.theme.NovaDisplayFamily
@@ -75,6 +83,11 @@ fun NovaHomeScreen(
     language: AppLanguage,
     summary: DashboardSummary,
     transactions: List<BusinessTransaction>,
+    parties: List<KhataParty>,
+    onRemind: (KhataParty) -> Unit,
+    onOpenParty: (KhataParty) -> Unit,
+    onMarkDueBillPaid: (BusinessTransaction) -> Unit,
+    onOpenProduct: (Product) -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenProfile: () -> Unit,
@@ -106,6 +119,11 @@ fun NovaHomeScreen(
         transactions.sortedByDescending { it.effectiveBillDateMs() }.take(3)
     }
     val weekPoints = remember(summary.chartPoints) { summary.chartPoints.takeLast(7) }
+    val debtors = remember(parties) {
+        parties.filter { it.partyType == "CUSTOMER" && it.balance > 0.5 }.sortedByDescending { it.balance }.take(3)
+    }
+    val dueRows = remember(summary.todayDueAlerts) { summary.todayDueAlerts.filter { it.isDueOrOverdue }.take(3) }
+    var confirmPay by remember { mutableStateOf<BusinessTransaction?>(null) }
 
     Column(
         modifier = modifier
@@ -322,6 +340,152 @@ fun NovaHomeScreen(
 
         Spacer(Modifier.height(14.dp))
 
+        // ---- Vasooli: who owes you the most, with a one-tap WhatsApp reminder ----
+        if (debtors.isNotEmpty()) {
+            NovaCard(modifier = Modifier.fillMaxWidth().novaRise(5), padding = 0.dp) {
+                Text(
+                    s.collectTitle,
+                    color = palette.textPrimary,
+                    fontFamily = NovaDisplayFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp)
+                )
+                debtors.forEach { party ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { onOpenParty(party) }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(palette.cardMuted),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                party.name.trim().take(1).uppercase(),
+                                color = palette.goldAccent,
+                                fontFamily = NovaDisplayFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(party.name, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(formatInr(party.balance), color = palette.accentEmerald, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                        }
+                        Text(
+                            text = s.remind,
+                            color = NovaInk,
+                            fontFamily = NovaBodyFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(NovaSaffron)
+                                .clickable(role = Role.Button) { onRemind(party) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        // ---- Aaj ka payment: supplier bills that are due, paid with one tap (after a confirm) ----
+        if (dueRows.isNotEmpty()) {
+            NovaCard(modifier = Modifier.fillMaxWidth().novaRise(5), padding = 0.dp) {
+                Text(
+                    s.payTodayTitle,
+                    color = palette.textPrimary,
+                    fontFamily = NovaDisplayFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp)
+                )
+                dueRows.forEach { alert ->
+                    val txn = alert.transaction
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                alert.supplier?.name?.ifBlank { null } ?: txn.partyName.ifBlank { txn.billNumber },
+                                color = palette.textPrimary,
+                                fontFamily = NovaBodyFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = formatInr(txn.udharAmount) + if (alert.isCheque) " · " + s.cheque else "",
+                                color = palette.accentRose,
+                                fontFamily = NovaDisplayFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            text = s.markPaid,
+                            color = palette.accentEmerald,
+                            fontFamily = NovaBodyFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(99.dp))
+                                .border(1.dp, palette.accentEmerald, RoundedCornerShape(99.dp))
+                                .clickable(role = Role.Button) { confirmPay = txn }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        // ---- Top sellers ----
+        if (summary.highSellProducts.isNotEmpty()) {
+            Text(
+                s.topSellers,
+                color = palette.textPrimary,
+                fontFamily = NovaDisplayFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                modifier = Modifier.novaRise(5)
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().novaRise(5).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                summary.highSellProducts.take(8).forEach { product ->
+                    Text(
+                        text = product.name,
+                        color = palette.textPrimary,
+                        fontFamily = NovaBodyFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(palette.card)
+                            .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button) { onOpenProduct(product) }
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
         // ---- This week ----
         NovaCard(modifier = Modifier.fillMaxWidth().novaRise(5)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -410,6 +574,25 @@ fun NovaHomeScreen(
 
         // Room for the floating bottom bar.
         Spacer(Modifier.height(130.dp))
+    }
+    confirmPay?.let { txn ->
+        AlertDialog(
+            onDismissRequest = { confirmPay = null },
+            containerColor = palette.card,
+            title = { Text(s.payConfirmTitle, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
+            text = { Text(s.payConfirmBody(formatInr(txn.udharAmount)), color = palette.textSecondary, fontFamily = NovaBodyFamily) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmPay = null
+                    onMarkDueBillPaid(txn)
+                }) { Text(s.markPaid, color = palette.accentEmerald, fontFamily = NovaBodyFamily, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmPay = null }) {
+                    Text(s.cancel, color = palette.textPrimary, fontFamily = NovaBodyFamily)
+                }
+            }
+        )
     }
 }
 

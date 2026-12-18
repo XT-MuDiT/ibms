@@ -85,7 +85,15 @@ data class NovaStrings(
     val cancel: String,
     val advanced: String,
     val advancedSub: String,
-    val trainingOn: String
+    val trainingOn: String,
+    val collectTitle: String,
+    val remind: String,
+    val payTodayTitle: String,
+    val markPaid: String,
+    val cheque: String,
+    val payConfirmTitle: String,
+    val payConfirmBody: (String) -> String,
+    val topSellers: String
 )
 
 private val NovaHinglish = NovaStrings(
@@ -119,7 +127,12 @@ private val NovaHinglish = NovaStrings(
     signOutBody = "Aap is device par Google account se sign out ho jaoge.",
     cancel = "Cancel", advanced = "Advanced settings",
     advancedSub = "Notifications, training mode, reset, account delete",
-    trainingOn = "Training mode chalu hai (tips dikh rahe hain)"
+    trainingOn = "Training mode chalu hai (tips dikh rahe hain)",
+    collectTitle = "Vasooli (udhar wapas lo)", remind = "Yaad dilao",
+    payTodayTitle = "Aaj ka payment", markPaid = "Paid", cheque = "Cheque",
+    payConfirmTitle = "Payment paid mark karein?",
+    payConfirmBody = { "$it cash se paid mark hoga aur galla me likha jayega." },
+    topSellers = "Zyada bikne wale items"
 )
 
 private val NovaEnglish = NovaStrings(
@@ -153,7 +166,12 @@ private val NovaEnglish = NovaStrings(
     signOutBody = "You will be signed out of your Google account on this device.",
     cancel = "Cancel", advanced = "Advanced settings",
     advancedSub = "Notifications, training mode, reset, delete account",
-    trainingOn = "Training mode is on (tips are shown)"
+    trainingOn = "Training mode is on (tips are shown)",
+    collectTitle = "Collections (money to get back)", remind = "Remind",
+    payTodayTitle = "Pay today", markPaid = "Paid", cheque = "Cheque",
+    payConfirmTitle = "Mark this bill as paid?",
+    payConfirmBody = { "$it will be marked paid in cash and recorded in the cashbook." },
+    topSellers = "Top selling items"
 )
 
 private val NovaHindi = NovaStrings(
@@ -187,7 +205,12 @@ private val NovaHindi = NovaStrings(
     signOutBody = "आप इस डिवाइस पर Google अकाउंट से साइन आउट हो जाएँगे।",
     cancel = "रद्द करें", advanced = "एडवांस्ड सेटिंग्स",
     advancedSub = "नोटिफिकेशन, ट्रेनिंग मोड, रीसेट, अकाउंट डिलीट",
-    trainingOn = "ट्रेनिंग मोड चालू है (टिप्स दिख रहे हैं)"
+    trainingOn = "ट्रेनिंग मोड चालू है (टिप्स दिख रहे हैं)",
+    collectTitle = "वसूली (उधार वापस लें)", remind = "याद दिलाओ",
+    payTodayTitle = "आज का पेमेंट", markPaid = "चुकता", cheque = "चेक",
+    payConfirmTitle = "यह बिल चुकता मार्क करें?",
+    payConfirmBody = { "$it नकद से चुकता मार्क होगा और गल्ले में लिखा जाएगा।" },
+    topSellers = "ज़्यादा बिकने वाले आइटम"
 )
 
 fun novaStringsFor(language: AppLanguage): NovaStrings = when (language) {

@@ -1957,6 +1957,28 @@ private fun MainWorkspaceScreen(
                                 language = language,
                                 summary = summary,
                                 transactions = transactions,
+                                parties = parties,
+                                onRemind = { party ->
+                                    InvoicePdfGenerator.shareUdharReminder(
+                                        context = context,
+                                        party = party,
+                                        pendingBills = transactions.filter { it.partyId == party.id && it.isPending() },
+                                        profile = profile,
+                                        language = language
+                                    )
+                                },
+                                onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                                onMarkDueBillPaid = { dueTxn ->
+                                    val sup = parties.firstOrNull { it.id == dueTxn.partyId }
+                                    viewModel.settleTransactionBill(
+                                        txn = dueTxn,
+                                        party = sup,
+                                        payAmount = dueTxn.udharAmount,
+                                        mode = "CASH",
+                                        note = "Paid from Home"
+                                    )
+                                },
+                                onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
                                 onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) },
                                 onOpenSearch = { isGlobalSearchOpen = true },
                                 onOpenProfile = {

@@ -43,6 +43,7 @@ android {
 
   buildTypes {
     release {
+      buildConfigField("boolean", "APPCHECK_USE_RECAPTCHA", "true")
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -54,6 +55,13 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
+      // Phone builds made by the GitHub workflow pass -PappcheckRecaptcha=true so App Check uses the
+      // production reCAPTCHA provider instead of the debug-token provider (which needs a token read from logcat).
+      buildConfigField(
+        "boolean",
+        "APPCHECK_USE_RECAPTCHA",
+        providers.gradleProperty("appcheckRecaptcha").getOrElse("false")
+      )
     }
   }
   compileOptions {

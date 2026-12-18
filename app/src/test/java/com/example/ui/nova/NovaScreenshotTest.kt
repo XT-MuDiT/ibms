@@ -9,7 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppLanguage
@@ -29,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * Renders the Nova screens with sample data and writes PNGs to app/build/nova-shots.
@@ -40,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
 class NovaScreenshotTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val now = System.currentTimeMillis()
 
@@ -110,21 +112,60 @@ class NovaScreenshotTest {
         )
     }
 
+    private fun stack(t: Throwable): String =
+        java.io.StringWriter().also { t.printStackTrace(java.io.PrintWriter(it)) }.toString().take(5000)
+
+    private fun drawDecor(): Bitmap {
+        val v = rule.activity.window.decorView
+        require(v.width > 0 && v.height > 0) { "decorView is ${v.width}x${v.height}" }
+        val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(bmp))
+        return bmp
+    }
+
+    /** Never fails the build: a PNG is written when a capture works, and <name>.log always says what happened. */
     private fun capture(name: String, dark: Boolean, content: @Composable () -> Unit) {
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            IbmsTheme(darkTheme = dark) {
-                Box(Modifier.fillMaxSize().auroraMeshBackground(dark)) { content() }
-            }
-        }
-        // Let entrance animations, the count-up and the spring indicators finish.
-        repeat(16) {
-            rule.mainClock.advanceTimeBy(250)
-            Thread.sleep(40)
-        }
-        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         val dir = File("build/nova-shots").apply { mkdirs() }
-        FileOutputStream(File(dir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val log = StringBuilder()
+        try {
+            rule.mainClock.autoAdvance = false
+            rule.setContent {
+                IbmsTheme(darkTheme = dark) {
+                    Box(Modifier.fillMaxSize().auroraMeshBackground(dark)) { content() }
+                }
+            }
+            // Let entrance animations, the count-up and the spring indicators finish.
+            repeat(16) {
+                rule.mainClock.advanceTimeBy(250)
+                ShadowLooper.idleMainLooper()
+            }
+            val attempts = listOf<Pair<String, () -> Bitmap>>(
+                "captureToImage, paused clock" to { rule.onRoot().captureToImage().asAndroidBitmap() },
+                "captureToImage after one more frame" to {
+                    rule.mainClock.advanceTimeByFrame(); ShadowLooper.idleMainLooper()
+                    rule.onRoot().captureToImage().asAndroidBitmap()
+                },
+                "draw decor view" to { drawDecor() },
+                "captureToImage, auto clock" to {
+                    rule.mainClock.autoAdvance = true
+                    rule.onRoot().captureToImage().asAndroidBitmap()
+                }
+            )
+            var bitmap: Bitmap? = null
+            for ((label, attempt) in attempts) {
+                try {
+                    bitmap = attempt()
+                    log.appendLine("OK: $label (${bitmap.width}x${bitmap.height})")
+                    break
+                } catch (t: Throwable) {
+                    log.appendLine("FAILED: $label\n${stack(t)}\n")
+                }
+            }
+            bitmap?.let { b -> FileOutputStream(File(dir, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        } catch (t: Throwable) {
+            log.appendLine("TEST SETUP FAILED\n${stack(t)}")
+        }
+        File(dir, "$name.log").writeText(log.toString())
     }
 
     @Test

@@ -68,6 +68,15 @@ jobs:
           name: VyaparFlow-APK-${{ env.FIREBASE_MODE }}
           path: dist/*.apk
 
+      # Renders the Nova screens with sample data (Robolectric) so the look can be checked without a phone.
+      # Never blocks the APK: it runs after the APK is built and uploaded, and failures are ignored.
+      - name: Render UI screenshots
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --tests "com.example.ui.nova.NovaScreenshotTest" -PappcheckRecaptcha=true --stacktrace --no-daemon 2>&1 | tee shots.log
+          mkdir -p /tmp/ci-shots && cp app/build/nova-shots/*.png /tmp/ci-shots/
+
       # A downloadable Release is only made for the connected build (it contains the Firebase client config).
       - name: Publish release
         if: env.FIREBASE_MODE == 'connected'
@@ -93,13 +102,19 @@ jobs:
             grep -nE "^e: |^w: .*[Uu]nresolved|error:|FAILURE|What went wrong|Execution failed|Task .* FAILED" -A4 build.log | head -n 500 > /tmp/ci-logs/errors.txt || true
             tail -n 300 build.log > /tmp/ci-logs/tail.txt
           fi
+          mkdir -p /tmp/ci-logs/shots
+          if [ -d /tmp/ci-shots ]; then cp /tmp/ci-shots/*.png /tmp/ci-logs/shots/ 2>/dev/null || true; fi
+          if [ -f shots.log ]; then grep -nE "^e: |FAILED|Exception|Error|at com.example" -A3 shots.log | head -n 200 > /tmp/ci-logs/shots-errors.txt || true; tail -n 120 shots.log > /tmp/ci-logs/shots-tail.txt; fi
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
           git checkout --orphan ci-logs
           git rm -rf --quiet . || true
-          cp /tmp/ci-logs/* .
+          cp -r /tmp/ci-logs/* .
           git add status.txt
           [ -f errors.txt ] && git add errors.txt || true
           [ -f tail.txt ] && git add tail.txt || true
+          [ -f shots-errors.txt ] && git add shots-errors.txt || true
+          [ -f shots-tail.txt ] && git add shots-tail.txt || true
+          [ -d shots ] && git add shots || true
           git commit -q -m "build status run ${{ github.run_number }}: $JOB_STATUS"
           git push -q -f origin ci-logs

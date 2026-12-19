@@ -1215,9 +1215,9 @@ private fun StaffDetailPayrollScreen(
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SalaryMetricPill("GROSS EARNED", formatCompactInr(summary.grossEarned), FintechEmeraldBright, Modifier.weight(1f))
+                                SalaryMetricPill("KAMAYA", formatCompactInr(summary.grossEarned), FintechEmeraldBright, Modifier.weight(1f))
                                 SalaryMetricPill("DEDUCTIONS", formatCompactInr(summary.totalDeductions), WarningAmber, Modifier.weight(1f))
-                                SalaryMetricPill("PAYABLE DAYS", "${String.format("%.1f", summary.payableDaysExact)}d", Color.White, Modifier.weight(0.9f))
+                                SalaryMetricPill("DIN", "${String.format("%.1f", summary.payableDaysExact)}d", Color.White, Modifier.weight(0.9f))
                             }
 
                             // 1-Tap PDF & WhatsApp Share Row

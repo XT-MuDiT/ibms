@@ -30,6 +30,7 @@ import com.example.ui.screens.CashbookScreen
 import com.example.ui.screens.PartyDetailScreen
 import com.example.ui.screens.SalesScreen
 import com.example.ui.screens.PurchaseScreen
+import com.example.ui.screens.NeoAuthScreen
 import com.example.ui.screens.ProductDetailScreen
 import com.example.ui.screens.ProductEditorScreen
 import com.example.ui.nova.NovaBottomBar
@@ -376,6 +377,8 @@ class NeoScreens2Test {
         trainingMode = false, onSave = {}, onBack = {}
     )
 
+    @Test fun authDark() = rule.shoot("auth_dark", dark = true) { NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = true, onAuthSuccess = {}) }
+    @Test fun authLight() = rule.shoot("auth_light", dark = false) { NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = false, onAuthSuccess = {}) }
     @Test fun purchaseDark() = rule.shoot("purchase_dark", dark = true) { Purchase() }
     @Test fun purchaseLight() = rule.shoot("purchase_light", dark = false) { Purchase() }
     @Test fun productDetailDark() = rule.shoot("productdetail_dark", dark = true) { ProductDetail() }

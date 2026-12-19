@@ -1,0 +1,120 @@
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin SKIPPED
+> Task :app:processDebugUnitTestManifest
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+NeoGallery2Test > galleryChartsDark PASSED
+
+NeoGallery2Test > galleryChartsLight PASSED
+
+NeoGalleryTest > galleryLight PASSED
+
+NeoGalleryTest > galleryDark PASSED
+
+NeoScreens2Test > purchaseDark PASSED
+
+NeoScreens2Test > productDetailDark PASSED
+
+NeoScreens2Test > productDetailLight PASSED
+
+NeoScreens2Test > purchaseLight PASSED
+
+NeoScreens2Test > productEditorLight PASSED
+
+NeoScreens2Test > authDark PASSED
+
+NeoScreens2Test > authLight PASSED
+
+NeoScreens2Test > productEditorDark PASSED
+
+NeoScreensTest > salesItemsDark PASSED
+
+NeoScreensTest > insightsRankLight PASSED
+
+NeoScreensTest > staffDetailLight PASSED
+
+NeoScreensTest > billHistoryLight PASSED
+
+NeoScreensTest > staffDetailDark PASSED
+
+NeoScreensTest > cashbookLight PASSED
+
+NeoScreensTest > insightsDark PASSED
+
+NeoScreensTest > insightsLight PASSED
+
+NeoScreensTest > cashbookDark PASSED
+
+NeoScreensTest > insightsMixDark PASSED
+
+NeoScreensTest > settingsLight PASSED
+
+NeoScreensTest > pinDark PASSED
+
+NeoScreensTest > homeDark PASSED
+
+NeoScreensTest > partyDetailLight PASSED
+
+NeoScreensTest > portalLight PASSED
+
+NeoScreensTest > reportsDark PASSED
+
+NeoScreensTest > moreDark PASSED
+
+NeoScreensTest > salesDark PASSED
+
+NeoScreensTest > khataDark PASSED
+
+NeoScreensTest > pendingLight PASSED
+
+NeoScreensTest > staffLight PASSED
+
+NeoScreensTest > portalDark PASSED
+
+NeoScreensTest > settingsDark PASSED
+
+NeoScreensTest > stockLight PASSED
+
+NeoScreensTest > salesPayLight PASSED
+
+NeoScreensTest > partyDetailDark PASSED
+
+NeoScreensTest > pendingDark PASSED
+
+NeoScreensTest > stockDark PASSED
+
+NeoScreensTest > khataLight PASSED
+
+NeoScreensTest > reportsLight PASSED
+
+NeoScreensTest > billHistoryDark PASSED
+
+NeoScreensTest > salesLight PASSED
+
+NeoScreensTest > moreLight PASSED
+
+NeoScreensTest > staffDark PASSED
+
+NeoScreensTest > homeLight PASSED
+
+NeoScreensTest > suppliersDark PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797657160045.json
+
+BUILD SUCCESSFUL in 1m 32s
+31 actionable tasks: 8 executed, 1 from cache, 22 up-to-date
+Configuration cache entry stored.

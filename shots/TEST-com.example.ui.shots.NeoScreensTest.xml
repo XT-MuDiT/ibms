@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.NeoScreensTest" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-12-19T05:13:34.490Z" hostname="ip-10-0-134-65" time="33.962">
+  <properties/>
+  <testcase name="salesItemsDark" classname="com.example.ui.shots.NeoScreensTest" time="1.155"/>
+  <testcase name="insightsRankLight" classname="com.example.ui.shots.NeoScreensTest" time="1.003"/>
+  <testcase name="staffDetailLight" classname="com.example.ui.shots.NeoScreensTest" time="1.225"/>
+  <testcase name="billHistoryLight" classname="com.example.ui.shots.NeoScreensTest" time="0.865"/>
+  <testcase name="staffDetailDark" classname="com.example.ui.shots.NeoScreensTest" time="1.162"/>
+  <testcase name="cashbookLight" classname="com.example.ui.shots.NeoScreensTest" time="0.915"/>
+  <testcase name="insightsDark" classname="com.example.ui.shots.NeoScreensTest" time="0.864"/>
+  <testcase name="insightsLight" classname="com.example.ui.shots.NeoScreensTest" time="0.922"/>
+  <testcase name="cashbookDark" classname="com.example.ui.shots.NeoScreensTest" time="0.774"/>
+  <testcase name="insightsMixDark" classname="com.example.ui.shots.NeoScreensTest" time="0.905"/>
+  <testcase name="settingsLight" classname="com.example.ui.shots.NeoScreensTest" time="0.895"/>
+  <testcase name="pinDark" classname="com.example.ui.shots.NeoScreensTest" time="1.092"/>
+  <testcase name="homeDark" classname="com.example.ui.shots.NeoScreensTest" time="0.925"/>
+  <testcase name="partyDetailLight" classname="com.example.ui.shots.NeoScreensTest" time="0.959"/>
+  <testcase name="portalLight" classname="com.example.ui.shots.NeoScreensTest" time="1.2"/>
+  <testcase name="reportsDark" classname="com.example.ui.shots.NeoScreensTest" time="0.941"/>
+  <testcase name="moreDark" classname="com.example.ui.shots.NeoScreensTest" time="0.854"/>
+  <testcase name="salesDark" classname="com.example.ui.shots.NeoScreensTest" time="0.73"/>
+  <testcase name="khataDark" classname="com.example.ui.shots.NeoScreensTest" time="0.892"/>
+  <testcase name="pendingLight" classname="com.example.ui.shots.NeoScreensTest" time="1.184"/>
+  <testcase name="staffLight" classname="com.example.ui.shots.NeoScreensTest" time="0.886"/>
+  <testcase name="portalDark" classname="com.example.ui.shots.NeoScreensTest" time="1.121"/>
+  <testcase name="settingsDark" classname="com.example.ui.shots.NeoScreensTest" time="0.764"/>
+  <testcase name="stockLight" classname="com.example.ui.shots.NeoScreensTest" time="1.161"/>
+  <testcase name="salesPayLight" classname="com.example.ui.shots.NeoScreensTest" time="0.881"/>
+  <testcase name="partyDetailDark" classname="com.example.ui.shots.NeoScreensTest" time="0.806"/>
+  <testcase name="pendingDark" classname="com.example.ui.shots.NeoScreensTest" time="1.073"/>
+  <testcase name="stockDark" classname="com.example.ui.shots.NeoScreensTest" time="0.976"/>
+  <testcase name="khataLight" classname="com.example.ui.shots.NeoScreensTest" time="0.925"/>
+  <testcase name="reportsLight" classname="com.example.ui.shots.NeoScreensTest" time="0.99"/>
+  <testcase name="billHistoryDark" classname="com.example.ui.shots.NeoScreensTest" time="0.688"/>
+  <testcase name="salesLight" classname="com.example.ui.shots.NeoScreensTest" time="0.793"/>
+  <testcase name="moreLight" classname="com.example.ui.shots.NeoScreensTest" time="0.853"/>
+  <testcase name="staffDark" classname="com.example.ui.shots.NeoScreensTest" time="0.816"/>
+  <testcase name="homeLight" classname="com.example.ui.shots.NeoScreensTest" time="0.908"/>
+  <testcase name="suppliersDark" classname="com.example.ui.shots.NeoScreensTest" time="0.843"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

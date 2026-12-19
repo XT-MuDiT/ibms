@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.NeoScreens2Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-19T05:13:26.203Z" hostname="ip-10-0-134-65" time="8.263">
+  <properties/>
+  <testcase name="purchaseDark" classname="com.example.ui.shots.NeoScreens2Test" time="1.009"/>
+  <testcase name="productDetailDark" classname="com.example.ui.shots.NeoScreens2Test" time="1.072"/>
+  <testcase name="productDetailLight" classname="com.example.ui.shots.NeoScreens2Test" time="1.07"/>
+  <testcase name="purchaseLight" classname="com.example.ui.shots.NeoScreens2Test" time="0.86"/>
+  <testcase name="productEditorLight" classname="com.example.ui.shots.NeoScreens2Test" time="0.967"/>
+  <testcase name="authDark" classname="com.example.ui.shots.NeoScreens2Test" time="1.234"/>
+  <testcase name="authLight" classname="com.example.ui.shots.NeoScreens2Test" time="1.138"/>
+  <testcase name="productEditorDark" classname="com.example.ui.shots.NeoScreens2Test" time="0.906"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,1 @@
+google-services.json: package ok = yes; web client present = yes; android clients = 2; build SHA-1 listed = yes

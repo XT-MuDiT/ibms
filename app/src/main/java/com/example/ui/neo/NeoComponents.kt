@@ -168,7 +168,7 @@ fun NeoPill(
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = if (filled) (if (color.luminanceIsHigh()) NeoOnSun else Color.White) else color,
+        color = if (filled) (if (color.luminanceIsHigh()) NeoOnSun else Color.White) else com.example.ui.theme.neoInk(color),
         maxLines = 1,
         modifier = modifier
             .clip(shape)

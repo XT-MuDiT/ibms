@@ -205,11 +205,10 @@ fun CredObsidianCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    CredElevatedCard(
+    // The dark "obsidian" card is now the Neo hero surface: lit gradient, soft glows and a slow sheen.
+    com.example.ui.neo.NeoHeroCard(
         modifier = modifier,
-        containerColor = ObsidianPrimary,
-        borderColor = borderColor,
-        elevation = elevation,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
         onClick = onClick,
         content = content
     )

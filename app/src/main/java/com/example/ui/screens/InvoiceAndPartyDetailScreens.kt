@@ -632,6 +632,14 @@ fun PartyDetailScreen(
                 }
             }
 
+            item {
+                NeoPartyHealthCard(
+                    party = party,
+                    isSupplier = isSupplier,
+                    partyTransactions = partyTransactions
+                )
+            }
+
             if (showManualForm) {
                 item {
                     CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {

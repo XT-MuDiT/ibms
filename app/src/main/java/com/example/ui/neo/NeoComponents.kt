@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -456,4 +457,76 @@ fun NeoTopBar(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }
+}
+
+/** Pill-shaped chip. The selected chip takes the sun face; the rest sit quietly on the card colour. */
+@Composable
+fun NeoChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Color = NeoSun
+) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(50)
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (selected) (if (accent.luminanceIsHigh()) NeoOnSun else Color.White) else palette.textPrimary,
+        maxLines = 1,
+        modifier = modifier
+            .clip(shape)
+            .background(if (selected) accent else palette.cardMuted)
+            .border(1.dp, if (selected) accent else palette.border, shape)
+            .neoPressable(scaleTo = 0.94f, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp)
+    )
+}
+
+/** Real text input drawn as a pill with a search icon and a clear key. */
+@Composable
+fun NeoSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalIbmsPalette.current
+    val shape = RoundedCornerShape(26.dp)
+    androidx.compose.foundation.text.BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(NeoSun),
+        modifier = modifier.fillMaxWidth(),
+        decorationBox = { inner ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(shape)
+                    .background(palette.cardMuted)
+                    .border(1.dp, palette.border, shape)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(Icons.Default.Search, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(20.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = palette.textSecondary, maxLines = 1)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    Box(
+                        Modifier.size(26.dp).clip(CircleShape).background(palette.border).neoPressable(scaleTo = 0.9f) { onValueChange("") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Clear", tint = palette.textPrimary, modifier = Modifier.size(14.dp))
+                    }
+                }
+            }
+        }
+    )
 }

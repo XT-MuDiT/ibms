@@ -86,7 +86,8 @@ internal fun NeoPlunk(
     val faceBrush = remember(face) {
         Brush.verticalGradient(listOf(lerp(face, Color.White, 0.10f), face))
     }
-    Box(modifier = modifier.defaultMinSize(minWidth = 56.dp, minHeight = 40.dp + edgeHeight)) {
+    // propagateMinConstraints: when the caller forces a width (weight, fillMaxWidth) the face stretches to it
+    Box(modifier = modifier.defaultMinSize(minWidth = 56.dp, minHeight = 40.dp + edgeHeight), propagateMinConstraints = true) {
         if (enabled) {
             Box(
                 Modifier

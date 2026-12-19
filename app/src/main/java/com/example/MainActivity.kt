@@ -99,6 +99,8 @@ import com.example.ui.screens.EditBillScreen
 import com.example.ui.screens.FinanceVaultScreen
 import com.example.ui.screens.ImprovizeStockLabScreen
 import com.example.ui.screens.InsightsScreen
+import com.example.ui.screens.NeoInsightsScreen
+import com.example.ui.screens.NeoPartyBookScreen
 import com.example.ui.screens.InvoiceDetailScreen
 import com.example.ui.screens.OperatorPortalScreen
 import com.example.ui.screens.PartyBookScreen
@@ -1145,14 +1147,16 @@ private fun MainWorkspaceScreen(
                         onBack = popSubRoute
                     ) { innerModifier ->
                         Box(modifier = innerModifier.fillMaxSize()) {
-                            PartyBookScreen(
+                            NeoPartyBookScreen(
                                 strings = strings,
                                 language = language,
                                 isSupplierBook = true,
                                 partiesState = partiesState,
                                 trainingMode = trainingMode,
                                 onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("SUPPLIER")) },
-                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) }
+                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                                transactions = transactions,
+                                profile = profile
                             )
                         }
                     }
@@ -1165,14 +1169,16 @@ private fun MainWorkspaceScreen(
                         onBack = popSubRoute
                     ) { innerModifier ->
                         Box(modifier = innerModifier.fillMaxSize()) {
-                            PartyBookScreen(
+                            NeoPartyBookScreen(
                                 strings = strings,
                                 language = language,
                                 isSupplierBook = false,
                                 partiesState = partiesState,
                                 trainingMode = trainingMode,
                                 onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) },
-                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) }
+                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                                transactions = transactions,
+                                profile = profile
                             )
                         }
                     }
@@ -2133,7 +2139,7 @@ private fun MainWorkspaceScreen(
                                 onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) }
                             )
 
-                            MainTab.INSIGHTS -> InsightsScreen(
+                            MainTab.INSIGHTS -> NeoInsightsScreen(
                                 summary = summary,
                                 products = products,
                                 transactions = transactions,

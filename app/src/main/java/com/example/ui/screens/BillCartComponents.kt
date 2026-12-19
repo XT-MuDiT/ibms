@@ -239,7 +239,7 @@ fun BillStepIndicator(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
                             color = when {
-                                isSelected -> Color.White
+                                isSelected -> NeoOnAccent
                                 isCompleted -> palette.accentEmerald
                                 else -> palette.textSecondary
                             },
@@ -318,7 +318,7 @@ fun CompactPartySelectorCard(
                 ) {
                     CredCircleBadge(
                         icon = if (isSupplierMode) Icons.Default.Store else Icons.Default.Person,
-                        tint = if (selectedParty != null) Color.White else palette.accentPurple,
+                        tint = if (selectedParty != null) NeoOnAccent else palette.accentPurple,
                         containerColor = if (selectedParty != null) palette.accentPurple else palette.card,
                         size = 40.dp
                     )
@@ -508,7 +508,7 @@ fun PartyPickerModalDialog(
                                             text = "Walk-in Cash Customer",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (selected) Color.White else palette.textPrimary
+                                            color = if (selected) NeoOnAccent else palette.textPrimary
                                         )
                                         Text(
                                             text = "Instant counter bill without Khata ledger",
@@ -556,7 +556,7 @@ fun PartyPickerModalDialog(
                                             text = party.name,
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (selected) Color.White else palette.textPrimary,
+                                            color = if (selected) NeoOnAccent else palette.textPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -2471,7 +2471,7 @@ fun PaymentSettlementCard(
                                 text = modeLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (isSelected) Color.White else palette.textPrimary,
+                                color = if (isSelected) NeoOnAccent else palette.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

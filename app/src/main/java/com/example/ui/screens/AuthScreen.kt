@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.app.Activity
+import com.example.ui.theme.NeoOnAccent
 import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
@@ -424,7 +425,7 @@ fun AuthScreen(
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (active) Color.White else palette.textPrimary
+                                    color = if (active) NeoOnAccent else palette.textPrimary
                                 )
                             }
                         }

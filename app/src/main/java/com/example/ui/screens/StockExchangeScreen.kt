@@ -800,7 +800,7 @@ private fun CreateStockExchangeDialog(
                                     text = label,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (active) Color.White else palette.textPrimary,
+                                    color = if (active) NeoOnAccent else palette.textPrimary,
                                     maxLines = 1
                                 )
                             }

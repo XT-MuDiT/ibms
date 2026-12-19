@@ -1000,7 +1000,7 @@ fun ProductEditorScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
                                     color = when {
-                                        isSelected -> Color.White
+                                        isSelected -> NeoOnAccent
                                         isCompleted -> palette.accentEmerald
                                         else -> palette.textSecondary
                                     },

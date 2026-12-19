@@ -598,7 +598,7 @@ fun SettingsHubScreen(
                                             },
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (selected) Color.White else palette.textPrimary
+                                            color = if (selected) NeoOnAccent else palette.textPrimary
                                         )
                                     }
                                 }

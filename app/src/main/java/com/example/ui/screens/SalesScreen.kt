@@ -933,7 +933,7 @@ fun SalesScreen(
                                         text = "Catalog (${matchingProducts.size})",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = if (step1SubView == 0) Color.White else palette.textPrimary,
+                                        color = if (step1SubView == 0) NeoOnAccent else palette.textPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -957,7 +957,7 @@ fun SalesScreen(
                                         text = "Bill Cart (${cart.size})",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = if (step1SubView == 1) Color.White else if (cart.isNotEmpty()) palette.mintInk else palette.textPrimary,
+                                        color = if (step1SubView == 1) NeoOnAccent else if (cart.isNotEmpty()) palette.mintInk else palette.textPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1173,7 +1173,7 @@ fun SalesScreen(
                                                                     Text(
                                                                         text = if (!canPick) "OUT" else if (prod.isWeightProduct()) "+ WEIGHT" else "+1 ${prod.unitName(lvl)}",
                                                                         style = CredOverlineStyle,
-                                                                        color = if (canPick) Color.White else LossCrimson,
+                                                                        color = if (canPick) NeoOnAccent else LossCrimson,
                                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
                                                                     )
                                                                 }

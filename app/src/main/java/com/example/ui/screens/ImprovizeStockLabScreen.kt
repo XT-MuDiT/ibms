@@ -320,14 +320,14 @@ fun ImprovizeStockLabScreen(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = label,
-                                    tint = if (selected) Color.White else palette.textSecondary,
+                                    tint = if (selected) NeoOnAccent else palette.textSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (selected) Color.White else palette.textPrimary,
+                                    color = if (selected) NeoOnAccent else palette.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -623,7 +623,7 @@ private fun WeightSandboxPanel() {
                                 text = label,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (active) Color.White else palette.textPrimary,
+                                color = if (active) NeoOnAccent else palette.textPrimary,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                             )
                         }

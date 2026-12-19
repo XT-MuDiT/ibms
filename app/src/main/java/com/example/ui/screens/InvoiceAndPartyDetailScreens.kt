@@ -1082,7 +1082,7 @@ fun PartyDetailScreen(
                                             text = "Unclear",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (!includeClearUpperWeek) Color.White else palette.textSecondary
+                                            color = if (!includeClearUpperWeek) NeoOnAccent else palette.textSecondary
                                         )
                                     }
                                 }
@@ -1103,7 +1103,7 @@ fun PartyDetailScreen(
                                             text = "Clear",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (includeClearUpperWeek) Color.White else palette.textSecondary
+                                            color = if (includeClearUpperWeek) NeoOnAccent else palette.textSecondary
                                         )
                                     }
                                 }

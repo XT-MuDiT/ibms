@@ -230,7 +230,7 @@ fun AiAssistantScreen(
                                     text = mode.label,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (active) Color.White else palette.textPrimary,
+                                    color = if (active) NeoOnAccent else palette.textPrimary,
                                     maxLines = 1
                                 )
                             }
@@ -331,7 +331,7 @@ fun AiAssistantScreen(
                                 Text(
                                     text = msg.text.ifBlank { if (msg.isStreaming) "Thinking..." else "" },
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = if (isUser) Color.White else palette.textPrimary
+                                    color = if (isUser) NeoOnAccent else palette.textPrimary
                                 )
                                 if (msg.isStreaming) {
                                     Row(
@@ -433,7 +433,7 @@ fun AiAssistantScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send message",
-                            tint = if (inputText.isNotBlank() && !isStreaming) Color.White else palette.textSecondary,
+                            tint = if (inputText.isNotBlank() && !isStreaming) NeoOnAccent else palette.textSecondary,
                             modifier = Modifier.size(20.dp)
                         )
                     }

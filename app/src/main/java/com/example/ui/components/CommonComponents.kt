@@ -225,29 +225,17 @@ fun CredBracketCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalIbmsPalette.current
-    val resolvedBracket = if (bracketColor == Color.Unspecified) palette.accentPurple else bracketColor
-    val bracketOverlayModifier = Modifier.drawBehind {
-        val len = 14.dp.toPx()
-        val inset = 5.dp.toPx()
-        val strokeW = 2.dp.toPx()
-        // Top-left L bracket
-        drawLine(resolvedBracket, Offset(inset, inset), Offset(inset + len, inset), strokeWidth = strokeW)
-        drawLine(resolvedBracket, Offset(inset, inset), Offset(inset, inset + len), strokeWidth = strokeW)
-        // Bottom-right L bracket
-        val r = size.width - inset
-        val b = size.height - inset
-        drawLine(resolvedBracket, Offset(r - len, b), Offset(r, b), strokeWidth = strokeW)
-        drawLine(resolvedBracket, Offset(r, b - len), Offset(r, b), strokeWidth = strokeW)
-    }
+    // Neo redesign: the old corner brackets are gone. A caller-supplied accent now tints the card border instead.
+    val resolvedBorder = if (bracketColor == Color.Unspecified) palette.border else bracketColor.copy(alpha = 0.38f)
 
     CredElevatedCard(
         modifier = modifier,
         containerColor = containerColor,
-        borderColor = palette.border,
+        borderColor = resolvedBorder,
         elevation = elevation,
         onClick = onClick
     ) {
-        Column(modifier = bracketOverlayModifier, content = content)
+        Column(content = content)
     }
 }
 
@@ -857,7 +845,7 @@ fun MultiModeAnalyticsDeck(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        color = if (active) Color.White else palette.textPrimary,
+                        color = if (active) NeoOnAccent else palette.textPrimary,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

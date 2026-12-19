@@ -28,6 +28,9 @@ import com.example.ui.screens.SettingsHubScreen
 import com.example.ui.screens.CashbookScreen
 import com.example.ui.screens.PartyDetailScreen
 import com.example.ui.screens.SalesScreen
+import com.example.ui.screens.PurchaseScreen
+import com.example.ui.screens.ProductDetailScreen
+import com.example.ui.screens.ProductEditorScreen
 import com.example.ui.nova.NovaBottomBar
 import com.example.ui.nova.NovaMoreScreen
 import com.example.ui.screens.NeoStockScreen
@@ -332,4 +335,48 @@ class NeoScreensTest {
     @Test fun billHistoryLight() = rule.shoot("billhistory_light", dark = false) { BillHistory() }
     @Test fun settingsDark() = rule.shoot("settings_dark", dark = true) { SettingsHub(true) }
     @Test fun settingsLight() = rule.shoot("settings_light", dark = false) { SettingsHub(false) }
+}
+
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w411dp-h2600dp-xhdpi")
+class NeoScreens2Test {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val products = sampleProducts()
+    private val parties = sampleParties()
+    private val txns = sampleTransactions()
+
+    @Composable
+    private fun Purchase() = PurchaseScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), profile = null, productsState = UiState.Success(products),
+        partiesState = UiState.Success(parties), transactionsState = UiState.Success(txns),
+        cart = listOf(CartLineItem(products[0], UnitLevel.LEVEL_1, 20), CartLineItem(products[3], UnitLevel.LEVEL_1, 60)),
+        isSaving = false, isBoss = true, trainingMode = false, selectedSupplierId = "s1",
+        onSelectSupplierId = {}, onOpenCreateSupplier = {}, onOpenCreateProduct = {}, onOpenBillHistory = {},
+        onAddToCart = { _, _, _ -> }, onUpdateCartItem = { _, _, _, _, _ -> }, onRemoveCartItem = {},
+        onCompletePurchase = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> }
+    )
+
+    @Composable
+    private fun ProductDetail() = ProductDetailScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), product = products[0], transactions = txns, isBoss = true,
+        onOpenEditProduct = {}, onOpenBillDetail = {}, onBack = {}
+    )
+
+    @Composable
+    private fun ProductEditor() = ProductEditorScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), initialProduct = products[0], existingProducts = products, profile = null,
+        trainingMode = false, onSave = {}, onBack = {}
+    )
+
+    @Test fun purchaseDark() = rule.shoot("purchase_dark", dark = true) { Purchase() }
+    @Test fun purchaseLight() = rule.shoot("purchase_light", dark = false) { Purchase() }
+    @Test fun productDetailDark() = rule.shoot("productdetail_dark", dark = true) { ProductDetail() }
+    @Test fun productDetailLight() = rule.shoot("productdetail_light", dark = false) { ProductDetail() }
+    @Test fun productEditorDark() = rule.shoot("producteditor_dark", dark = true) { ProductEditor() }
+    @Test fun productEditorLight() = rule.shoot("producteditor_light", dark = false) { ProductEditor() }
 }

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -293,7 +294,7 @@ fun FinanceVaultScreen(
                                             text = tab.label,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (selected) Color.White else palette.textPrimary,
+                                            color = if (selected) NeoOnAccent else palette.textPrimary,
                                             maxLines = 1
                                         )
                                     }
@@ -796,7 +797,7 @@ private fun FinanceVaultEditorDialog(
                                     text = lbl,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (active) Color.White else palette.textPrimary,
+                                    color = if (active) NeoOnAccent else palette.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import com.example.ui.neo.neoBackdrop
 
 @Immutable
 data class IbmsPalette(
@@ -55,84 +56,76 @@ data class IbmsPalette(
 
 val LightIbmsPalette = IbmsPalette(
     isDark = false,
-    canvas = Color(0xFFF5F1E8),
+    canvas = Color(0xFFF4F1E9),
     card = Color(0xFFFFFFFF),
-    cardGlass = Color(0xF6FFFFFF),
-    cardMuted = Color(0xFFEFEADF),
-    border = Color(0xFFDDD6C6),
-    textPrimary = Color(0xFF14201A),
-    textSecondary = Color(0xFF3C4A41),
-    heroStart = Color(0xFF14201A),
-    heroMid = Color(0xFF1B2B22),
-    heroEnd = Color(0xFF24382C),
+    cardGlass = Color(0xF7FFFFFF),
+    cardMuted = Color(0xFFEBE7DB),
+    border = Color(0xFFD9D4C6),
+    textPrimary = Color(0xFF0F0F12),
+    textSecondary = Color(0xFF3A3A43),
+    heroStart = Color(0xFF1E1B12),
+    heroMid = Color(0xFF141310),
+    heroEnd = Color(0xFF0B0B0D),
     paperBg = ThermalPaperLight,
     paperBorder = ThermalPaperBorderLight,
-    navBarBg = Color(0xF8FFFFFF),
-    navBarBorder = Color(0xFFDDD6C6),
-    accentPurple = Color(0xFFB85A0B),   // Nova primary (deep saffron, white text passes AA)
-    accentBlue = Color(0xFF2B6E8F),
-    accentPink = Color(0xFF9A5800),
-    accentEmerald = Color(0xFF08794F),
-    accentAmber = Color(0xFFB45309),
-    accentRose = Color(0xFFC2321F),
-    accentCyan = Color(0xFF0F7C8F),
-    mintInk = Color(0xFF08794F),
-    goldAccent = Color(0xFF9A5800),
-    gradientStart = Color(0x20FFB02E),
-    gradientEnd = Color(0x1E46E0A0)
+    navBarBg = Color(0xF2FFFFFF),
+    navBarBorder = Color(0xFFD9D4C6),
+    accentPurple = NeoSunInk,
+    accentBlue = Color(0xFF0B79B5),
+    accentPink = Color(0xFFC2286B),
+    accentEmerald = Color(0xFF0A7D52),
+    accentAmber = Color(0xFFB36B00),
+    accentRose = Color(0xFFC93225),
+    accentCyan = Color(0xFF0C8A7E),
+    mintInk = Color(0xFF0A7D52),
+    goldAccent = Color(0xFF8F5600),
+    gradientStart = Color(0x24FFC53D),
+    gradientEnd = Color(0x1A3DDC97)
 )
 
 val DarkIbmsPalette = IbmsPalette(
     isDark = true,
     canvas = DarkCanvas,
     card = DarkSurface,
-    cardGlass = Color(0xF5151D18),
+    cardGlass = Color(0xF2131316),
     cardMuted = DarkSurfaceElevated,
     border = DarkBorder,
     textPrimary = DarkTextPrimary,
     textSecondary = DarkTextSecondary,
-    heroStart = Color(0xFF0B120D),
-    heroMid = Color(0xFF142019),
-    heroEnd = Color(0xFF1B2E22),
+    heroStart = Color(0xFF241E0E),
+    heroMid = Color(0xFF16130C),
+    heroEnd = Color(0xFF0D0C09),
     paperBg = ThermalPaperDark,
     paperBorder = ThermalPaperBorderDark,
-    navBarBg = Color(0xF7151D18),
-    navBarBorder = Color(0xFF2A372F),
-    accentPurple = Color(0xFFD9730D),   // Nova primary on dark
-    accentBlue = Color(0xFF6FB3D2),
-    accentPink = Color(0xFFF5B83A),
-    accentEmerald = Color(0xFF46E0A0),
-    accentAmber = Color(0xFFFFB02E),
-    accentRose = Color(0xFFFF7A6B),
-    accentCyan = Color(0xFF4CC9DC),
-    mintInk = Color(0xFF46E0A0),
-    goldAccent = Color(0xFFFFB02E),
-    gradientStart = Color(0x1AFFB02E),
-    gradientEnd = Color(0x1A46E0A0)
+    navBarBg = Color(0xEB101013),
+    navBarBorder = Color(0xFF2B2B33),
+    accentPurple = NeoSun,
+    accentBlue = NeoSky,
+    accentPink = Color(0xFFFF7AB6),
+    accentEmerald = NeoMint,
+    accentAmber = Color(0xFFFFB020),
+    accentRose = NeoCoral,
+    accentCyan = Color(0xFF4FE3D2),
+    mintInk = NeoMint,
+    goldAccent = NeoSun,
+    gradientStart = Color(0x1AFFC53D),
+    gradientEnd = Color(0x143DDC97)
 )
 
 val LocalIbmsPalette = staticCompositionLocalOf { LightIbmsPalette }
 
 private val IbmsShapes = Shapes(
+    extraSmall = RoundedCornerShape(14.dp),
     small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp)
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 /**
- * Nova background: a flat warm-paper (light) or night-green (dark) canvas, cross-faded over 220ms on theme change.
- * The old blue/purple mesh washes were removed on purpose; the function name is kept so no caller changes.
+ * App-wide background. Kept under its old name so no caller changes; the look lives in neoBackdrop().
  */
-fun Modifier.auroraMeshBackground(isDark: Boolean): Modifier = composed {
-    val darkProgress by animateFloatAsState(
-        targetValue = if (isDark) 1f else 0f,
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-        label = "theme_mesh_progress"
-    )
-    this.drawBehind {
-        drawRect(color = lerp(Color(0xFFF5F1E8), DarkCanvas, darkProgress.coerceIn(0f, 1f)))
-    }
-}
+fun Modifier.auroraMeshBackground(isDark: Boolean): Modifier = this.neoBackdrop(isDark)
 
 @Composable
 private fun animatedColor(target: Color, label: String): Color {
@@ -184,53 +177,67 @@ fun IbmsTheme(
 
     val colorScheme = if (darkTheme) {
         darkColorScheme(
-            primary = animatedPalette.accentPurple,
-            onPrimary = Color.White,
-            primaryContainer = Color(0xFF3A2305),
-            onPrimaryContainer = Color(0xFFFFE2B8),
+            primary = NeoSun,
+            onPrimary = NeoOnSun,
+            primaryContainer = Color(0xFF3A2C08),
+            onPrimaryContainer = Color(0xFFFFE7A8),
             secondary = animatedPalette.accentBlue,
-            onSecondary = Color(0xFF06141C),
-            secondaryContainer = Color(0xFF14262E),
-            onSecondaryContainer = Color(0xFFD3ECF8),
-            tertiary = animatedPalette.accentAmber,
-            onTertiary = Color(0xFF281A04),
-            tertiaryContainer = Color(0xFF2A2314),
-            onTertiaryContainer = Color(0xFFFFEBC2),
+            onSecondary = Color(0xFF04141C),
+            secondaryContainer = Color(0xFF1D1D22),
+            onSecondaryContainer = animatedPalette.textPrimary,
+            tertiary = NeoViolet,
+            onTertiary = Color(0xFF14102E),
+            tertiaryContainer = Color(0xFF1E1A3F),
+            onTertiaryContainer = Color(0xFFDCD6FF),
             background = animatedPalette.canvas,
             onBackground = animatedPalette.textPrimary,
             surface = animatedPalette.card,
             onSurface = animatedPalette.textPrimary,
             surfaceVariant = animatedPalette.cardMuted,
             onSurfaceVariant = animatedPalette.textSecondary,
+            surfaceTint = Color.Transparent,
+            surfaceContainerLowest = animatedPalette.canvas,
+            surfaceContainerLow = animatedPalette.card,
+            surfaceContainer = animatedPalette.card,
+            surfaceContainerHigh = animatedPalette.card,
+            surfaceContainerHighest = animatedPalette.cardMuted,
             outline = animatedPalette.border,
             outlineVariant = animatedPalette.border,
+            scrim = Color(0xCC000000),
             error = animatedPalette.accentRose,
             onError = Color(0xFF2A0A06),
-            errorContainer = Color(0xFF2E1612),
+            errorContainer = Color(0xFF2F1512),
             onErrorContainer = Color(0xFFFFDAD4)
         )
     } else {
         lightColorScheme(
-            primary = animatedPalette.accentPurple,
+            primary = NeoSunInk,
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFFFE9CC),
-            onPrimaryContainer = Color(0xFF5A2A02),
+            primaryContainer = Color(0xFFFFE9B8),
+            onPrimaryContainer = Color(0xFF3F2400),
             secondary = animatedPalette.accentBlue,
             onSecondary = Color.White,
-            secondaryContainer = Color(0xFFD9ECF5),
-            onSecondaryContainer = Color(0xFF123A4D),
-            tertiary = animatedPalette.accentAmber,
+            secondaryContainer = Color(0xFFEBE7DB),
+            onSecondaryContainer = animatedPalette.textPrimary,
+            tertiary = Color(0xFF5B47D6),
             onTertiary = Color.White,
-            tertiaryContainer = Color(0xFFFBEBC8),
-            onTertiaryContainer = Color(0xFF5A3A06),
+            tertiaryContainer = Color(0xFFECE8FF),
+            onTertiaryContainer = Color(0xFF2E2380),
             background = animatedPalette.canvas,
             onBackground = animatedPalette.textPrimary,
             surface = animatedPalette.card,
             onSurface = animatedPalette.textPrimary,
             surfaceVariant = animatedPalette.cardMuted,
             onSurfaceVariant = animatedPalette.textSecondary,
+            surfaceTint = Color.Transparent,
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = animatedPalette.card,
+            surfaceContainer = animatedPalette.card,
+            surfaceContainerHigh = animatedPalette.card,
+            surfaceContainerHighest = animatedPalette.cardMuted,
             outline = animatedPalette.border,
             outlineVariant = animatedPalette.border,
+            scrim = Color(0x99000000),
             error = animatedPalette.accentRose,
             onError = Color.White,
             errorContainer = Color(0xFFFDEBE8),

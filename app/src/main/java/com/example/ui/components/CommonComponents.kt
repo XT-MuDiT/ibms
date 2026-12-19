@@ -63,7 +63,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.example.ui.neo.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -71,7 +71,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.example.ui.neo.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -142,6 +142,7 @@ import com.example.ui.theme.CoralSecondary
 import com.example.ui.theme.CredMonoLargeStyle
 import com.example.ui.theme.CredMonoMediumStyle
 import com.example.ui.theme.CredOverlineStyle
+import com.example.ui.neo.neoPressable
 import com.example.ui.theme.InkMutedOnDark
 import com.example.ui.theme.InkPrimary
 import com.example.ui.theme.InkSecondary
@@ -176,42 +177,24 @@ fun CredElevatedCard(
 ) {
     val palette = LocalIbmsPalette.current
     val resolvedContainer = when {
-        containerColor == Color.Unspecified -> palette.cardGlass
-        palette.isDark && (containerColor == SurfacePure || containerColor == AlabasterBg) -> palette.cardGlass
+        containerColor == Color.Unspecified -> Color.Unspecified
+        palette.isDark && (containerColor == SurfacePure || containerColor == AlabasterBg) -> Color.Unspecified
         palette.isDark && containerColor == SurfaceMuted -> palette.cardMuted
         else -> containerColor
     }
-    val resolvedBorder = when {
-        borderColor == Color.Unspecified -> palette.border
-        palette.isDark && borderColor == BorderHairline -> palette.border
+    // The default hairline gets the lit-from-above gradient; an explicit colour is respected.
+    val resolvedBorder = when (borderColor) {
+        Color.Unspecified, BorderHairline, palette.border -> Color.Unspecified
         else -> borderColor
     }
-    val resolvedElevation = if (palette.isDark) 2.dp else elevation
-
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            color = resolvedContainer,
-            shadowElevation = resolvedElevation,
-            tonalElevation = 0.dp,
-            border = BorderStroke(1.dp, resolvedBorder),
-            shape = RoundedCornerShape(18.dp),
-            modifier = modifier
-        ) {
-            Column(content = content)
-        }
-    } else {
-        Surface(
-            color = resolvedContainer,
-            shadowElevation = resolvedElevation,
-            tonalElevation = 0.dp,
-            border = BorderStroke(1.dp, resolvedBorder),
-            shape = RoundedCornerShape(18.dp),
-            modifier = modifier
-        ) {
-            Column(content = content)
-        }
-    }
+    com.example.ui.neo.NeoCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        container = resolvedContainer,
+        borderColor = resolvedBorder,
+        onClick = onClick,
+        content = content
+    )
 }
 
 @Composable
@@ -336,7 +319,7 @@ fun CredCircleActionTile(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .neoPressable(onClick = onClick)
             .padding(vertical = 4.dp, horizontal = 2.dp)
     ) {
         Box(contentAlignment = Alignment.BottomCenter) {
@@ -365,7 +348,7 @@ fun CredCircleActionTile(
                     Text(
                         text = badgeText.uppercase(),
                         style = CredOverlineStyle.copy(fontSize = 8.sp),
-                        color = Color.White,
+                        color = if (palette.isDark) com.example.ui.theme.NeoOnSun else Color.White,
                         maxLines = 1,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
@@ -599,61 +582,58 @@ fun SubScreenScaffold(
         containerColor = Color.Transparent,
         modifier = Modifier.fillMaxSize().auroraMeshBackground(palette.isDark),
         topBar = {
-            Column(modifier = Modifier.fillMaxWidth().background(palette.navBarBg)) {
-                TopAppBar(
-                    title = {
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            TopAppBar(
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        if (!subtitle.isNullOrBlank()) {
                             Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = palette.textPrimary,
+                                text = subtitle.uppercase(),
+                                style = CredOverlineStyle,
+                                color = palette.accentPurple,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            if (!subtitle.isNullOrBlank()) {
-                                Text(
-                                    text = subtitle.uppercase(),
-                                    style = CredOverlineStyle,
-                                    color = palette.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                        }
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = palette.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                },
+                navigationIcon = {
+                    Box(modifier = Modifier.padding(start = 12.dp, end = 4.dp)) {
+                        Surface(
+                            onClick = onBack,
+                            color = palette.cardMuted,
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, palette.border),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .size(40.dp)
+                                .testTag("subscreen_back_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = palette.textPrimary,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
-                    },
-                    navigationIcon = {
-                        Box(modifier = Modifier.padding(start = 10.dp, end = 4.dp)) {
-                            Surface(
-                                onClick = onBack,
-                                color = palette.cardMuted,
-                                shape = CircleShape,
-                                border = BorderStroke(1.dp, palette.border),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .size(40.dp)
-                                    .testTag("subscreen_back_button")
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
-                                        tint = palette.textPrimary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    actions = actions,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        titleContentColor = palette.textPrimary,
-                        actionIconContentColor = palette.textPrimary
-                    )
+                    }
+                },
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = palette.textPrimary,
+                    actionIconContentColor = palette.textPrimary
                 )
-                androidx.compose.material3.HorizontalDivider(color = palette.border, thickness = 1.dp)
-            }
+            )
         },
         floatingActionButton = floatingActionButton
     ) { innerPadding ->

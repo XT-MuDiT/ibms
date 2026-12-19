@@ -103,7 +103,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p /tmp/ci-shots
-          ./gradlew testDebugUnitTest --tests "com.example.ui.nova.NovaScreenshotTest" -PappcheckRecaptcha=true --stacktrace --no-daemon 2>&1 | tee shots.log
+          ./gradlew testDebugUnitTest --tests "com.example.ui.shots.*" -PappcheckRecaptcha=true --stacktrace --no-daemon 2>&1 | tee shots.log
           cp app/build/nova-shots/* /tmp/ci-shots/
 
       # A downloadable Release is only made for the connected build (it contains the Firebase client config).
@@ -133,7 +133,7 @@ jobs:
           fi
           mkdir -p /tmp/ci-logs/shots
           if [ -d app/build/nova-shots ]; then cp app/build/nova-shots/* /tmp/ci-logs/shots/ 2>/dev/null || true; fi
-          cp app/build/test-results/testDebugUnitTest/*NovaScreenshotTest*.xml /tmp/ci-logs/shots/ 2>/dev/null || true
+          cp app/build/test-results/testDebugUnitTest/*ui.shots*.xml /tmp/ci-logs/shots/ 2>/dev/null || true
           if [ -f firebase-check.txt ]; then cp firebase-check.txt /tmp/ci-logs/; fi
           if [ -f shots.log ]; then grep -nE "^e: |FAILED|Exception|Error|at com.example" -A3 shots.log | head -n 200 > /tmp/ci-logs/shots-errors.txt || true; tail -n 120 shots.log > /tmp/ci-logs/shots-tail.txt; fi
           git config user.name "build-bot"

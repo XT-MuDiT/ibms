@@ -44,6 +44,34 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
             echo "FIREBASE_MODE=connected" >> "$GITHUB_ENV"
+            # Sanity check only: prints yes/no answers, never any value from the file.
+            python3 - <<'PY'
+          import json, sys
+          def note(msg):
+              print(msg)
+              open('firebase-check.txt', 'a').write(msg + '\n')
+          try:
+              d = json.load(open('app/google-services.json'))
+          except Exception as e:
+              note('::error::The GOOGLE_SERVICES_JSON secret is not valid JSON (was it pasted completely?)')
+              sys.exit(1)
+          pkg = 'com.aistudio.vyaparflow.krmzpq'
+          clients = [c for c in d.get('client', []) if c.get('client_info', {}).get('android_client_info', {}).get('package_name') == pkg]
+          if not clients:
+              note('::error::google-services.json has no Android app for package ' + pkg)
+              sys.exit(1)
+          oauth = clients[0].get('oauth_client', [])
+          web = [o for o in oauth if o.get('client_type') == 3]
+          android = [o for o in oauth if o.get('client_type') == 1]
+          debug_sha1 = 'd35f540aceda84716e631f5c75c4965c33a1f432'
+          has_debug = any(o.get('android_info', {}).get('certificate_hash', '').lower() == debug_sha1 for o in android)
+          note('google-services.json: package ok = yes; web client present = %s; android clients = %d; build SHA-1 listed = %s' % ('yes' if web else 'NO', len(android), 'yes' if has_debug else 'no'))
+          if not web:
+              note('::error::No web client (client_type 3) in google-services.json, Google sign-in cannot work')
+              sys.exit(1)
+          if not has_debug:
+              note('::warning::The build SHA-1 is not listed in this file. Sign-in still works if the SHA-1 is added in Firebase.')
+          PY
           else
             cp ci/google-services.placeholder.json app/google-services.json
             echo "FIREBASE_MODE=preview" >> "$GITHUB_ENV"
@@ -106,6 +134,7 @@ jobs:
           mkdir -p /tmp/ci-logs/shots
           if [ -d app/build/nova-shots ]; then cp app/build/nova-shots/* /tmp/ci-logs/shots/ 2>/dev/null || true; fi
           cp app/build/test-results/testDebugUnitTest/*NovaScreenshotTest*.xml /tmp/ci-logs/shots/ 2>/dev/null || true
+          if [ -f firebase-check.txt ]; then cp firebase-check.txt /tmp/ci-logs/; fi
           if [ -f shots.log ]; then grep -nE "^e: |FAILED|Exception|Error|at com.example" -A3 shots.log | head -n 200 > /tmp/ci-logs/shots-errors.txt || true; tail -n 120 shots.log > /tmp/ci-logs/shots-tail.txt; fi
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
@@ -115,6 +144,7 @@ jobs:
           git add status.txt
           [ -f errors.txt ] && git add errors.txt || true
           [ -f tail.txt ] && git add tail.txt || true
+          [ -f firebase-check.txt ] && git add firebase-check.txt || true
           [ -f shots-errors.txt ] && git add shots-errors.txt || true
           [ -f shots-tail.txt ] && git add shots-tail.txt || true
           [ -d shots ] && git add shots || true

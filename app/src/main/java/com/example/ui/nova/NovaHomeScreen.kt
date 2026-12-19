@@ -72,6 +72,7 @@ import com.example.ui.neo.NeoSparkline
 import com.example.ui.neo.neoPressable
 import com.example.ui.theme.CredOverlineStyle
 import com.example.ui.theme.NeoAmountHuge
+import com.example.ui.theme.NeoAmountLarge
 import com.example.ui.theme.NeoCoral
 import com.example.ui.theme.NeoMint
 import com.example.ui.theme.NeoSky
@@ -252,29 +253,29 @@ fun NovaHomeScreen(
             modifier = Modifier.fillMaxWidth().novaRise(2),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            NovaCard(modifier = Modifier.weight(1f), onClick = onOpenCustomers) {
-                Text(s.toReceive, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp, maxLines = 1)
-                Text(
-                    formatCompactInr(summary.totalReceivable),
-                    color = palette.accentEmerald,
-                    fontFamily = NovaDisplayFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 25.sp,
-                    maxLines = 1
-                )
-                Text(s.partiesNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+            NeoCard(modifier = Modifier.weight(1f), glow = NeoMint, onClick = onOpenCustomers) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NeoOverline(s.toReceive, color = palette.accentEmerald)
+                    Text(
+                        formatCompactInr(summary.totalReceivable),
+                        style = NeoAmountLarge,
+                        color = palette.accentEmerald,
+                        maxLines = 1
+                    )
+                    Text(s.partiesNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+                }
             }
-            NovaCard(modifier = Modifier.weight(1f), onClick = onOpenSuppliers) {
-                Text(s.toPay, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp, maxLines = 1)
-                Text(
-                    formatCompactInr(summary.totalPayable),
-                    color = palette.accentRose,
-                    fontFamily = NovaDisplayFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 25.sp,
-                    maxLines = 1
-                )
-                Text(s.suppliersNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+            NeoCard(modifier = Modifier.weight(1f), glow = NeoCoral, onClick = onOpenSuppliers) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NeoOverline(s.toPay, color = palette.accentRose)
+                    Text(
+                        formatCompactInr(summary.totalPayable),
+                        style = NeoAmountLarge,
+                        color = palette.accentRose,
+                        maxLines = 1
+                    )
+                    Text(s.suppliersNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+                }
             }
         }
 

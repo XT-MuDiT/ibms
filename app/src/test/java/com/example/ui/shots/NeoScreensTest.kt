@@ -3,6 +3,7 @@ package com.example.ui.shots
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +16,15 @@ import com.example.data.model.KhataParty
 import com.example.data.model.Product
 import com.example.ui.localization.stringsFor
 import com.example.data.model.StaffMember
+import com.example.data.model.StaffAttendanceRecord
+import com.example.data.model.CashbookEntry
+import com.example.data.model.CartLineItem
+import com.example.data.model.KhataEntry
+import com.example.data.model.UnitLevel
+import com.example.ui.screens.StaffManagementScreen
+import com.example.ui.screens.CashbookScreen
+import com.example.ui.screens.PartyDetailScreen
+import com.example.ui.screens.SalesScreen
 import com.example.ui.nova.NovaBottomBar
 import com.example.ui.nova.NovaMoreScreen
 import com.example.ui.screens.NeoStockScreen
@@ -215,4 +225,78 @@ class NeoScreensTest {
     @Test fun portalDark() = rule.shoot("portal_dark", dark = true) { Portal() }
     @Test fun portalLight() = rule.shoot("portal_light", dark = false) { Portal() }
     @Test fun pinDark() = rule.shoot("pin_dark", dark = true) { PinDemo() }
+
+    private fun sampleStaff(): List<StaffMember> = listOf(
+        StaffMember(id = "st1", name = "Ravi Kumar", phone = "9876500001", role = "CASHIER", monthlySalary = 15000.0, salaryStartDateMs = System.currentTimeMillis() - 20 * DAY, linkedPartyId = "c9"),
+        StaffMember(id = "st2", name = "Sunita Devi", phone = "9876500002", role = "MANAGER", monthlySalary = 22000.0, salaryStartDateMs = System.currentTimeMillis() - 40 * DAY),
+        StaffMember(id = "st3", name = "Imran Khan", phone = "9876500003", role = "WAREHOUSE", monthlySalary = 12000.0, salaryStartDateMs = System.currentTimeMillis() - 10 * DAY),
+        StaffMember(id = "st4", name = "Pooja Sharma", phone = "9876500004", role = "CASHIER", verificationStatus = "PENDING")
+    )
+
+    private fun sampleAttendance(): List<StaffAttendanceRecord> {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val now = System.currentTimeMillis()
+        val out = ArrayList<StaffAttendanceRecord>()
+        listOf("st1", "st2", "st3").forEachIndexed { si, id ->
+            for (d in 0..12) {
+                val st = when { (d + si) % 7 == 3 -> "ABSENT"; (d + si) % 9 == 5 -> "HALF_DAY"; else -> "PRESENT" }
+                out.add(StaffAttendanceRecord(staffId = id, dateKey = fmt.format(java.util.Date(now - d * DAY)), dateMs = now - d * DAY, status = st))
+            }
+        }
+        return out
+    }
+
+    @Composable
+    private fun Staff() = StaffManagementScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), language = AppLanguage.HINGLISH, shopCode = "GANESH-4821", profile = null,
+        staffList = sampleStaff(), staffExpenses = emptyList(), staffAttendance = sampleAttendance(), parties = parties,
+        activeStaffId = null,
+        onCreateDirectStaff = { _, _, _, _, _, _, _ -> }, onApproveStaff = { _, _ -> }, onRejectStaff = {}, onDeleteStaff = {},
+        onEnsureLinkedCustomer = {}, onOpenLinkedCustomerKhata = {}, onStartSaleForStaff = {}, onSetAttendance = { _, _, _, _, _ -> },
+        onUpdateSalarySetup = { _, _, _, _ -> }, onAddStaffExpense = { _, _, _, _, _ -> }, onDeleteStaffExpense = {},
+        onSettleSalaryCycle = { _, _, _, _, _, _ -> }, onSwitchToStaff = {}, onBack = {}, embedded = true, transactions = txns
+    )
+
+    @Composable
+    private fun Cashbook() = CashbookScreen(
+        strings = stringsFor(AppLanguage.HINGLISH),
+        cashbookState = UiState.Success(
+            listOf(
+                CashbookEntry(id = "k1", type = "IN", amount = 12500.0, mode = "CASH", category = "SALE", description = "Counter sale"),
+                CashbookEntry(id = "k2", type = "OUT", amount = 3200.0, mode = "UPI", category = "EXPENSE", description = "Dukaan ka bijli bill"),
+                CashbookEntry(id = "k3", type = "IN", amount = 48000.0, mode = "MONEY_TRANSFER", category = "PARTY", description = "Rahul Provision - payment"),
+                CashbookEntry(id = "k4", type = "OUT", amount = 1500.0, mode = "CASH", category = "SALARY", description = "Ravi advance")
+            )
+        ),
+        isBoss = true, trainingMode = false, parties = parties, onOpenAddCashEntry = {}, onDeleteCashEntry = {}
+    )
+
+    @Composable
+    private fun PartyDetail() = PartyDetailScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), language = AppLanguage.HINGLISH, party = parties[0], profile = null,
+        partyTransactions = txns.filter { it.partyId == "c1" },
+        partyEntries = listOf(KhataEntry(id = "e1", partyId = "c1", partyName = "Rahul Provision Store", entryType = "PAYMENT_RECEIVED", amount = 5000.0, entryDateMs = System.currentTimeMillis() - 3 * DAY, note = "UPI")),
+        allSameTypeParties = parties.filter { it.partyType == "CUSTOMER" }, onOpenBillDetail = {}, onOpenSettleBill = {},
+        onRecordManualEntry = { _, _, _, _ -> }, onBack = {}
+    )
+
+    @Composable
+    private fun Sales() = SalesScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), profile = null, productsState = UiState.Success(products),
+        partiesState = UiState.Success(parties), transactionsState = UiState.Success(txns),
+        cart = listOf(CartLineItem(products[0], UnitLevel.LEVEL_1, 4), CartLineItem(products[1], UnitLevel.LEVEL_1, 12)),
+        isSaving = false, isBoss = true, trainingMode = false, selectedCustomerId = "c1",
+        onSelectCustomerId = {}, onOpenCreateCustomer = {}, onOpenBillHistory = {}, onVerifyBossPin = { true },
+        onAddToCart = { _, _, _ -> }, onUpdateCartItem = { _, _, _, _, _ -> }, onRemoveCartItem = {},
+        onCompleteSale = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> }
+    )
+
+    @Test fun staffDark() = rule.shoot("staff_dark", dark = true) { Staff() }
+    @Test fun staffLight() = rule.shoot("staff_light", dark = false) { Staff() }
+    @Test fun cashbookDark() = rule.shoot("cashbook_dark", dark = true) { Cashbook() }
+    @Test fun cashbookLight() = rule.shoot("cashbook_light", dark = false) { Cashbook() }
+    @Test fun partyDetailDark() = rule.shoot("partydetail_dark", dark = true) { PartyDetail() }
+    @Test fun partyDetailLight() = rule.shoot("partydetail_light", dark = false) { PartyDetail() }
+    @Test fun salesDark() = rule.shoot("sales_dark", dark = true) { Sales() }
+    @Test fun salesLight() = rule.shoot("sales_light", dark = false) { Sales() }
 }

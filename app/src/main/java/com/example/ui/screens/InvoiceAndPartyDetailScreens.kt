@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Verified
 import com.example.ui.neo.Button
+import com.example.ui.neo.neoPressable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -1317,86 +1320,120 @@ fun BillSettlementScreen(
     var payAmountText by remember(txn) { mutableStateOf(txn.udharAmount.toLong().toString()) }
     var mode by remember { mutableStateOf("CASH") }
     var note by remember { mutableStateOf("Bill Paid") }
+    var confirmed by remember { mutableStateOf(false) }
+    val settlePalette = LocalIbmsPalette.current
+    val parsedAmount = payAmountText.toDoubleOrNull() ?: 0.0
+
+    // The swipe fires confetti first, then the real settle call a moment later so the burst is seen.
+    androidx.compose.runtime.LaunchedEffect(confirmed) {
+        if (confirmed) {
+            kotlinx.coroutines.delay(900)
+            if (parsedAmount > 0.0) onSettle(parsedAmount, mode, note)
+        }
+    }
 
     SubScreenScaffold(
         title = "${strings.markPaid}: ${txn.billNumber.ifBlank { "Bill" }}",
         subtitle = txn.partyName,
         onBack = onBack
     ) { innerModifier ->
-        Column(
-            modifier = innerModifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            CredObsidianCard(elevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("PENDING DUE AMOUNT", style = CredOverlineStyle, color = GoldBrightOnDark)
-                    Text(
-                        text = formatInr(txn.udharAmount),
-                        style = CredMonoLargeStyle,
-                        color = CrimsonBrightOnDark
-                    )
-                    Text(
-                        text = "Bill Total: ${formatInr(txn.totalAmount)} • Already Paid: ${formatInr(txn.paidAmount)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkMutedOnDark
-                    )
-                }
-            }
-
-            CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        value = payAmountText,
-                        onValueChange = { payAmountText = it },
-                        label = { Text(strings.amount) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("settle_amount_input")
-                    )
-
-                    val settlePalette = LocalIbmsPalette.current
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("CASH", "CHEQUE", "MONEY_TRANSFER").forEach { m ->
-                            FilterChip(
-                                selected = mode == m,
-                                onClick = { mode = m },
-                                label = { Text(if (m == "MONEY_TRANSFER") "BANK / UPI" else m, fontWeight = FontWeight.Bold) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = settlePalette.accentPurple,
-                                    selectedLabelColor = if (settlePalette.isDark) Color(0xFF07231A) else Color.White
-                                ),
-                                modifier = Modifier.weight(1f)
+        Box(modifier = innerModifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                com.example.ui.neo.NeoHeroCard(Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        com.example.ui.neo.NeoOverline("Baaki raqam", color = com.example.ui.theme.NeoSun)
+                        Text(
+                            text = formatInr(txn.udharAmount),
+                            style = com.example.ui.theme.NeoAmountHuge,
+                            color = com.example.ui.theme.NeoCoral,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = "Bill total ${formatInr(txn.totalAmount)}  \u2022  Mil chuka ${formatInr(txn.paidAmount)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFB9B6AD)
+                        )
+                        if (txn.totalAmount > 0.0) {
+                            com.example.ui.neo.NeoSegmentBar(
+                                parts = listOf(
+                                    txn.paidAmount.toFloat().coerceAtLeast(0f) to com.example.ui.theme.NeoMint,
+                                    txn.udharAmount.toFloat().coerceAtLeast(0f) to com.example.ui.theme.NeoCoral
+                                )
                             )
                         }
                     }
-
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = { Text(strings.note) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
-            }
 
-            Spacer(Modifier.weight(1f))
-            Button(
-                onClick = {
-                    val amt = payAmountText.toDoubleOrNull() ?: 0.0
-                    if (amt > 0.0) onSettle(amt, mode, note)
-                },
-                enabled = (payAmountText.toDoubleOrNull() ?: 0.0) > 0.0,
-                colors = ButtonDefaults.buttonColors(containerColor = ObsidianPrimary, contentColor = ObsidianOnPrimary),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth().height(54.dp).testTag("confirm_settle_bill_button")
-            ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = GoldBrightOnDark)
-                Spacer(Modifier.width(8.dp))
-                Text("${strings.markPaid} & Update Cashbook", fontWeight = FontWeight.Bold)
+                com.example.ui.neo.NeoCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(
+                            value = payAmountText,
+                            onValueChange = { payAmountText = it.filter { ch -> ch.isDigit() || ch == '.' }.take(10) },
+                            label = { Text(strings.amount) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("settle_amount_input")
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            com.example.ui.neo.NeoChip(
+                                label = "Poora",
+                                selected = parsedAmount.toLong() == txn.udharAmount.toLong(),
+                                onClick = { payAmountText = txn.udharAmount.toLong().toString() },
+                                accent = com.example.ui.theme.NeoMint
+                            )
+                            com.example.ui.neo.NeoChip(
+                                label = "Aadha",
+                                selected = parsedAmount.toLong() == (txn.udharAmount / 2).toLong() && txn.udharAmount >= 2.0,
+                                onClick = { payAmountText = (txn.udharAmount / 2).toLong().toString() },
+                                accent = com.example.ui.theme.NeoSky
+                            )
+                        }
+                        Text(
+                            "PAYMENT KAISE MILA",
+                            style = CredOverlineStyle,
+                            color = settlePalette.textSecondary
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("CASH" to "Cash", "CHEQUE" to "Cheque", "MONEY_TRANSFER" to "Bank / UPI").forEach { (m, label) ->
+                                com.example.ui.neo.NeoChip(label = label, selected = mode == m, onClick = { mode = m })
+                            }
+                        }
+                        OutlinedTextField(
+                            value = note,
+                            onValueChange = { note = it },
+                            label = { Text(strings.note) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                com.example.ui.neo.NeoSwipeToConfirm(
+                    label = "Swipe karke ${strings.markPaid}",
+                    onConfirm = { if (parsedAmount > 0.0) confirmed = true },
+                    enabled = parsedAmount > 0.0 && !confirmed,
+                    color = com.example.ui.theme.NeoMint
+                )
+                Text(
+                    text = "Swipe nahi ho raha? Yahan tap karo",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = settlePalette.textSecondary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .neoPressable(enabled = parsedAmount > 0.0 && !confirmed, scaleTo = 0.98f) { confirmed = true }
+                        .padding(vertical = 10.dp)
+                        .testTag("confirm_settle_bill_button")
+                )
             }
+            com.example.ui.neo.NeoConfetti(burstKey = if (confirmed) 7 else 0)
         }
     }
 }

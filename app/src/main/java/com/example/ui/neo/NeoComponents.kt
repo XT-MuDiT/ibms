@@ -196,7 +196,7 @@ fun NeoIconTile(
             .border(1.dp, tint.copy(alpha = 0.28f), RoundedCornerShape(size * 0.34f)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
+        Icon(painterResource(icon), contentDescription = null, tint = com.example.ui.theme.neoInk(tint), modifier = Modifier.size(size * 0.5f))
     }
 }
 
@@ -390,33 +390,12 @@ fun NeoEmptyState(
     onAction: (() -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
-    val pulse = rememberInfiniteTransition(label = "neo_empty")
-    val scale by pulse.animateFloat(
-        initialValue = 0.92f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "neo_empty_scale"
-    )
     Column(
         modifier = modifier.fillMaxWidth().padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(112.dp)) {
-            Box(
-                Modifier
-                    .size(112.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .drawBehind {
-                        drawCircle(
-                            Brush.radialGradient(
-                                listOf(palette.accentPurple.copy(alpha = 0.22f), Color.Transparent)
-                            )
-                        )
-                    }
-            )
-            NeoIconTile(icon = icon, tint = palette.accentPurple, size = 64.dp)
-        }
+        NeoEmptyArt(icon = icon, size = 150.dp)
         Text(title, style = MaterialTheme.typography.titleLarge, color = palette.textPrimary, textAlign = TextAlign.Center)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {

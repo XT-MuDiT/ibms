@@ -22,6 +22,9 @@ import com.example.data.model.CartLineItem
 import com.example.data.model.KhataEntry
 import com.example.data.model.UnitLevel
 import com.example.ui.screens.StaffManagementScreen
+import com.example.ui.screens.ReportsScreen
+import com.example.ui.screens.BillHistoryScreen
+import com.example.ui.screens.SettingsHubScreen
 import com.example.ui.screens.CashbookScreen
 import com.example.ui.screens.PartyDetailScreen
 import com.example.ui.screens.SalesScreen
@@ -301,4 +304,32 @@ class NeoScreensTest {
     @Test fun salesLight() = rule.shoot("sales_light", dark = false) { Sales() }
     @Test fun salesItemsDark() = rule.shoot("sales_items_dark", dark = true, actions = { rule.onNodeWithText("2. Items (2)").performClick() }) { Sales() }
     @Test fun salesPayLight() = rule.shoot("sales_pay_light", dark = false, actions = { rule.onNodeWithText("3. Payment").performClick() }) { Sales() }
+
+    @Composable
+    private fun Reports() = ReportsScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), profile = null, products = products, transactions = txns,
+        cashbook = listOf(CashbookEntry(id = "k1", type = "IN", amount = 12500.0, mode = "CASH", category = "SALE", description = "Counter sale")),
+        parties = parties, onOpenBillHistory = {}, onOpenProductDetail = {}
+    )
+
+    @Composable
+    private fun BillHistory() = BillHistoryScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), transactions = txns, onOpenBillDetail = {}, onOpenEditBill = {}, onBack = {}
+    )
+
+    @Composable
+    private fun SettingsHub(dark: Boolean) = SettingsHubScreen(
+        shopName = "Shree Ganesh Traders", operatorLabel = "Mudit - Boss", isBoss = true, darkModeEnabled = dark,
+        language = AppLanguage.HINGLISH, trainingMode = false, onToggleDarkMode = {}, onSelectLanguage = {}, onToggleTrainingMode = {},
+        onOpenProfile = {}, onOpenStock = {}, onOpenUnitTemplates = {}, onOpenCustomers = {}, onOpenSuppliers = {}, onOpenCashbook = {},
+        onOpenReports = {}, onOpenShopDocuments = {}, onOpenChangePin = {}, onOpenForgotPin = {}, onSwitchOperator = {},
+        onSignOutGoogle = {}, onResetTestData = {}, onDeleteBusinessAccount = {}
+    )
+
+    @Test fun reportsDark() = rule.shoot("reports_dark", dark = true) { Reports() }
+    @Test fun reportsLight() = rule.shoot("reports_light", dark = false) { Reports() }
+    @Test fun billHistoryDark() = rule.shoot("billhistory_dark", dark = true) { BillHistory() }
+    @Test fun billHistoryLight() = rule.shoot("billhistory_light", dark = false) { BillHistory() }
+    @Test fun settingsDark() = rule.shoot("settings_dark", dark = true) { SettingsHub(true) }
+    @Test fun settingsLight() = rule.shoot("settings_light", dark = false) { SettingsHub(false) }
 }

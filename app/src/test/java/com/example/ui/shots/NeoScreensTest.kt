@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import com.example.data.model.AppLanguage
 import com.example.data.model.BusinessTransaction
@@ -299,6 +300,8 @@ class NeoScreensTest {
 
     @Test fun staffDark() = rule.shoot("staff_dark", dark = true) { Staff() }
     @Test fun staffLight() = rule.shoot("staff_light", dark = false) { Staff() }
+    @Test fun staffDetailDark() = rule.shoot("staffdetail_dark", dark = true, actions = { rule.onAllNodesWithText("Attendance & Salary")[0].performClick() }) { Staff() }
+    @Test fun staffDetailLight() = rule.shoot("staffdetail_light", dark = false, actions = { rule.onAllNodesWithText("Attendance & Salary")[0].performClick() }) { Staff() }
     @Test fun cashbookDark() = rule.shoot("cashbook_dark", dark = true) { Cashbook() }
     @Test fun cashbookLight() = rule.shoot("cashbook_light", dark = false) { Cashbook() }
     @Test fun partyDetailDark() = rule.shoot("partydetail_dark", dark = true) { PartyDetail() }

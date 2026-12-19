@@ -1005,7 +1005,7 @@ fun BillMetaCard(
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "$todayBillsCount ${strings.todayBills} • $totalBillsCount",
+                            text = "${strings.todayBills}: $todayBillsCount / $totalBillsCount",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White

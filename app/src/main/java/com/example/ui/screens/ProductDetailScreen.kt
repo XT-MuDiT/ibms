@@ -37,6 +37,29 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.example.R
+import com.example.ui.neo.NeoCard
+import com.example.ui.neo.NeoHeroCard
+import com.example.ui.neo.NeoIconTile
+import com.example.ui.neo.NeoOverline
+import com.example.ui.neo.NeoPill
+import com.example.ui.neo.NeoRing
+import com.example.ui.neo.NeoSectionHeader
+import com.example.ui.neo.neoPressable
+import com.example.ui.neo.neoRise
+import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NeoAmountLarge
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoViolet
+import com.example.ui.theme.neoInk
 import com.example.data.model.BusinessTransaction
 import com.example.data.model.Product
 import com.example.data.model.UnitLevel
@@ -126,6 +149,10 @@ fun ProductDetailScreen(
         )
     }
 
+    val palette = LocalIbmsPalette.current
+    val thresholdPcs = product.lowStockThresholdPieces.coerceAtLeast(1L)
+    val stockHealth = (product.stockTotalPieces.toFloat() / (thresholdPcs.toFloat() * 3f)).coerceIn(0f, 1f)
+
     SubScreenScaffold(
         title = product.name,
         subtitle = buildString {
@@ -135,19 +162,17 @@ fun ProductDetailScreen(
         },
         onBack = onBack,
         actions = {
-            Button(
-                onClick = onOpenEditProduct,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ObsidianElevated,
-                    contentColor = GoldBrightOnDark
-                ),
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.padding(end = 8.dp).testTag("product_detail_edit_button")
+            Box(
+                modifier = Modifier
+                    .padding(end = 10.dp)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(NeoSun)
+                    .neoPressable(scaleTo = 0.92f, onClick = onOpenEditProduct)
+                    .testTag("product_detail_edit_button"),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Edit, contentDescription = strings.editStock, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(strings.editStock, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.Edit, contentDescription = strings.editStock, tint = NeoOnSun, modifier = Modifier.size(20.dp))
             }
         }
     ) { innerModifier ->
@@ -155,32 +180,21 @@ fun ProductDetailScreen(
             modifier = innerModifier
                 .fillMaxSize()
                 .testTag("product_detail_screen"),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Obsidian Stock Ledger Header Card
+            // 1. Hero: live stock
             item {
-                CredObsidianCard(elevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(
-                                    text = "LIVE INVENTORY BREAKDOWN",
-                                    style = CredOverlineStyle,
-                                    color = GoldBrightOnDark
-                                )
+                NeoHeroCard(Modifier.fillMaxWidth().neoRise(0)) {
+                    Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                NeoOverline("Abhi stock me", color = NeoSun)
                                 Text(
                                     text = product.formattedStockSummary(improvizedMode),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = ObsidianOnPrimary
+                                    color = Color.White
                                 )
                                 val stockQtyReadable = if (product.isWeightProduct()) {
                                     Product.formatGramsReadable(product.stockTotalPieces)
@@ -188,144 +202,97 @@ fun ProductDetailScreen(
                                     "${product.stockTotalPieces} ${product.unit1Name}"
                                 }
                                 Text(
-                                    text = "Valuation: ${formatInr(product.stockValuation())} ($stockQtyReadable)",
+                                    text = "Keemat ${formatInr(product.stockValuation())}  \u2022  $stockQtyReadable",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = InkMutedOnDark
+                                    color = Color.White.copy(alpha = 0.62f)
                                 )
                             }
-                            CredCircleBadge(
-                                icon = if (product.isLowStock) Icons.Default.Warning else Icons.Default.Inventory2,
-                                tint = if (product.isLowStock) CrimsonBrightOnDark else GoldBrightOnDark,
-                                containerColor = ObsidianElevated,
-                                size = 44.dp
-                            )
+                            NeoRing(progress = stockHealth, color = if (product.isLowStock) NeoCoral else NeoMint, size = 76.dp, thickness = 9.dp) {
+                                Icon(
+                                    if (product.isLowStock) Icons.Default.Warning else Icons.Default.Inventory2,
+                                    contentDescription = null,
+                                    tint = if (product.isLowStock) NeoCoral else NeoMint,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
                         val openingTxt = if (product.isWeightProduct()) Product.formatGramsReadable(product.openingStockPieces) else "${product.openingStockPieces} ${product.unit1Name}"
                         val purchasedTxt = if (product.isWeightProduct()) "+${Product.formatGramsReadable(totalPurchasedPieces)}" else "+$totalPurchasedPieces ${product.unit1Name}"
                         val soldTxt = if (product.isWeightProduct()) "-${Product.formatGramsReadable(totalSoldPieces)}" else "-$totalSoldPieces ${product.unit1Name}"
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            StockMovementTile(
-                                label = "OPENING",
-                                value = openingTxt,
-                                accent = GoldBrightOnDark,
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
-                            StockMovementTile(
-                                label = "PURCHASED",
-                                value = purchasedTxt,
-                                accent = AmberBrightOnDark,
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
-                            StockMovementTile(
-                                label = "SOLD",
-                                value = soldTxt,
-                                accent = SkyBrightOnDark,
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            StockMovementTile("Shuru me", openingTxt, NeoSky, Modifier.weight(1f))
+                            StockMovementTile("Kharida", purchasedTxt, NeoViolet, Modifier.weight(1f))
+                            StockMovementTile("Becha", soldTxt, NeoMint, Modifier.weight(1f))
                         }
                     }
                 }
             }
 
-            // 2. Alert Level & Revenue Summary
+            // 2. Alert level & profit
             item {
                 val alertLvl = UnitLevel.fromNumber(product.lowStockAlertLevel.coerceIn(1, product.normalizedLevels))
                 val alertFactor = product.piecesInLevel(alertLvl).coerceAtLeast(1L)
                 val alertUnits = product.lowStockThresholdPieces / alertFactor
-                CredElevatedCard(
-                    containerColor = if (product.isLowStock) LossCrimsonBg else SkyPositiveBg,
-                    elevation = 4.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                NeoCard(Modifier.fillMaxWidth().neoRise(1), glow = if (product.isLowStock) NeoCoral else NeoMint) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (product.isLowStock) "LOW STOCK ALERT TRIGGERED" else "STOCK LEVEL HEALTHY",
-                                style = CredOverlineStyle,
-                                color = if (product.isLowStock) LossCrimson else SkyPositive
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            NeoPill(
+                                text = if (product.isLowStock) "Stock kam hai" else "Stock theek hai",
+                                color = if (product.isLowStock) NeoCoral else NeoMint
                             )
                             Text(
-                                text = "Threshold: $alertUnits ${product.unitName(alertLvl)} (${product.lowStockThresholdPieces} ${product.unit1Name})",
+                                text = "Alert limit: $alertUnits ${product.unitName(alertLvl)} (${product.lowStockThresholdPieces} ${product.unit1Name})",
                                 style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                color = palette.textSecondary
                             )
                         }
                         if (isBoss) {
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("PROFIT EARNED", style = CredOverlineStyle, color = InkSecondary)
-                                Text(
-                                    text = formatCompactInr(product.totalProfit),
-                                    style = CredMonoMediumStyle,
-                                    color = SkyPositive
-                                )
+                                NeoOverline("Ab tak munafa")
+                                Text(formatCompactInr(product.totalProfit), style = NeoAmountLarge, color = neoInk(NeoMint), maxLines = 1)
                             }
                         }
                     }
                 }
             }
 
-            // 3. Multi-Level Rate Matrix Card
+            // 3. Rate card
             item {
-                CredBracketCard(bracketColor = CobaltPrimary, elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "UNIT PRICING MATRIX (${product.normalizedLevels} LEVELS)",
-                            style = CredOverlineStyle,
-                            color = ChampagneGold
-                        )
+                NeoCard(Modifier.fillMaxWidth().neoRise(2)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NeoSectionHeader("Rate card", subtitle = "${product.normalizedLevels} unit level")
                         product.displayLevels(improvizedMode).reversed().forEachIndexed { idx, lvl ->
-                            if (idx > 0) HorizontalDivider(color = BorderHairline)
+                            if (idx > 0) HorizontalDivider(color = palette.border)
                             val pcs = product.piecesInLevel(lvl)
                             val sp = product.effectiveSpForLevel(lvl)
                             val cp = product.effectiveCpForLevel(lvl)
                             val mrp = product.effectiveMrpForLevel(lvl)
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(
-                                        text = "1 ${product.unitName(lvl)}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = InkPrimary
-                                    )
-                                    Text(
-                                        text = "= $pcs ${product.unit1Name}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = InkSecondary
-                                    )
+                            val marginPct = if (cp > 0.0) ((sp - cp) / cp * 100.0) else 0.0
+                            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("1 ${product.unitName(lvl)}", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
+                                    Text("= $pcs ${product.unit1Name}", style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        if (isBoss) {
+                                            Text("CP ${formatInr(cp)}", style = MaterialTheme.typography.labelMedium, color = neoInk(NeoCoral))
+                                        }
+                                        if (mrp > 0) {
+                                            Text("MRP ${formatInr(mrp)}", style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
+                                        }
+                                    }
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (mrp > 0) {
-                                        Text("MRP ${formatInr(mrp)}", style = MaterialTheme.typography.labelSmall, color = InkSecondary)
-                                    }
-                                    if (isBoss) {
-                                        Text("CP ${formatInr(cp)}", style = MaterialTheme.typography.labelSmall, color = CoralSecondary, fontWeight = FontWeight.Bold)
-                                    }
-                                    Surface(color = ObsidianPrimary, shape = RoundedCornerShape(6.dp)) {
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    NeoPill(text = "SP ${formatInr(sp)}", color = NeoSun, filled = true)
+                                    if (isBoss && cp > 0.0) {
                                         Text(
-                                            text = "SP ${formatInr(sp)}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = GoldBrightOnDark,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            text = "${if (marginPct >= 0) "+" else ""}${marginPct.toInt()}% margin",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (marginPct >= 0) neoInk(NeoMint) else neoInk(NeoCoral)
                                         )
                                     }
                                 }
@@ -335,23 +302,22 @@ fun ProductDetailScreen(
                 }
             }
 
-            // 4. Chronological Buy & Sell History
+            // 4. Buy & sell history
             item {
-                Text(
-                    text = "BUY & SELL TRANSACTION HISTORY (${historyRows.size})",
-                    style = CredOverlineStyle,
-                    color = InkSecondary,
+                NeoSectionHeader(
+                    "Kharid-bikri ka record",
+                    subtitle = "${historyRows.size} bill me ye item aaya",
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
 
             if (historyRows.isEmpty()) {
                 item {
-                    CredElevatedCard(elevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
+                    NeoCard(Modifier.fillMaxWidth()) {
                         Text(
-                            text = "No Purchase or Sale bills recorded for ${product.name} yet.",
+                            text = "${product.name} ka abhi koi kharid ya bikri bill nahi hai.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = InkSecondary,
+                            color = palette.textSecondary,
                             modifier = Modifier.padding(18.dp)
                         )
                     }
@@ -360,68 +326,43 @@ fun ProductDetailScreen(
                 items(historyRows, key = { it.transaction.id }) { row ->
                     val txn = row.transaction
                     val isSale = txn.type == "SALE"
-                    CredElevatedCard(
-                        onClick = { onOpenBillDetail(txn.id) },
-                        elevation = 4.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    NeoCard(Modifier.fillMaxWidth(), onClick = { onOpenBillDetail(txn.id) }) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CredCircleBadge(
-                                    icon = Icons.AutoMirrored.Filled.ReceiptLong,
-                                    tint = if (isSale) CobaltPrimary else CoralSecondary,
-                                    containerColor = if (isSale) SurfaceMuted else CoralContainer,
-                                    size = 38.dp
-                                )
-                                Column {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(
-                                            color = if (isSale) ObsidianPrimary else CoralContainer,
-                                            shape = RoundedCornerShape(5.dp)
-                                        ) {
-                                            Text(
-                                                text = if (isSale) "SOLD" else "BOUGHT",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = if (isSale) GoldBrightOnDark else CoralOnContainer,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        Text(
-                                            text = txn.billNumber.ifBlank { txn.id.take(6) },
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = InkPrimary
-                                        )
-                                    }
+                            NeoIconTile(R.drawable.ic_nova_file, if (isSale) NeoMint else NeoViolet, size = 42.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    NeoPill(text = if (isSale) "BECHA" else "KHARIDA", color = if (isSale) NeoMint else NeoViolet)
                                     Text(
-                                        text = "${txn.partyName} • ${formatDateOnly(txn.effectiveBillDateMs())}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = InkSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = txn.billNumber.ifBlank { txn.id.take(6) },
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = palette.textPrimary,
+                                        maxLines = 1
                                     )
                                 }
+                                Text(
+                                    text = "${txn.partyName} • ${formatDateOnly(txn.effectiveBillDateMs())}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
-
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     text = "${if (isSale) "-" else "+"}${row.quantity} ${row.unitName}",
-                                    style = CredMonoMediumStyle,
-                                    color = if (isSale) LossCrimson else SkyPositive
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (isSale) neoInk(NeoCoral) else neoInk(NeoMint),
+                                    maxLines = 1
                                 )
                                 Text(
-                                    text = "${formatInr(row.lineTotal)} (@ ₹${row.rate.toInt()})",
+                                    text = "${formatInr(row.lineTotal)} (@ \u20B9${row.rate.toInt()})",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = InkSecondary
+                                    color = palette.textSecondary,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -436,28 +377,17 @@ fun ProductDetailScreen(
 private fun StockMovementTile(
     label: String,
     value: String,
-    accent: androidx.compose.ui.graphics.Color,
+    accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        color = ObsidianElevated,
-        border = BorderStroke(1.dp, BorderObsidian),
-        shape = RoundedCornerShape(10.dp),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text(text = label, style = CredOverlineStyle, color = accent, maxLines = 1)
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = ObsidianOnPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        NeoOverline(label, color = Color.White.copy(alpha = 0.6f))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

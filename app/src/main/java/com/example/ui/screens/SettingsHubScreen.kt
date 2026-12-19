@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.border
+import com.example.ui.neo.neoPressable
+import com.example.ui.neo.NeoSegmented
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoViolet
 import com.example.ui.theme.NeoOnAccent
 import android.Manifest
 import android.os.Build
@@ -539,8 +545,8 @@ fun SettingsHubScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         ThemeStudioPreviewCard(
-                            title = "Porcelain Light",
-                            subtitle = "White + Blue & Purple",
+                            title = "Light",
+                            subtitle = "Garam kaagaz + peela",
                             selected = !darkModeEnabled,
                             isDarkPreview = false,
                             onClick = { onToggleDarkMode(false) },
@@ -549,8 +555,8 @@ fun SettingsHubScreen(
                                 .testTag("settings_theme_light_card")
                         )
                         ThemeStudioPreviewCard(
-                            title = "Obsidian Black",
-                            subtitle = "Bold Black & White",
+                            title = "Dark",
+                            subtitle = "Raat ka kaala + peela",
                             selected = darkModeEnabled,
                             isDarkPreview = true,
                             onClick = { onToggleDarkMode(true) },
@@ -569,41 +575,17 @@ fun SettingsHubScreen(
                             fontWeight = FontWeight.Bold,
                             color = palette.textPrimary
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            AppLanguage.entries.forEach { lang ->
-                                val selected = language == lang
-                                val pillBg by animateColorAsState(
-                                    targetValue = if (selected) palette.accentPurple else palette.cardMuted,
-                                    animationSpec = tween(260),
-                                    label = "lang_pill_bg"
-                                )
-                                Surface(
-                                    onClick = { onSelectLanguage(lang) },
-                                    color = pillBg,
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, if (selected) palette.accentPurple else palette.border),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                ) {
-                                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = when (lang) {
-                                                AppLanguage.EN -> "English"
-                                                AppLanguage.HI -> "हिन्दी"
-                                                AppLanguage.HINGLISH -> "Hinglish"
-                                            },
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = if (selected) NeoOnAccent else palette.textPrimary
-                                        )
-                                    }
+                        NeoSegmented(
+                            options = AppLanguage.entries.map { lang ->
+                                when (lang) {
+                                    AppLanguage.EN -> "English"
+                                    AppLanguage.HI -> "हिन्दी"
+                                    AppLanguage.HINGLISH -> "Hinglish"
                                 }
-                            }
-                        }
+                            },
+                            selectedIndex = AppLanguage.entries.indexOf(language),
+                            onSelect = { onSelectLanguage(AppLanguage.entries[it]) }
+                        )
                     }
                 }
             }
@@ -951,89 +933,64 @@ private fun ThemeStudioPreviewCard(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalIbmsPalette.current
-    val previewBg = if (isDarkPreview) {
-        Brush.linearGradient(listOf(Color(0xFF000000), Color(0xFF141824)))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFEFF4FF), Color(0xFFF3ECFF)))
-    }
-    val previewTitleColor = if (isDarkPreview) Color.White else Color(0xFF0F172A)
-    val previewSubColor = if (isDarkPreview) Color(0xFFB8C4D8) else Color(0xFF475569)
-    val borderColor = if (selected) palette.accentPurple else palette.border
+    val canvas = if (isDarkPreview) Color(0xFF09090B) else Color(0xFFF4F1E9)
+    val card = if (isDarkPreview) Color(0xFF1B1B20) else Color.White
+    val ink = if (isDarkPreview) Color.White else Color(0xFF17130A)
+    val inkSoft = if (isDarkPreview) Color(0xFF9A9AA6) else Color(0xFF6F6A5C)
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) NeoSun else palette.border,
+        animationSpec = tween(260),
+        label = "theme_card_border"
+    )
+    val shape = RoundedCornerShape(20.dp)
 
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = Color.Transparent,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
-        shadowElevation = if (selected) 6.dp else 0.dp,
-        modifier = modifier.heightIn(min = 104.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(canvas)
+            .border(if (selected) 2.dp else 1.dp, borderColor, shape)
+            .neoPressable(scaleTo = 0.97f, onClick = onClick)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(previewBg)
-                .padding(12.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (isDarkPreview) Icons.Default.DarkMode else Icons.Default.LightMode,
+                contentDescription = title,
+                tint = if (isDarkPreview) NeoSun else Color(0xFFA35F00),
+                modifier = Modifier.size(20.dp)
+            )
+            if (selected) {
+                Box(
+                    Modifier.size(20.dp).clip(RoundedCornerShape(50)).background(NeoSun),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = if (isDarkPreview) Icons.Default.DarkMode else Icons.Default.LightMode,
-                        contentDescription = title,
-                        tint = if (isDarkPreview) Color(0xFFFFB02E) else Color(0xFFB85A0B),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Active Theme",
-                            tint = palette.accentPurple,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Black,
-                        color = previewTitleColor
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = previewSubColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(5.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(if (isDarkPreview) Color(0xFF6FB3D2) else Color(0xFF2B6E8F))
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(5.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(if (isDarkPreview) Color(0xFFF29B1D) else Color(0xFFD9730D))
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(0.6f)
-                            .height(5.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(if (isDarkPreview) Color(0xFF34D399) else Color(0xFF059669))
-                    )
+                    Icon(Icons.Default.CheckCircle, contentDescription = "Active Theme", tint = Color(0xFF17130A), modifier = Modifier.size(14.dp))
                 }
             }
+        }
+        // tiny phone-screen mock: a card with a bar, plus a sun pill
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card).padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(Modifier.fillMaxWidth(0.55f).height(6.dp).clip(RoundedCornerShape(99.dp)).background(inkSoft.copy(alpha = 0.55f)))
+            Box(Modifier.fillMaxWidth(0.8f).height(9.dp).clip(RoundedCornerShape(99.dp)).background(ink.copy(alpha = 0.85f)))
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.width(34.dp).height(10.dp).clip(RoundedCornerShape(99.dp)).background(NeoSun))
+                Box(Modifier.width(20.dp).height(10.dp).clip(RoundedCornerShape(99.dp)).background(NeoMint))
+                Box(Modifier.width(14.dp).height(10.dp).clip(RoundedCornerShape(99.dp)).background(NeoViolet))
+            }
+        }
+        Column {
+            Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black, color = ink)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = inkSoft,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

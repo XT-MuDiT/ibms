@@ -653,7 +653,7 @@ fun CashbookScreen(
                                     containerColor = if (isIn) SkyPositiveBg else LossCrimsonBg,
                                     size = 38.dp
                                 )
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = entry.description.ifBlank { entry.category },
                                         style = MaterialTheme.typography.titleSmall,
@@ -663,9 +663,11 @@ fun CashbookScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${entry.mode} • ${entry.staffName} • ${formatTimestamp(entry.createdAt?.seconds)}",
+                                        text = "${entry.mode.replace("MONEY_TRANSFER", "BANK")} • ${entry.staffName} • ${formatTimestamp(entry.createdAt?.seconds)}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = InkSecondary
+                                        color = InkSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }

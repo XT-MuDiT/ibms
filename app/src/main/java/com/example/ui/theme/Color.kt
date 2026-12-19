@@ -146,3 +146,13 @@ val ThermalPaperLight = Color(0xFFFFFCF3)
 val ThermalPaperBorderLight = Color(0xFFE2DDD1)
 val ThermalPaperDark = Color(0xFF131316)
 val ThermalPaperBorderDark = Color(0xFF2B2B33)
+
+/** Bright signal colours wash out on paper, so on the light theme text uses a deeper shade of the same hue. */
+fun neoInk(c: Color): Color = if (isIbmsDarkTheme) c else when (c) {
+    NeoMint -> Color(0xFF0B7A4B)
+    NeoSun -> NeoSunInk
+    NeoCoral -> Color(0xFFC62F22)
+    NeoViolet -> Color(0xFF5B4BD6)
+    NeoSky -> Color(0xFF0B77B5)
+    else -> c
+}

@@ -196,7 +196,7 @@ fun NeoRankRow(
             Text(
                 text = rank.toString().padStart(2, '0'),
                 style = MaterialTheme.typography.labelMedium,
-                color = color
+                color = com.example.ui.theme.neoInk(color)
             )
             Text(label, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
             Text(value, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, maxLines = 1)

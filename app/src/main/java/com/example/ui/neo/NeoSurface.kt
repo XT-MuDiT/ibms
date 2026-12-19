@@ -69,7 +69,11 @@ fun NeoCard(
     }
     chain = chain.border(1.dp, borderBrush, shape)
     if (onClick != null) chain = chain.neoPressable(scaleTo = 0.985f, onClick = onClick)
-    Column(modifier = chain, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides palette.textPrimary
+    ) {
+        Column(modifier = chain, content = content)
+    }
 }
 
 /**
@@ -121,5 +125,9 @@ fun NeoHeroCard(
         )
         .neoSheen()
     if (onClick != null) chain = chain.neoPressable(scaleTo = 0.985f, onClick = onClick)
-    Column(modifier = chain, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides Color(0xFFF6F4EF)
+    ) {
+        Column(modifier = chain, content = content)
+    }
 }

@@ -570,7 +570,7 @@ fun PartyDetailScreen(
                                 modifier = Modifier.weight(1f).height(48.dp)
                             ) {
                                 Text(
-                                    text = if (showManualForm) strings.cancel else "Quick Jama / Udhar",
+                                    text = if (showManualForm) strings.cancel else "Jama / Udhar",
                                     color = ObsidianOnPrimary,
                                     maxLines = 1
                                 )

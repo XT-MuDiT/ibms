@@ -78,6 +78,7 @@ import com.example.ui.theme.NeoSun
 import com.example.ui.theme.NeoSunInk
 import com.example.ui.theme.NeoViolet
 import com.example.ui.theme.isIbmsDarkTheme
+import com.example.ui.theme.neoInk
 import com.example.ui.util.formatCompactInr
 import com.example.ui.util.formatInr
 import com.example.ui.viewmodel.UiState
@@ -539,7 +540,7 @@ private fun NeoStockRow(
                     Text(
                         "${product.category.ifBlank { "General" }} \u2022 ${product.formattedStockSummary(improvizedMode)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (product.isLowStock) status else palette.textSecondary,
+                        color = if (product.isLowStock) neoInk(status) else palette.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -575,7 +576,7 @@ private fun NeoStockRow(
                         if (kgPriceMode) product.formattedNaturalWeight() else "${product.stockTotalPieces} ${product.unit1Name}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = status
+                        color = neoInk(status)
                     )
                     StepKey("+", true, "Increase stock") { onAdjust(stepDelta) }
                 }
@@ -594,7 +595,7 @@ private fun NeoStockRow(
                         Text(
                             "Delete",
                             style = MaterialTheme.typography.labelLarge,
-                            color = NeoCoral,
+                            color = neoInk(NeoCoral),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(NeoCoral.copy(alpha = 0.12f))
@@ -636,7 +637,7 @@ private fun NeoStockTile(
             Text(
                 product.formattedStockSummary(improvizedMode),
                 style = MaterialTheme.typography.labelMedium,
-                color = status,
+                color = neoInk(status),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

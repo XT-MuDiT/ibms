@@ -47,7 +47,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AppLanguage
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.example.ui.neo.NeoAvatar
+import com.example.ui.neo.NeoHeroCard
+import com.example.ui.neo.NeoIconTile
+import com.example.ui.neo.NeoOverline
+import com.example.ui.neo.NeoSegmented
+import com.example.ui.neo.neoPressable
 import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoSunInk
+import com.example.ui.theme.NeoViolet
+import com.example.ui.theme.isIbmsDarkTheme
 import com.example.ui.theme.NovaBodyFamily
 import com.example.ui.theme.NovaDisplayFamily
 
@@ -133,34 +149,34 @@ fun NovaMoreScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---- Profile ----
-        NovaCard(modifier = Modifier.fillMaxWidth().novaRise(1), onClick = onOpenProfile) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(
-                    modifier = Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(NovaSaffron),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(shopInitials, color = NovaInk, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-                }
-                Column(modifier = Modifier.weight(1f)) {
+        NeoHeroCard(modifier = Modifier.fillMaxWidth().novaRise(1), onClick = onOpenProfile) {
+            Row(
+                modifier = Modifier.padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                NeoAvatar(shopName.ifBlank { shopInitials }, size = 64.dp, ring = NeoSun)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    NeoOverline(operatorLabel, color = NeoSun)
                     Text(
                         shopName,
-                        color = palette.textPrimary,
+                        color = Color(0xFFF6F4EF),
                         fontFamily = NovaDisplayFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 21.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        operatorLabel,
-                        color = palette.textSecondary,
+                        if (isOwner) "Owner  \u2022  profile dekho / badlo" else "Staff  \u2022  profile dekho",
+                        color = Color(0xFFB9B6AD),
                         fontFamily = NovaBodyFamily,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(painterResource(R.drawable.ic_nova_chev), null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.ic_nova_chev), null, tint = NeoSun, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -182,20 +198,20 @@ fun NovaMoreScreen(
             Spacer(Modifier.height(16.dp))
             Text(s.languageLabel, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
-            NovaSegmented(
-                options = AppLanguage.entries.toList(),
-                selected = language,
-                label = { it.label },
-                onSelect = onSelectLanguage
+            val langs = AppLanguage.entries.toList()
+            NeoSegmented(
+                options = langs.map { it.label },
+                selectedIndex = langs.indexOf(language).coerceAtLeast(0),
+                onSelect = { onSelectLanguage(langs[it]) }
             )
         }
 
         Spacer(Modifier.height(22.dp))
-        MoreGroup(s.groupBusiness, business, Modifier.novaRise(3))
+        MoreGroup(s.groupBusiness, business, NeoSun, Modifier.novaRise(3))
         Spacer(Modifier.height(18.dp))
-        MoreGroup(s.groupTools, tools, Modifier.novaRise(4))
+        MoreGroup(s.groupTools, tools, NeoViolet, Modifier.novaRise(4))
         Spacer(Modifier.height(18.dp))
-        MoreGroup(s.groupAccount, account, Modifier.novaRise(5))
+        MoreGroup(s.groupAccount, account, NeoSky, Modifier.novaRise(5))
         Spacer(Modifier.height(18.dp))
 
         // ---- Advanced (the old settings hub) ----
@@ -244,47 +260,35 @@ private data class MoreRow(
 
 @Composable
 private fun IconChip(@DrawableRes icon: Int) {
-    val palette = LocalIbmsPalette.current
-    Box(
-        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(palette.cardMuted),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = palette.goldAccent, modifier = Modifier.size(20.dp))
-    }
+    NeoIconTile(icon = icon, tint = if (isIbmsDarkTheme) NeoSun else NeoSunInk, size = 42.dp)
+}
+
+/** Rows in one group rotate through a few signal colours so the list has rhythm; the sun is darkened on paper. */
+private fun rowTint(base: Color, index: Int): Color {
+    val cycle = listOf(base, NeoMint, NeoViolet, NeoSky, NeoCoral, NeoSun)
+    return cycle[index % cycle.size]
 }
 
 @Composable
-private fun MoreGroup(title: String, rows: List<MoreRow>, modifier: Modifier = Modifier) {
+private fun MoreGroup(title: String, rows: List<MoreRow>, groupTint: Color, modifier: Modifier = Modifier) {
     val palette = LocalIbmsPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            color = palette.textSecondary,
-            fontFamily = NovaBodyFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)
-        )
+        NeoOverline(title, modifier = Modifier.padding(start = 6.dp, bottom = 10.dp))
         NovaCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
             rows.forEachIndexed { i, row ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(role = Role.Button, onClick = row.onClick)
+                        .neoPressable(scaleTo = 0.985f, onClick = row.onClick)
                         .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    if (row.danger) {
-                        Box(
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(palette.accentRose.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(painterResource(row.icon), contentDescription = null, tint = palette.accentRose, modifier = Modifier.size(20.dp))
-                        }
-                    } else {
-                        IconChip(row.icon)
-                    }
+                    NeoIconTile(
+                        icon = row.icon,
+                        tint = if (row.danger) NeoCoral else rowTint(groupTint, i),
+                        size = 42.dp
+                    )
                     Text(
                         text = row.label,
                         color = if (row.danger) palette.accentRose else palette.textPrimary,
@@ -298,7 +302,7 @@ private fun MoreGroup(title: String, rows: List<MoreRow>, modifier: Modifier = M
                     Icon(painterResource(R.drawable.ic_nova_chev), null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
                 }
                 if (i < rows.lastIndex) {
-                    Box(Modifier.fillMaxWidth().padding(start = 68.dp).height(1.dp).background(palette.border))
+                    Box(Modifier.fillMaxWidth().padding(start = 70.dp).height(1.dp).background(palette.border.copy(alpha = 0.7f)))
                 }
             }
         }
@@ -315,7 +319,7 @@ private fun NovaSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
         label = "nova_switch_thumb"
     )
     val track by animateColorAsState(
-        targetValue = if (checked) NovaSaffron else palette.cardMuted,
+        targetValue = if (checked) NeoSun else palette.cardMuted,
         label = "nova_switch_track"
     )
     Box(
@@ -331,7 +335,7 @@ private fun NovaSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
                 .offset(x = thumbX, y = 2.dp)
                 .size(26.dp)
                 .clip(CircleShape)
-                .background(if (checked) NovaInk else palette.textSecondary)
+                .background(if (checked) NeoOnSun else palette.textSecondary)
         )
     }
 }

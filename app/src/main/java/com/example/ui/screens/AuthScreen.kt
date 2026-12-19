@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -109,6 +110,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ui.components.JsonVectorAnimation
+import com.example.ui.neo.NeoAvatar
+import com.example.ui.neo.NeoCard
+import com.example.ui.neo.NeoHeroCard
+import com.example.ui.neo.NeoOrbitHero
+import com.example.ui.neo.NeoOverline
+import com.example.ui.neo.NeoPill
+import com.example.ui.neo.NeoPinPad
+import com.example.ui.neo.neoPressable
+import com.example.ui.neo.neoRise
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSun
 import com.example.ui.theme.AuroraBlue
 import com.example.ui.theme.AuroraEmerald
 import com.example.ui.theme.AuroraPink
@@ -615,35 +628,25 @@ fun OperatorPortalScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        CredObsidianCard(modifier = Modifier.fillMaxWidth()) {
+        NeoHeroCard(modifier = Modifier.fillMaxWidth().neoRise(0)) {
             Row(
                 modifier = Modifier.padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                JsonVectorAnimation(
-                    rawJsonRes = R.raw.anim_vault_orbit,
-                    centerVectorRes = R.drawable.ic_hero_vault,
-                    size = 64.dp,
-                    accentColor = GoldBrightOnDark,
-                    secondaryColor = AuroraBlue
-                )
+                NeoOrbitHero(icon = R.drawable.ic_nova_shield, size = 92.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "OPERATOR ACCESS",
-                        style = CredOverlineStyle,
-                        color = GoldBrightOnDark
-                    )
+                    NeoOverline("Operator access", color = NeoSun)
                     Text(
                         text = profile?.businessName?.ifBlank { strings.appTitle } ?: strings.appTitle,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = ObsidianOnPrimary,
+                        color = Color(0xFFF6F4EF),
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         text = strings.appFullName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkMutedOnDark
+                        color = Color(0xFFB9B6AD)
                     )
                 }
             }
@@ -762,19 +765,19 @@ fun OperatorPortalScreen(
                         }
 
                         if (bossUseQuickPin) {
-                            OutlinedTextField(
+                            Text(
+                                text = if (hasExistingBossProfile) "Enter your 4-digit Quick PIN" else "Create a 4-digit Quick PIN",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFFB9B6AD),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                            NeoPinPad(
                                 value = bossPin,
                                 onValueChange = { bossPin = it.filter(Char::isDigit).take(4) },
-                                label = {
-                                    Text(
-                                        text = if (hasExistingBossProfile) "Enter 4-Digit Quick PIN *" else "Create 4-Digit Quick PIN *"
-                                    )
-                                },
-                                visualTransformation = PasswordVisualTransformation(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                                singleLine = true,
-                                colors = credDarkTextFieldColors(),
-                                modifier = Modifier.fillMaxWidth().testTag("boss_pin_input")
+                                onDark = true,
+                                shakeKey = errorMessage,
+                                tag = "boss_pin_input"
                             )
                         } else {
                             OutlinedTextField(
@@ -1114,26 +1117,27 @@ private fun PortalModeTile(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalIbmsPalette.current
-    Surface(
-        onClick = onClick,
-        color = if (selected) palette.accentPurple else palette.card,
-        border = BorderStroke(1.5.dp, if (selected) palette.accentPurple else palette.border),
-        shadowElevation = if (selected) 6.dp else 2.dp,
-        shape = RoundedCornerShape(12.dp),
-        modifier = modifier.height(50.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = if (selected) Color.White else palette.textPrimary,
-                maxLines = 1
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .height(52.dp)
+            .clip(shape)
+            .background(
+                if (selected) Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun))
+                else Brush.verticalGradient(listOf(palette.card, palette.cardMuted))
             )
-        }
+            .border(1.dp, if (selected) NeoSun.copy(alpha = 0.7f) else palette.border, shape)
+            .neoPressable(scaleTo = 0.96f, onClick = onClick)
+            .padding(horizontal = 8.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (selected) NeoOnSun else palette.textPrimary,
+            maxLines = 1
+        )
     }
 }
 
@@ -1146,83 +1150,77 @@ fun PendingVerificationScreen(
 ) {
     val palette = LocalIbmsPalette.current
     val isRejected = staff?.verificationStatus == "REJECTED" || (staff != null && !staff.isActive)
+    val accent = if (isRejected) NeoCoral else NeoSun
     Column(
         modifier = Modifier
             .fillMaxSize()
             .auroraMeshBackground(palette.isDark)
             .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (isRejected) {
-            CredCircleBadge(
-                icon = Icons.Default.HourglassTop,
-                tint = LossCrimson,
-                containerColor = LossCrimsonBg,
-                size = 86.dp,
-                elevation = 8.dp
-            )
-        } else {
-            JsonVectorAnimation(
-                rawJsonRes = R.raw.anim_vault_orbit,
-                centerVectorRes = R.drawable.ic_hero_vault,
-                size = 96.dp,
-                accentColor = palette.accentAmber,
-                secondaryColor = palette.accentPurple,
-                contentDescription = "Waiting for Boss approval"
-            )
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(
-            text = if (isRejected) "ACCESS RESTRICTED" else "BOSS VERIFICATION GATE",
-            style = CredOverlineStyle,
-            color = if (isRejected) LossCrimson else palette.accentAmber
+        NeoOrbitHero(
+            icon = if (isRejected) R.drawable.ic_nova_lock else R.drawable.ic_nova_shield,
+            size = 220.dp,
+            modifier = Modifier.neoRise(0)
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(10.dp))
+        NeoPill(
+            text = if (isRejected) "Access paused" else "Waiting for approval",
+            color = accent,
+            modifier = Modifier.neoRise(1)
+        )
+        Spacer(Modifier.height(12.dp))
         Text(
             text = if (isRejected) "Access Paused by Owner" else strings.verificationPendingTitle,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.ExtraBold,
-            color = palette.textPrimary
+            color = palette.textPrimary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.neoRise(2)
         )
-        Spacer(Modifier.height(14.dp))
-        CredElevatedCard(
-            borderColor = if (isRejected) LossCrimson else palette.border,
-            modifier = Modifier.fillMaxWidth()
+        Spacer(Modifier.height(18.dp))
+        NeoCard(
+            modifier = Modifier.fillMaxWidth().neoRise(3),
+            glow = accent
         ) {
-            Column(
+            Row(
                 modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Top
             ) {
-                Text(
-                    text = "${staff?.name?.ifBlank { "Staff Operator" } ?: "Staff Operator"} • ${staff?.role ?: "STAFF"}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.textPrimary
-                )
-                Text(
-                    text = staff?.email?.ifBlank { fallbackEmail } ?: fallbackEmail,
-                    style = CredMonoMediumStyle,
-                    color = palette.textSecondary
-                )
-                Text(
-                    text = if (isRejected) {
-                        "Your operator access has been paused by the Boss. No shop sales, profit, or inventory data is visible."
-                    } else {
-                        "${strings.verificationPendingDesc} Business data stays strictly hidden until approved."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textPrimary
-                )
+                NeoAvatar(staff?.name?.ifBlank { "Staff" } ?: "Staff", size = 48.dp, ring = accent)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${staff?.name?.ifBlank { "Staff Operator" } ?: "Staff Operator"} \u2022 ${staff?.role ?: "STAFF"}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary
+                    )
+                    Text(
+                        text = staff?.email?.ifBlank { fallbackEmail } ?: fallbackEmail,
+                        style = CredMonoMediumStyle,
+                        color = palette.textSecondary
+                    )
+                    Text(
+                        text = if (isRejected) {
+                            "Your operator access has been paused by the Boss. No shop sales, profit, or inventory data is visible."
+                        } else {
+                            "${strings.verificationPendingDesc} Business data stays strictly hidden until approved."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.textPrimary
+                    )
+                }
             }
         }
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onSwitchOperator,
-            colors = ButtonDefaults.buttonColors(containerColor = palette.accentPurple, contentColor = Color.White),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().height(54.dp).testTag("pending_switch_operator")
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("pending_switch_operator")
         ) {
             Text(strings.switchOperator, fontWeight = FontWeight.Bold)
         }

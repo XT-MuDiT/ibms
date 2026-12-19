@@ -798,9 +798,9 @@ fun CredAnimatedLoadingScreen(
             modifier = Modifier.padding(32.dp)
         ) {
             // Nova: three bouncing saffron dots (res/raw/nova_loading.json) instead of the old blue/purple orbit.
-            com.example.ui.nova.NovaLottie(
-                rawRes = com.example.ui.nova.NovaAnimations.Loading,
-                size = 112.dp
+            com.example.ui.neo.NeoOrbitHero(
+                icon = com.example.R.drawable.ic_nova_shield,
+                size = 190.dp
             )
 
             Column(

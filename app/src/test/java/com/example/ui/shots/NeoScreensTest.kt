@@ -14,7 +14,20 @@ import com.example.data.model.BusinessTransaction
 import com.example.data.model.KhataParty
 import com.example.data.model.Product
 import com.example.ui.localization.stringsFor
+import com.example.data.model.StaffMember
 import com.example.ui.nova.NovaBottomBar
+import com.example.ui.nova.NovaMoreScreen
+import com.example.ui.screens.NeoStockScreen
+import com.example.ui.screens.OperatorPortalScreen
+import com.example.ui.screens.PendingVerificationScreen
+import com.example.ui.neo.NeoPinPad
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import com.example.ui.neo.NeoHeroCard
 import com.example.ui.nova.NovaHomeScreen
 import com.example.ui.nova.NovaTab
 import com.example.ui.nova.novaStringsFor
@@ -149,4 +162,57 @@ class NeoScreensTest {
     @Test fun suppliersDark() = rule.shoot("suppliers_dark", dark = true) { Khata(true) }
     @Test fun homeDark() = rule.shoot("home_dark", dark = true) { Home(true) }
     @Test fun homeLight() = rule.shoot("home_light", dark = false) { Home(false) }
+
+    @Composable
+    private fun Stock() = NeoStockScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), productsState = UiState.Success(products), isBoss = true, trainingMode = false,
+        onOpenAddProduct = {}, onOpenEditProduct = {}, onOpenProductDetail = {}, onAdjustStock = { _, _ -> }, onDeleteProduct = {}
+    )
+
+    @Composable
+    private fun More(dark: Boolean) {
+        Box(Modifier.fillMaxSize()) {
+            NovaMoreScreen(
+                shopName = "Shree Ganesh Traders", shopInitials = "SG", operatorLabel = "Mudit - Boss", isOwner = true, isDark = dark,
+                language = AppLanguage.HINGLISH, onToggleDark = {}, onSelectLanguage = {}, onOpenProfile = {}, onOpenStock = {},
+                onOpenCustomers = {}, onOpenSuppliers = {}, onOpenCashbook = {}, onOpenReports = {}, onOpenUnitTemplates = {},
+                onOpenShopDocuments = {}, onOpenPaymentCollections = {}, onOpenCouponCounter = {}, onOpenStockExchange = {},
+                onOpenReturnNotes = {}, onOpenFinanceVault = {}, onOpenAiAssistant = {}, onExportDesktopConsole = {},
+                onOpenChangePin = {}, onSwitchOperator = {}, onSignOut = {}, onOpenAdvanced = {}
+            )
+        }
+    }
+
+    @Composable
+    private fun Pending() = PendingVerificationScreen(
+        strings = stringsFor(AppLanguage.HINGLISH),
+        staff = StaffMember(id = "s9", name = "Ravi Kumar", email = "ravi@example.com", role = "BILLING", verificationStatus = "PENDING"),
+        fallbackEmail = "ravi@example.com", onSwitchOperator = {}
+    )
+
+    @Composable
+    private fun Portal() = OperatorPortalScreen(
+        strings = stringsFor(AppLanguage.HINGLISH), profile = null, bossStaff = null, errorMessage = null, isBusy = false,
+        onBossEnter = {}, onStaffLogin = { _, _, _ -> }, onStaffSignUp = { _, _, _, _, _, _ -> }, onDisconnectGoogle = {}
+    )
+
+    @Composable
+    private fun PinDemo() {
+        var pin by remember { mutableStateOf("42") }
+        Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+            NeoHeroCard(Modifier.fillMaxWidth()) {
+                Box(Modifier.padding(24.dp)) { NeoPinPad(value = pin, onValueChange = { pin = it }, onDark = true) }
+            }
+        }
+    }
+
+    @Test fun stockDark() = rule.shoot("stock_dark", dark = true) { Stock() }
+    @Test fun stockLight() = rule.shoot("stock_light", dark = false) { Stock() }
+    @Test fun moreDark() = rule.shoot("more_dark", dark = true) { More(true) }
+    @Test fun moreLight() = rule.shoot("more_light", dark = false) { More(false) }
+    @Test fun pendingDark() = rule.shoot("pending_dark", dark = true) { Pending() }
+    @Test fun pendingLight() = rule.shoot("pending_light", dark = false) { Pending() }
+    @Test fun portalDark() = rule.shoot("portal_dark", dark = true) { Portal() }
+    @Test fun portalLight() = rule.shoot("portal_light", dark = false) { Portal() }
+    @Test fun pinDark() = rule.shoot("pin_dark", dark = true) { PinDemo() }
 }

@@ -102,6 +102,7 @@ import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.NeoAuthScreen
 import com.example.ui.screens.NeoInsightsScreen
 import com.example.ui.screens.NeoPartyBookScreen
+import com.example.ui.screens.NeoStockScreen
 import com.example.ui.screens.InvoiceDetailScreen
 import com.example.ui.screens.OperatorPortalScreen
 import com.example.ui.screens.PartyBookScreen
@@ -1076,7 +1077,7 @@ private fun MainWorkspaceScreen(
                         onBack = popSubRoute
                     ) { innerModifier ->
                         Box(modifier = innerModifier.fillMaxSize()) {
-                            StockScreen(
+                            NeoStockScreen(
                                 strings = strings,
                                 productsState = productsState,
                                 isBoss = isBoss,

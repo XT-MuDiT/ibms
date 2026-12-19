@@ -77,6 +77,36 @@ import com.example.ui.util.InvoicePdfGenerator
 import com.example.ui.util.formatCompactInr
 import com.example.ui.util.formatInr
 import com.example.ui.viewmodel.ChartBucketPoint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.example.ui.neo.NeoCard
+import com.example.ui.neo.NeoDonut
+import com.example.ui.neo.NeoHeroCard
+import com.example.ui.neo.NeoLegend
+import com.example.ui.neo.NeoMultiBars
+import com.example.ui.neo.NeoOverline
+import com.example.ui.neo.NeoPill
+import com.example.ui.neo.NeoRankRow
+import com.example.ui.neo.NeoSectionHeader
+import com.example.ui.neo.NeoSegmentBar
+import com.example.ui.neo.NeoSegmented
+import com.example.ui.neo.NeoSlice
+import com.example.ui.neo.NeoSparkline
+import com.example.ui.neo.neoPressable
+import com.example.ui.neo.neoRise
+import com.example.ui.nova.rememberCountUp
+import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NeoAmountHuge
+import com.example.ui.theme.NeoAmountLarge
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoViolet
+import com.example.ui.theme.neoInk
 import java.util.Calendar
 import kotlin.math.abs
 
@@ -144,11 +174,9 @@ fun ReportsScreen(
     val lowStockItems = remember(products) { products.filter { it.isLowStock }.sortedBy { it.stockTotalPieces } }
 
     val chartBuckets = remember(rangeTxns, range) {
-        val grouped = rangeTxns.groupBy {
-            java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault())
-                .format(java.util.Date(it.effectiveBillDateMs()))
-        }
-        grouped.entries.take(7).map { (label, list) ->
+        val fmt = java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault())
+        val grouped = rangeTxns.sortedBy { it.effectiveBillDateMs() }.groupBy { fmt.format(java.util.Date(it.effectiveBillDateMs())) }
+        grouped.entries.toList().takeLast(7).map { (label, list) ->
             ChartBucketPoint(
                 label = label,
                 sales = list.filter { it.type == "SALE" }.sumOf { it.totalAmount },
@@ -195,195 +223,190 @@ fun ReportsScreen(
             .take(5)
     }
 
+    val palette = LocalIbmsPalette.current
+    var chartMode by remember { mutableIntStateOf(0) }
+    val shownProfit = rememberCountUp(netProfit)
+    val chartColors = listOf(NeoSun, NeoMint, NeoViolet, NeoSky, NeoCoral)
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("reports_screen"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!exportError.isNullOrBlank()) {
             item {
-                Surface(color = LossCrimsonBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Text(exportError!!, color = LossCrimson, modifier = Modifier.padding(10.dp))
+                NeoCard(Modifier.fillMaxWidth(), glow = NeoCoral) {
+                    Text(exportError!!, style = MaterialTheme.typography.bodyMedium, color = neoInk(NeoCoral), modifier = Modifier.padding(14.dp))
                 }
             }
         }
 
-        // 1. Obsidian P&L Executive Header + Range Selector
         item {
-            CredObsidianCard(elevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+            NeoSegmented(
+                options = ReportRange.entries.map { it.label },
+                selectedIndex = range.ordinal,
+                onSelect = { range = ReportRange.entries[it] },
+                modifier = Modifier.neoRise(0).testTag("report_range_selector")
+            )
+        }
+
+        // Hero: profit
+        item {
+            NeoHeroCard(Modifier.fillMaxWidth().neoRise(1)) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        NeoOverline("Net munafa", color = NeoSun, modifier = Modifier.weight(1f))
+                        NeoPill(
+                            text = if (netProfit >= 0.0) "${String.format(java.util.Locale.getDefault(), "%.1f", marginPct)}% margin" else "Ghata",
+                            color = if (netProfit >= 0.0) NeoMint else NeoCoral
+                        )
+                    }
+                    Text(
+                        text = formatInr(shownProfit),
+                        style = NeoAmountHuge,
+                        color = if (netProfit >= 0.0) Color.White else NeoCoral,
+                        maxLines = 1
+                    )
+                    Text(
+                        "${saleTxns.size} sale bill  \u2022  ${purchaseTxns.size} purchase bill",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.6f)
+                    )
+                    if (chartBuckets.size > 1) {
+                        NeoSparkline(chartBuckets.map { it.sales.toFloat() }, NeoSun, Modifier.fillMaxWidth().height(54.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ReportHeroFigure("Bikri", formatCompactInr(totalSales), NeoMint, Modifier.weight(1f))
+                        ReportHeroFigure("Kharid", formatCompactInr(totalPurchase), NeoViolet, Modifier.weight(1f))
+                        ReportHeroFigure("Avg bill", formatCompactInr(avgBill), NeoSky, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .neoPressable(scaleTo = 0.96f, onClick = onOpenBillHistory)
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        ReportRange.entries.forEach { r ->
-                            val active = range == r
-                            Surface(
-                                onClick = { range = r },
-                                color = if (active) GoldBrightOnDark else ObsidianElevated,
-                                border = BorderStroke(1.dp, if (active) GoldBrightOnDark else BorderObsidian),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f).testTag("report_range_${r.name.lowercase()}")
-                            ) {
-                                Text(
-                                    text = r.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (active) ObsidianPrimary else ObsidianOnPrimary,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Text("EXECUTIVE P&L SUMMARY", style = CredOverlineStyle, color = GoldBrightOnDark)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = formatInr(netProfit),
-                                style = CredMonoLargeStyle,
-                                color = if (netProfit >= 0.0) SkyBrightOnDark else CrimsonBrightOnDark
-                            )
-                            Text(
-                                text = "Margin: ${String.format(java.util.Locale.getDefault(), "%.1f", marginPct)}% • ${saleTxns.size} Sale Bills",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ObsidianOnPrimary
-                            )
-                        }
-                        Surface(
-                            onClick = onOpenBillHistory,
-                            color = ObsidianElevated,
-                            border = BorderStroke(1.dp, GoldBrightOnDark.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Icon(Icons.Default.History, contentDescription = null, tint = GoldBrightOnDark, modifier = Modifier.size(16.dp))
-                                Text("Bills (${rangeTxns.size})", style = MaterialTheme.typography.labelMedium, color = GoldBrightOnDark, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ReportDarkStatTile("SALES", formatCompactInr(totalSales), SkyBrightOnDark, Modifier.weight(1f).fillMaxHeight())
-                        ReportDarkStatTile("PURCHASE", formatCompactInr(totalPurchase), AmberBrightOnDark, Modifier.weight(1f).fillMaxHeight())
-                        ReportDarkStatTile("AVG BILL", formatCompactInr(avgBill), GoldBrightOnDark, Modifier.weight(1f).fillMaxHeight())
+                        Icon(Icons.Default.History, contentDescription = null, tint = NeoSun, modifier = Modifier.size(16.dp))
+                        Text("Saare bills dekho (${rangeTxns.size})", style = MaterialTheme.typography.labelLarge, color = Color.White)
                     }
                 }
             }
         }
 
-        // 2. Multi-Mode Visual Charts Deck
+        // Charts
         item {
-            CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text("MULTI-CHART PERFORMANCE", style = CredOverlineStyle, color = ChampagneGold)
-                    MultiModeAnalyticsDeck(
-                        actualPoints = chartBuckets,
-                        forecastPoints = emptyList(),
-                        categoryShare = categoryShare,
-                        paymentShare = paymentShare,
-                        salesLabel = strings.sales,
-                        purchaseLabel = strings.purchase,
-                        profitLabel = strings.netProfit,
-                        forecastLabel = "Forecast"
+            NeoCard(Modifier.fillMaxWidth().neoRise(2)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    NeoSectionHeader("Graph", subtitle = "Ek tap me alag nazariya")
+                    NeoSegmented(
+                        options = listOf("Bikri/Kharid", "Category", "Payment"),
+                        selectedIndex = chartMode,
+                        onSelect = { chartMode = it }
                     )
+                    when (chartMode) {
+                        0 -> if (chartBuckets.isNotEmpty()) {
+                            NeoMultiBars(
+                                labels = chartBuckets.map { it.label },
+                                series = listOf(chartBuckets.map { it.sales.toFloat() }, chartBuckets.map { it.purchase.toFloat() }),
+                                colors = listOf(NeoMint, NeoViolet)
+                            )
+                            NeoLegend(listOf("Bikri" to NeoMint, "Kharid" to NeoViolet))
+                        } else ReportNoData()
+                        1 -> if (categoryShare.isNotEmpty()) {
+                            ReportDonut(
+                                categoryShare.mapIndexed { i, (k, v) -> NeoSlice(k, v.toFloat(), chartColors[i % chartColors.size]) },
+                                "Category", formatCompactInr(categoryShare.sumOf { it.second })
+                            )
+                        } else ReportNoData()
+                        else -> if (paymentShare.isNotEmpty()) {
+                            ReportDonut(
+                                paymentShare.mapIndexed { i, (k, v) -> NeoSlice(k, v.toFloat(), chartColors[(i + 1) % chartColors.size]) },
+                                "Payment", formatCompactInr(paymentShare.sumOf { it.second })
+                            )
+                        } else ReportNoData()
+                    }
                 }
             }
         }
 
-        // 3. Detailed Financial & Stock Valuation Statement
+        // Lena / Dena
         item {
-            CredBracketCard(bracketColor = CobaltPrimary, elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("BALANCE SHEET SNAPSHOT", style = CredOverlineStyle, color = ChampagneGold)
-                    ReportLineRow("Gross Sales Revenue", formatInr(totalSales), InkPrimary)
-                    ReportLineRow("Estimated Cost of Goods Sold (COGS)", formatInr(estimatedCogs), InkSecondary)
-                    ReportLineRow("Gross Profit", formatInr(netProfit), SkyPositive)
-                    HorizontalDivider(color = BorderHairline)
-                    ReportLineRow("Stock Valuation (At Cost)", formatInr(stockValuation), CobaltPrimary)
-                    ReportLineRow("Cashbook (Galla) Balance", formatInr(cashInHand), InkPrimary)
-                    ReportLineRow("Customer Receivable (Udhar)", formatInr(totalReceivable), CoralSecondary)
-                    ReportLineRow("Supplier Payable (Dena Baaki)", formatInr(totalPayable), LossCrimson)
+            Row(Modifier.fillMaxWidth().neoRise(3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NeoCard(Modifier.weight(1f), glow = NeoMint) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        NeoOverline("Lena hai")
+                        Text(formatCompactInr(totalReceivable), style = NeoAmountLarge, color = neoInk(NeoMint), maxLines = 1)
+                        Text("Customer udhar", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    }
+                }
+                NeoCard(Modifier.weight(1f), glow = NeoCoral) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        NeoOverline("Dena hai")
+                        Text(formatCompactInr(totalPayable), style = NeoAmountLarge, color = neoInk(NeoCoral), maxLines = 1)
+                        Text("Supplier baaki", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    }
                 }
             }
         }
 
-        // 4. Low-Stock Restock Priority List
+        // Balance sheet
         item {
-            CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("LOW STOCK RESTOCK PRIORITY", style = CredOverlineStyle, color = LossCrimson)
-                        Text("${lowStockItems.size} items", style = MaterialTheme.typography.labelMedium, color = LossCrimson, fontWeight = FontWeight.Bold)
+            NeoCard(Modifier.fillMaxWidth().neoRise(4)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NeoSectionHeader("Hisaab ka snapshot", subtitle = "Bikri me se laagat aur munafa kitna")
+                    if (totalSales > 0.0) {
+                        NeoSegmentBar(listOf(estimatedCogs.toFloat() to NeoViolet, netProfit.coerceAtLeast(0.0).toFloat() to NeoMint))
+                        NeoLegend(listOf("Laagat" to NeoViolet, "Munafa" to NeoMint))
+                    }
+                    ReportLineRow("Gross bikri", formatInr(totalSales), palette.textPrimary)
+                    ReportLineRow("Maal ki laagat (COGS)", formatInr(estimatedCogs), palette.textSecondary)
+                    ReportLineRow("Gross munafa", formatInr(netProfit), neoInk(NeoMint))
+                    HorizontalDivider(color = palette.border)
+                    ReportLineRow("Stock ki keemat (cost)", formatInr(stockValuation), neoInk(NeoSky))
+                    ReportLineRow("Galla / cashbook", formatInr(cashInHand), palette.textPrimary)
+                }
+            }
+        }
+
+        // Low stock
+        item {
+            NeoCard(Modifier.fillMaxWidth().neoRise(5), glow = if (lowStockItems.isEmpty()) Color.Unspecified else NeoCoral) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { NeoSectionHeader("Stock khatam hone wala", subtitle = "Pehle ye mangwao") }
+                        NeoPill(text = "${lowStockItems.size} item", color = if (lowStockItems.isEmpty()) NeoMint else NeoCoral)
                     }
                     if (lowStockItems.isEmpty()) {
-                        Text("All inventory items are well stocked.", style = MaterialTheme.typography.bodySmall, color = InkSecondary)
+                        Text("Sab maal theek-thaak stock me hai.", style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
                     } else {
-                        lowStockItems.take(8).forEachIndexed { idx, prod ->
-                            if (idx > 0) HorizontalDivider(color = BorderHairline)
-                            Surface(
-                                onClick = { onOpenProductDetail(prod) },
-                                color = SurfaceMuted,
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.fillMaxWidth()
+                        lowStockItems.take(8).forEach { prod ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(palette.cardMuted)
+                                    .neoPressable(scaleTo = 0.985f, onClick = { onOpenProductDetail(prod) })
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(Icons.Default.Warning, contentDescription = null, tint = LossCrimson, modifier = Modifier.size(16.dp))
-                                        Text(
-                                            text = prod.name,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = InkPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Text(
-                                        text = prod.formattedStockBreakdown(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = LossCrimson
-                                    )
-                                }
+                                Icon(Icons.Default.Warning, contentDescription = null, tint = neoInk(NeoCoral), modifier = Modifier.size(18.dp))
+                                Text(
+                                    prod.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = palette.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(prod.formattedStockBreakdown(), style = MaterialTheme.typography.labelLarge, color = neoInk(NeoCoral))
                             }
                         }
                     }
@@ -391,32 +414,34 @@ fun ReportsScreen(
             }
         }
 
-        // 5. Top Receivables & Payables
+        // Party dues
         if (topDebtors.isNotEmpty() || topCreditors.isNotEmpty()) {
             item {
-                CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text("PARTY DUES SUMMARY", style = CredOverlineStyle, color = ChampagneGold)
-                        topDebtors.forEach { p ->
-                            ReportLineRow("Udhar • ${p.name}", formatInr(p.balance), CoralSecondary)
+                NeoCard(Modifier.fillMaxWidth().neoRise(6)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NeoSectionHeader("Sabse bada baaki", subtitle = "Kis se lena, kisko dena")
+                        if (topDebtors.isNotEmpty()) {
+                            NeoOverline("Customer se lena", modifier = Modifier.padding(top = 6.dp))
+                            val maxD = topDebtors.maxOf { it.balance }.coerceAtLeast(1.0)
+                            topDebtors.forEachIndexed { i, p ->
+                                NeoRankRow(i + 1, p.name, formatCompactInr(p.balance), (p.balance / maxD).toFloat(), NeoMint)
+                            }
                         }
-                        if (topDebtors.isNotEmpty() && topCreditors.isNotEmpty()) {
-                            HorizontalDivider(color = BorderHairline)
-                        }
-                        topCreditors.forEach { p ->
-                            ReportLineRow("Payable • ${p.name}", formatInr(abs(p.balance)), LossCrimson)
+                        if (topCreditors.isNotEmpty()) {
+                            NeoOverline("Supplier ko dena", modifier = Modifier.padding(top = 10.dp))
+                            val maxC = topCreditors.maxOf { abs(it.balance) }.coerceAtLeast(1.0)
+                            topCreditors.forEachIndexed { i, p ->
+                                NeoRankRow(i + 1, p.name, formatCompactInr(abs(p.balance)), (abs(p.balance) / maxC).toFloat(), NeoCoral)
+                            }
                         }
                     }
                 }
             }
         }
 
-        // 6. Export Report PDF & Share Summary
+        // Export
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.neoRise(7), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = {
                         InvoicePdfGenerator.createAndShareBusinessReportPdf(
@@ -434,13 +459,11 @@ fun ReportsScreen(
                             billCount = rangeTxns.size
                         ).onFailure { exportError = it.localizedMessage ?: "PDF export failed" }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ObsidianPrimary, contentColor = GoldBrightOnDark),
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp).testTag("export_report_pdf_button")
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Export Business Report PDF", fontWeight = FontWeight.ExtraBold)
+                    Text("Business report PDF banao", fontWeight = FontWeight.ExtraBold)
                 }
 
                 OutlinedButton(
@@ -458,47 +481,52 @@ fun ReportsScreen(
                             stockValuation = stockValuation
                         )
                     },
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().height(50.dp).testTag("share_report_text_button")
                 ) {
-                    Icon(Icons.Default.Share, contentDescription = null, tint = InkPrimary)
+                    Icon(Icons.Default.Share, contentDescription = null, tint = palette.textPrimary)
                     Spacer(Modifier.width(8.dp))
-                    Text("Share WhatsApp / Text Summary", fontWeight = FontWeight.Bold, color = InkPrimary)
+                    Text("WhatsApp / text summary share", fontWeight = FontWeight.Bold, color = palette.textPrimary)
                 }
-                Spacer(Modifier.height(16.dp))
             }
         }
     }
 }
 
 @Composable
-private fun ReportDarkStatTile(
-    label: String,
-    value: String,
-    accent: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = ObsidianElevated,
-        border = BorderStroke(1.dp, BorderObsidian),
-        shape = RoundedCornerShape(10.dp),
-        modifier = modifier
-    ) {
-        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = CredOverlineStyle, color = accent, maxLines = 1)
-            Text(
-                text = value,
-                style = CredMonoMediumStyle,
-                color = ObsidianOnPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+private fun ReportHeroFigure(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        NeoOverline(label, color = Color.White.copy(alpha = 0.6f))
+        Text(value, style = MaterialTheme.typography.titleLarge, color = tint, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ReportNoData() {
+    val palette = LocalIbmsPalette.current
+    Text("Abhi data nahi hai. Bill banate hi yahan graph dikhega.", style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
+}
+
+@Composable
+private fun ReportDonut(slices: List<NeoSlice>, centerTop: String, centerBottom: String) {
+    val palette = LocalIbmsPalette.current
+    val total = slices.sumOf { it.value.toDouble() }.takeIf { it > 0.0 } ?: 1.0
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        NeoDonut(slices, diameter = 132.dp, thickness = 16.dp, centerTop = centerTop, centerBottom = centerBottom)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            slices.forEach { sl ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(sl.color))
+                    Text(sl.label, style = MaterialTheme.typography.bodySmall, color = palette.textPrimary, modifier = Modifier.weight(1f), maxLines = 1)
+                    Text("${(sl.value / total * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = palette.textSecondary)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun ReportLineRow(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color) {
+private fun ReportLineRow(label: String, value: String, valueColor: Color) {
+    val palette = LocalIbmsPalette.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -507,15 +535,11 @@ private fun ReportLineRow(label: String, value: String, valueColor: androidx.com
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = InkSecondary,
+            color = palette.textSecondary,
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Text(
-            text = value,
-            style = CredMonoMediumStyle,
-            color = valueColor
-        )
+        Text(text = value, style = MaterialTheme.typography.titleMedium, color = valueColor)
     }
 }

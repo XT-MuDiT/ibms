@@ -377,8 +377,27 @@ class NeoScreens2Test {
         trainingMode = false, onSave = {}, onBack = {}
     )
 
-    @Test fun authDark() = rule.shoot("auth_dark", dark = true) { NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = true, onAuthSuccess = {}) }
-    @Test fun authLight() = rule.shoot("auth_light", dark = false) { NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = false, onAuthSuccess = {}) }
+    @Composable
+    private fun AuthShot(dark: Boolean) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        remember {
+            if (com.google.firebase.FirebaseApp.getApps(ctx).isEmpty()) {
+                com.google.firebase.FirebaseApp.initializeApp(
+                    ctx,
+                    com.google.firebase.FirebaseOptions.Builder()
+                        .setApplicationId("1:123456789:android:abcdef123456")
+                        .setApiKey("fake-key-for-screenshots")
+                        .setProjectId("screenshots")
+                        .build()
+                )
+            }
+            true
+        }
+        NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = dark, onAuthSuccess = {})
+    }
+
+    @Test fun authDark() = rule.shoot("auth_dark", dark = true) { AuthShot(true) }
+    @Test fun authLight() = rule.shoot("auth_light", dark = false) { AuthShot(false) }
     @Test fun purchaseDark() = rule.shoot("purchase_dark", dark = true) { Purchase() }
     @Test fun purchaseLight() = rule.shoot("purchase_light", dark = false) { Purchase() }
     @Test fun productDetailDark() = rule.shoot("productdetail_dark", dark = true) { ProductDetail() }

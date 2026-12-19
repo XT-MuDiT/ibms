@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -430,7 +431,7 @@ private fun WeightSandboxPanel() {
                         label = { Text("Kirana Bulk (100g min)", fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AuroraEmerald,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = NeoOnAccent,
                             containerColor = palette.cardMuted,
                             labelColor = palette.textPrimary
                         ),
@@ -452,7 +453,7 @@ private fun WeightSandboxPanel() {
                         label = { Text("Fine / Spices (1g min)", fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AuroraPurple,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = NeoOnAccent,
                             containerColor = palette.cardMuted,
                             labelColor = palette.textPrimary
                         ),
@@ -501,7 +502,7 @@ private fun WeightSandboxPanel() {
                         label = { Text("Enter 1 Bag Rate", fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AuroraBlue,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = NeoOnAccent,
                             containerColor = palette.cardMuted,
                             labelColor = palette.textPrimary
                         ),
@@ -513,7 +514,7 @@ private fun WeightSandboxPanel() {
                         label = { Text("Enter 1 Kg Rate", fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AuroraBlue,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = NeoOnAccent,
                             containerColor = palette.cardMuted,
                             labelColor = palette.textPrimary
                         ),

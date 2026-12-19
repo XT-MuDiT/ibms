@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -370,7 +371,7 @@ fun BulkStockEntryScreen(
                                     label = { Text("Weight Mode", fontWeight = FontWeight.Bold) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = AuroraEmerald,
-                                        selectedLabelColor = Color.White,
+                                        selectedLabelColor = NeoOnAccent,
                                         selectedLeadingIconColor = Color.White
                                     ),
                                     modifier = Modifier.testTag("bulk_weight_mode_chip")

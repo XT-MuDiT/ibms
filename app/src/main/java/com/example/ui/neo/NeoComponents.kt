@@ -1,6 +1,9 @@
 package com.example.ui.neo
 
 import androidx.annotation.DrawableRes
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoViolet
+import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -529,4 +532,61 @@ fun NeoSearchField(
             }
         }
     )
+}
+
+/** Slowly turning rings with small coloured planets and a glowing key in the middle. Pure vector drawing, no files needed. */
+@Composable
+fun NeoOrbitHero(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+    size: Dp = 240.dp
+) {
+    val palette = LocalIbmsPalette.current
+    val t = rememberInfiniteTransition(label = "neo_orbit")
+    val a1 by t.animateFloat(0f, 360f, infiniteRepeatable(tween(16000, easing = androidx.compose.animation.core.LinearEasing)), label = "a1")
+    val a2 by t.animateFloat(360f, 0f, infiniteRepeatable(tween(26000, easing = androidx.compose.animation.core.LinearEasing)), label = "a2")
+    val pulse by t.animateFloat(0.95f, 1.05f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "pulse")
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = center
+            val r = this.size.minDimension / 2f
+            drawCircle(
+                brush = Brush.radialGradient(listOf(NeoSun.copy(alpha = 0.26f), Color.Transparent), center = c, radius = r),
+                radius = r
+            )
+            val ringColor = palette.textSecondary.copy(alpha = 0.22f)
+            listOf(0.40f, 0.68f, 0.96f).forEach { f ->
+                drawCircle(
+                    color = ringColor,
+                    radius = r * f,
+                    center = c,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 1.dp.toPx(),
+                        pathEffect = if (f > 0.9f) androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 8.dp.toPx())) else null
+                    )
+                )
+            }
+            fun planet(angleDeg: Float, ring: Float, color: Color, radiusDp: Float) {
+                val rad = Math.toRadians(angleDeg.toDouble())
+                val p = Offset(c.x + (r * ring * kotlin.math.cos(rad)).toFloat(), c.y + (r * ring * kotlin.math.sin(rad)).toFloat())
+                drawCircle(color.copy(alpha = 0.25f), radius = radiusDp.dp.toPx() * 2.2f, center = p)
+                drawCircle(color, radius = radiusDp.dp.toPx(), center = p)
+            }
+            planet(a1, 0.68f, NeoSun, 6f)
+            planet(a2 + 120f, 0.96f, NeoMint, 5f)
+            planet(a1 * 1.6f + 240f, 0.40f, NeoViolet, 4.5f)
+            planet(a2 * 0.7f + 40f, 0.96f, NeoSky, 3.5f)
+        }
+        Box(
+            Modifier
+                .size(size * 0.34f)
+                .graphicsLayer { scaleX = pulse; scaleY = pulse }
+                .clip(RoundedCornerShape(size * 0.1f))
+                .background(Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun)))
+                .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(size * 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(icon), contentDescription = null, tint = NeoOnSun, modifier = Modifier.size(size * 0.17f))
+        }
+    }
 }

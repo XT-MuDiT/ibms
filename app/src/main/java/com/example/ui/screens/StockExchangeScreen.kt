@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -364,7 +365,7 @@ fun StockExchangeScreen(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AuroraBlue,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             ),

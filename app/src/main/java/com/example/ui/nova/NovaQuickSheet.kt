@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -41,7 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.neo.neoPressable
 import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSun
 import com.example.ui.theme.NovaBodyFamily
 import com.example.ui.theme.NovaDisplayFamily
 
@@ -103,9 +107,9 @@ fun NovaQuickSheet(
                     .navigationBarsPadding()
                     .padding(start = 20.dp, end = 20.dp, bottom = 124.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(palette.card)
-                    .border(1.dp, palette.border, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(Brush.verticalGradient(listOf(if (palette.isDark) Color(0xFF212128) else Color.White, palette.card)))
+                    .border(1.dp, Brush.verticalGradient(listOf(if (palette.isDark) Color.White.copy(alpha = 0.18f) else Color.Black.copy(alpha = 0.06f), palette.border)), RoundedCornerShape(30.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -148,14 +152,18 @@ private fun NovaSheetTile(
     onClick: () -> Unit
 ) {
     val palette = LocalIbmsPalette.current
-    val background = if (primary) NovaSaffron else palette.cardMuted
-    val content = if (primary) NovaInk else palette.textPrimary
+    val content = if (primary) NeoOnSun else palette.textPrimary
+    val tileShape = RoundedCornerShape(20.dp)
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(RoundedCornerShape(18.dp))
-            .background(background)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clip(tileShape)
+            .background(
+                if (primary) Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun))
+                else Brush.verticalGradient(listOf(palette.cardMuted, palette.cardMuted))
+            )
+            .border(1.dp, if (primary) NeoSun else palette.border, tileShape)
+            .neoPressable(enabled = enabled, scaleTo = 0.94f, onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

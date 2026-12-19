@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -665,7 +666,7 @@ fun PartyDetailScreen(
                                         label = { Text("Credit Taken") },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = CoralSecondary,
-                                            selectedLabelColor = Color.White
+                                            selectedLabelColor = NeoOnAccent
                                         ),
                                         modifier = Modifier.weight(1f)
                                     )
@@ -686,7 +687,7 @@ fun PartyDetailScreen(
                                         label = { Text(strings.udharGiven) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = CoralSecondary,
-                                            selectedLabelColor = Color.White
+                                            selectedLabelColor = NeoOnAccent
                                         ),
                                         modifier = Modifier.weight(1f)
                                     )
@@ -783,7 +784,7 @@ fun PartyDetailScreen(
                         label = { Text("${strings.pendingBills} (${pendingBills.size})", fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = CoralSecondary,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = NeoOnAccent,
                             containerColor = palette.card
                         )
                     )

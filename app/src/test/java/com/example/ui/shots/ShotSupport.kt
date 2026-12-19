@@ -24,7 +24,13 @@ private fun stack(t: Throwable): String =
  * A <name>.log is always written. Never throws, so one broken screen cannot hide the others.
  * Animations are advanced by hand (clock paused) so the picture shows the settled state.
  */
-fun ShotRule.shoot(name: String, dark: Boolean, settleMillis: Int = 4000, content: @Composable () -> Unit) {
+fun ShotRule.shoot(
+    name: String,
+    dark: Boolean,
+    settleMillis: Int = 4000,
+    actions: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
     val dir = File("build/nova-shots").apply { mkdirs() }
     val log = StringBuilder()
     try {
@@ -37,6 +43,13 @@ fun ShotRule.shoot(name: String, dark: Boolean, settleMillis: Int = 4000, conten
         repeat(settleMillis / 250) {
             mainClock.advanceTimeBy(250)
             ShadowLooper.idleMainLooper()
+        }
+        if (actions != null) {
+            actions()
+            repeat(2000 / 250) {
+                mainClock.advanceTimeBy(250)
+                ShadowLooper.idleMainLooper()
+            }
         }
         val v = activity.window.decorView
         require(v.width > 0 && v.height > 0) { "decor view is ${v.width}x${v.height}" }

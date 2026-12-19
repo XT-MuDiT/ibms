@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,6 +58,25 @@ import com.example.data.model.BusinessTransaction
 import com.example.data.model.KhataParty
 import com.example.data.model.Product
 import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.neo.NeoAvatar
+import com.example.ui.neo.NeoBarChart
+import com.example.ui.neo.NeoCard
+import com.example.ui.neo.NeoHeroCard
+import com.example.ui.neo.NeoIconTile
+import com.example.ui.neo.NeoOverline
+import com.example.ui.neo.NeoPill
+import com.example.ui.neo.NeoPoint
+import com.example.ui.neo.NeoRing
+import com.example.ui.neo.NeoSegmentBar
+import com.example.ui.neo.NeoSparkline
+import com.example.ui.neo.neoPressable
+import com.example.ui.theme.CredOverlineStyle
+import com.example.ui.theme.NeoAmountHuge
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoViolet
 import com.example.ui.theme.NovaBodyFamily
 import com.example.ui.theme.NovaDisplayFamily
 import com.example.ui.util.formatCompactInr
@@ -193,50 +213,35 @@ fun NovaHomeScreen(
 
         // ---- Hero: today's sales ----
         val todaySales = rememberCountUp(summary.todaySalesTotal)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .novaRise(1)
-                .clip(RoundedCornerShape(30.dp))
-                .background(NovaSaffron)
-                .padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(s.salesToday, color = NovaInk, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        NeoHeroCard(modifier = Modifier.fillMaxWidth().novaRise(1)) {
+            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    NeoOverline(s.salesToday, color = NeoSun)
+                    NeoPill("${s.bills} ${summary.todayBillsCount}", NeoSun)
+                }
                 Text(
-                    text = "${s.bills} ${summary.todayBillsCount}",
-                    color = NovaInk,
-                    fontFamily = NovaBodyFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(NovaInk.copy(alpha = 0.14f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                    text = formatInr(todaySales),
+                    style = NeoAmountHuge,
+                    color = Color.White,
+                    maxLines = 1
                 )
-            }
-            Text(
-                text = formatInr(todaySales),
-                color = NovaInk,
-                fontFamily = NovaDisplayFamily,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 44.sp,
-                maxLines = 1
-            )
-            NovaSparkline(
-                values = weekPoints.map { it.sales },
-                color = NovaInk,
-                modifier = Modifier.fillMaxWidth().height(56.dp)
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat(s.profit, formatCompactInr(summary.todayProfitTotal), Modifier.weight(1f))
-                HeroStat(s.cashInHand, formatCompactInr(summary.cashInHand), Modifier.weight(1f))
-                HeroStat(s.fStock, formatCompactInr(summary.totalStockValue), Modifier.weight(1f))
+                if (weekPoints.size >= 2) {
+                    NeoSparkline(
+                        values = weekPoints.map { it.sales.toFloat() },
+                        color = NeoSun,
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HeroStat(s.profit, formatCompactInr(summary.todayProfitTotal), NeoMint, Modifier.weight(1f))
+                    HeroStat(s.cashInHand, formatCompactInr(summary.cashInHand), NeoSun, Modifier.weight(1f))
+                    HeroStat(s.fStock, formatCompactInr(summary.totalStockValue), NeoSky, Modifier.weight(1f))
+                }
             }
         }
 
@@ -272,6 +277,11 @@ fun NovaHomeScreen(
                 Text(s.suppliersNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
             }
         }
+
+        Spacer(Modifier.height(14.dp))
+
+        // ---- New: today's goal ring and ageing of the money owed to you ----
+        GoalAndAgingCard(summary = summary, weekPoints = weekPoints, transactions = transactions, modifier = Modifier.novaRise(3))
 
         Spacer(Modifier.height(20.dp))
 
@@ -360,18 +370,7 @@ fun NovaHomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(palette.cardMuted),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                party.name.trim().take(1).uppercase(),
-                                color = palette.goldAccent,
-                                fontFamily = NovaDisplayFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp
-                            )
-                        }
+                        NeoAvatar(party.name, size = 42.dp)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(party.name, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(formatInr(party.balance), color = palette.accentEmerald, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
@@ -493,7 +492,12 @@ fun NovaHomeScreen(
                 Text(formatCompactInr(weekPoints.sumOf { it.sales }), color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 13.sp)
             }
             Spacer(Modifier.height(14.dp))
-            NovaBars(weekPoints)
+            NeoBarChart(
+                bars = weekPoints.map { NeoPoint(it.label.take(3), it.sales.toFloat()) },
+                color = NeoSun,
+                modifier = Modifier.fillMaxWidth().height(170.dp),
+                valueFormat = { formatCompactInr(it.toDouble()) }
+            )
         }
 
         Spacer(Modifier.height(22.dp))
@@ -564,9 +568,10 @@ fun NovaHomeScreen(
             if (isBoss) add(Feature(R.drawable.ic_nova_desk, s.fConsole, onExportDesktopConsole))
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.novaRise(11)) {
-            features.chunked(3).forEach { rowItems ->
+            val tints = listOf(NeoSun, NeoMint, NeoViolet, NeoSky, NeoCoral)
+            features.chunked(3).forEachIndexed { r, rowItems ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    rowItems.forEach { f -> FeatureTile(f, Modifier.weight(1f)) }
+                    rowItems.forEachIndexed { c, f -> FeatureTile(f, tints[(r * 3 + c) % tints.size], Modifier.weight(1f)) }
                     repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -606,17 +611,9 @@ internal fun NovaCard(
     padding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val palette = LocalIbmsPalette.current
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(palette.card)
-            .border(1.dp, palette.border, shape)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(padding),
-        content = content
-    )
+    NeoCard(modifier = modifier, onClick = onClick) {
+        Column(modifier = Modifier.padding(padding), content = content)
+    }
 }
 
 @Composable
@@ -638,39 +635,30 @@ internal fun NovaIconButton(@DrawableRes icon: Int, description: String, onClick
 }
 
 @Composable
-private fun HeroStat(label: String, value: String, modifier: Modifier = Modifier) {
+private fun HeroStat(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(NovaInk.copy(alpha = 0.12f))
-            .padding(horizontal = 12.dp, vertical = 9.dp)
+            .background(Color.White.copy(alpha = 0.07f))
+            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Text(label, color = NovaInk, fontFamily = NovaBodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, maxLines = 1)
-        Text(value, color = NovaInk, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+        Text(label.uppercase(), color = Color.White.copy(alpha = 0.6f), style = CredOverlineStyle, maxLines = 1)
+        Text(value, color = tint, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
     }
 }
 
 @Composable
 private fun QuickAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
     val palette = LocalIbmsPalette.current
-    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .width(62.dp)
-            .clickable(role = Role.Button, onClick = onClick),
+            .neoPressable(scaleTo = 0.9f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(shape)
-                .background(palette.card)
-                .border(1.dp, palette.border, shape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(painterResource(icon), contentDescription = null, tint = palette.goldAccent, modifier = Modifier.size(24.dp))
-        }
+        NeoIconTile(icon, NeoSun, size = 56.dp)
         Text(label, color = palette.textPrimary, fontFamily = NovaBodyFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -729,22 +717,22 @@ private fun RecentBillRow(
 }
 
 @Composable
-private fun FeatureTile(feature: Feature, modifier: Modifier = Modifier) {
+private fun FeatureTile(feature: Feature, tint: Color, modifier: Modifier = Modifier) {
     val palette = LocalIbmsPalette.current
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
-            .height(88.dp)
+            .height(96.dp)
             .clip(shape)
             .background(palette.card)
             .border(1.dp, palette.border, shape)
-            .clickable(role = Role.Button, onClick = feature.onClick)
+            .neoPressable(scaleTo = 0.94f, onClick = feature.onClick)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(painterResource(feature.icon), contentDescription = null, tint = palette.goldAccent, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(6.dp))
+        NeoIconTile(feature.icon, tint, size = 40.dp)
+        Spacer(Modifier.height(7.dp))
         Text(
             feature.label,
             color = palette.textPrimary,
@@ -754,6 +742,56 @@ private fun FeatureTile(feature: Feature, modifier: Modifier = Modifier) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/** Ring that shows how today compares with an ordinary day this week, plus the age of unpaid customer bills. */
+@Composable
+private fun GoalAndAgingCard(
+    summary: DashboardSummary,
+    weekPoints: List<ChartBucketPoint>,
+    transactions: List<BusinessTransaction>,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalIbmsPalette.current
+    val nowMs = remember { System.currentTimeMillis() }
+    val earlier = remember(weekPoints) { weekPoints.dropLast(1).map { it.sales }.filter { it > 0.0 } }
+    val goal = if (earlier.isEmpty()) 0.0 else earlier.average()
+    val progress = if (goal > 0.0) (summary.todaySalesTotal / goal).toFloat().coerceIn(0f, 1f) else 0f
+    val aging = remember(transactions) {
+        var a = 0.0; var b = 0.0; var c = 0.0
+        transactions.filter { it.isSale && it.isPending() }.forEach { t ->
+            val age = (nowMs - t.effectiveBillDateMs()) / (24L * 60L * 60L * 1000L)
+            when { age <= 30 -> a += t.udharAmount; age <= 60 -> b += t.udharAmount; else -> c += t.udharAmount }
+        }
+        Triple(a, b, c)
+    }
+    val owed = aging.first + aging.second + aging.third
+    NeoCard(modifier.fillMaxWidth()) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            NeoRing(progress = progress, color = if (progress >= 1f) NeoMint else NeoSun, size = 92.dp, thickness = 10.dp) {
+                Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                NeoOverline("Aaj ka target")
+                Text(
+                    text = if (goal > 0.0) "Normal din ka ${formatCompactInr(goal)}" else "Bikri shuru hote hi dikhega",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textPrimary
+                )
+                if (owed > 0.5) {
+                    NeoSegmentBar(
+                        listOf(aging.first.toFloat() to NeoMint, aging.second.toFloat() to NeoSun, aging.third.toFloat() to NeoCoral),
+                        Modifier.fillMaxWidth().height(8.dp)
+                    )
+                    Text(
+                        text = "Udhar ${formatCompactInr(owed)}" + if (aging.third > 0.5) "  \u2022  60+ din: ${formatCompactInr(aging.third)}" else "",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textSecondary
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -788,49 +826,5 @@ fun NovaSparkline(values: List<Double>, color: Color, modifier: Modifier = Modif
         val drawn = Path()
         measure.getSegment(0f, measure.length * progress.value, drawn, true)
         drawPath(drawn, color = color, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
-    }
-}
-
-/** Seven bars that grow up one after another; the tallest is highlighted in saffron. */
-@Composable
-private fun NovaBars(points: List<ChartBucketPoint>) {
-    val palette = LocalIbmsPalette.current
-    val peak = (points.maxOfOrNull { it.sales } ?: 0.0).coerceAtLeast(1.0)
-    val maxHeight = 84.dp
-    Row(
-        modifier = Modifier.fillMaxWidth().height(maxHeight + 22.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Bottom
-    ) {
-        points.forEachIndexed { i, p ->
-            val grow = remember { Animatable(0f) }
-            LaunchedEffect(p.sales) {
-                delay(i * 60L + 250L)
-                grow.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
-            }
-            val fraction = (p.sales / peak).toFloat().coerceIn(0.04f, 1f)
-            val isPeak = p.sales >= peak && p.sales > 0.0
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(maxHeight * (fraction * grow.value))
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isPeak) NovaSaffron else palette.cardMuted)
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = p.label.take(3),
-                    color = palette.textSecondary,
-                    fontFamily = NovaBodyFamily,
-                    fontSize = 11.5.sp,
-                    maxLines = 1
-                )
-            }
-        }
     }
 }

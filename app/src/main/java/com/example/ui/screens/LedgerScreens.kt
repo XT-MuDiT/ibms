@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -215,7 +216,7 @@ fun CashbookScreen(
                                 label = { Text(mLabel, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.cardMuted
                                 ),
                                 modifier = Modifier.weight(1f)
@@ -424,7 +425,7 @@ fun CashbookScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = LossCrimson,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = NeoOnAccent,
                                                 containerColor = palette.cardMuted
                                             ),
                                             modifier = Modifier.weight(1f).testTag("cashbook_tab_suppliers")
@@ -442,7 +443,7 @@ fun CashbookScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = AuroraEmerald,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = NeoOnAccent,
                                                 containerColor = palette.cardMuted
                                             ),
                                             modifier = Modifier.weight(1f).testTag("cashbook_tab_customers")
@@ -467,7 +468,7 @@ fun CashbookScreen(
                                                 },
                                                 colors = FilterChipDefaults.filterChipColors(
                                                     selectedContainerColor = AuroraBlue,
-                                                    selectedLabelColor = Color.White,
+                                                    selectedLabelColor = NeoOnAccent,
                                                     containerColor = palette.cardMuted
                                                 ),
                                                 modifier = Modifier.testTag("cashbook_today_route_chip")
@@ -819,7 +820,7 @@ fun AddCashEntryScreen(
                                 label = { Text(cat) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = addCashPalette.accentBlue,
-                                    selectedLabelColor = Color.White
+                                    selectedLabelColor = NeoOnAccent
                                 )
                             )
                         }
@@ -943,7 +944,7 @@ fun PartyBookScreen(
                                 label = { Text("All (${allParties.size})", fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )
@@ -956,7 +957,7 @@ fun PartyBookScreen(
                                 label = { Text("Due Only", fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = CoralSecondary,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )
@@ -969,7 +970,7 @@ fun PartyBookScreen(
                                 label = { Text("Advance", fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = AuroraEmerald,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )
@@ -982,7 +983,7 @@ fun PartyBookScreen(
                                 label = { Text("Clear (₹0)", fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentBlue,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )
@@ -996,7 +997,7 @@ fun PartyBookScreen(
                                     label = { Text("Today Route ($todayRouteCode)", fontWeight = FontWeight.Bold) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = palette.accentBlue,
-                                        selectedLabelColor = Color.White,
+                                        selectedLabelColor = NeoOnAccent,
                                         containerColor = palette.card,
                                         labelColor = palette.textPrimary
                                     )
@@ -1362,7 +1363,7 @@ fun AddPartyScreen(
                                     label = { Text(day.label(language), fontWeight = FontWeight.SemiBold) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = palette.accentPurple,
-                                        selectedLabelColor = Color.White
+                                        selectedLabelColor = NeoOnAccent
                                     )
                                 )
                             }

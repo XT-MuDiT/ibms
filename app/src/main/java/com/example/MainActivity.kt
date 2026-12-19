@@ -99,6 +99,7 @@ import com.example.ui.screens.EditBillScreen
 import com.example.ui.screens.FinanceVaultScreen
 import com.example.ui.screens.ImprovizeStockLabScreen
 import com.example.ui.screens.InsightsScreen
+import com.example.ui.screens.NeoAuthScreen
 import com.example.ui.screens.NeoInsightsScreen
 import com.example.ui.screens.NeoPartyBookScreen
 import com.example.ui.screens.InvoiceDetailScreen
@@ -204,7 +205,7 @@ fun AppNavigation(
 
     val user = currentUser
     if (user == null) {
-        AuthScreen(
+        NeoAuthScreen(
             selectedLanguage = selectedLang,
             onSelectLanguage = { lang ->
                 scope.launch { resolvedPreferences.setLanguage(lang, markSetupComplete = true) }
@@ -1519,6 +1520,7 @@ private fun MainWorkspaceScreen(
                         strings = strings,
                         language = language,
                         shopCode = shopCode,
+                        transactions = transactions,
                         profile = profile,
                         staffList = staffList,
                         staffExpenses = staffExpenses,
@@ -2157,6 +2159,7 @@ private fun MainWorkspaceScreen(
                                 strings = strings,
                                 language = language,
                                 shopCode = shopCode,
+                                transactions = transactions,
                                 profile = profile,
                                 staffList = staffList,
                                 staffExpenses = staffExpenses,

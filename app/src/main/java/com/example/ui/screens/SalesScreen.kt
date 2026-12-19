@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -1047,7 +1048,7 @@ fun SalesScreen(
                                                         },
                                                         colors = FilterChipDefaults.filterChipColors(
                                                             selectedContainerColor = if (catName == "High Selling") palette.accentEmerald else palette.accentPurple,
-                                                            selectedLabelColor = Color.White,
+                                                            selectedLabelColor = NeoOnAccent,
                                                             containerColor = palette.cardMuted,
                                                             labelColor = palette.textPrimary
                                                         ),
@@ -1330,7 +1331,7 @@ fun SalesScreen(
                                                                 },
                                                                 colors = FilterChipDefaults.filterChipColors(
                                                                     selectedContainerColor = AuroraEmerald,
-                                                                    selectedLabelColor = Color.White,
+                                                                    selectedLabelColor = NeoOnAccent,
                                                                     containerColor = palette.cardMuted,
                                                                     labelColor = palette.textPrimary
                                                                 ),

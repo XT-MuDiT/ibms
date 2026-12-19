@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -333,7 +334,7 @@ fun CouponCounterScreen(
                                     label = { Text("₹$v", fontWeight = FontWeight.Bold) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = palette.accentPurple,
-                                        selectedLabelColor = Color.White
+                                        selectedLabelColor = NeoOnAccent
                                     ),
                                     modifier = Modifier.testTag("coupon_preset_$v")
                                 )

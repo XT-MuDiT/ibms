@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -497,7 +498,7 @@ fun SettingsHubScreen(
                             label = { Text(cat.label, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = palette.accentPurple,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.card
                             ),
                             modifier = Modifier.testTag("settings_cat_${cat.name.lowercase()}")

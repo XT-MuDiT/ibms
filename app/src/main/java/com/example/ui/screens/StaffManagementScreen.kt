@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -87,6 +88,8 @@ import com.example.data.model.StaffAttendanceStatus
 import com.example.data.model.StaffExpenseEntry
 import com.example.data.model.StaffMember
 import com.example.ui.components.CredBracketCard
+import com.example.ui.neo.NeoAvatar
+import com.example.ui.neo.NeoHeroCard
 import com.example.ui.components.CredCircleBadge
 import com.example.ui.components.CredConfirmDialog
 import com.example.ui.components.CredElevatedCard
@@ -166,7 +169,8 @@ fun StaffManagementScreen(
     onSettleSalaryCycle: (StaffMember, List<StaffExpenseEntry>, Int, Double, String, Boolean) -> Unit,
     onSwitchToStaff: (String) -> Unit,
     onBack: () -> Unit,
-    embedded: Boolean = false
+    embedded: Boolean = false,
+    transactions: List<com.example.data.model.BusinessTransaction> = emptyList()
 ) {
     val clipboardManager = LocalClipboardManager.current
     var copiedCode by remember { mutableStateOf(false) }
@@ -313,17 +317,8 @@ fun StaffManagementScreen(
             }
             // 1. Indigo-Navy Payroll Overview + 1-Tap Copy Shop Code
             item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    shadowElevation = 8.dp,
-                    color = FintechNavy,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(FintechNavy, FintechNavyDeep, FintechIndigo)))
-                    ) {
+                NeoHeroCard(Modifier.fillMaxWidth()) {
+                    Box {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -415,6 +410,10 @@ fun StaffManagementScreen(
                 }
             }
 
+            if (transactions.isNotEmpty() && approvedStaff.isNotEmpty()) {
+                item { NeoStaffLeaderboard(approvedStaff, transactions) }
+            }
+
             // 2. Boss Quick-Create Staff Form (auto-links Customer Account)
             if (showCreateForm) {
                 item {
@@ -485,7 +484,7 @@ fun StaffManagementScreen(
                                         label = { Text(r, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = FintechIndigo,
-                                            selectedLabelColor = Color.White,
+                                            selectedLabelColor = NeoOnAccent,
                                             containerColor = SurfaceMuted
                                         )
                                     )
@@ -521,7 +520,7 @@ fun StaffManagementScreen(
                                                     },
                                                     colors = FilterChipDefaults.filterChipColors(
                                                         selectedContainerColor = FintechEmerald,
-                                                        selectedLabelColor = Color.White,
+                                                        selectedLabelColor = NeoOnAccent,
                                                         containerColor = SurfaceMuted
                                                     )
                                                 )
@@ -681,20 +680,7 @@ fun StaffManagementScreen(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Surface(
-                                        color = FintechIndigoTint,
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(44.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = member.name.take(2).uppercase(),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = FintechIndigo
-                                            )
-                                        }
-                                    }
+                                    NeoAvatar(member.name, size = 46.dp)
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = member.name,
@@ -774,6 +760,8 @@ fun StaffManagementScreen(
                                     }
                                 }
                             }
+
+                            NeoAttendanceStrip(member.id, staffAttendance)
 
                             HorizontalDivider(color = BorderHairline)
 
@@ -1009,7 +997,7 @@ private fun StaffDetailPayrollScreen(
                                 label = { Text(t.take(4), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = FintechIndigo,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = SurfaceMuted
                                 ),
                                 modifier = Modifier.weight(1f)
@@ -1199,17 +1187,8 @@ private fun StaffDetailPayrollScreen(
 
             // 1. Live Automated Salary Hero Card
             item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    shadowElevation = 8.dp,
-                    color = FintechNavy,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(FintechNavy, FintechNavyDeep, FintechIndigo)))
-                    ) {
+                NeoHeroCard(Modifier.fillMaxWidth()) {
+                    Box {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1253,7 +1232,7 @@ private fun StaffDetailPayrollScreen(
                                             profile = profile
                                         ).onFailure { shareError = it.localizedMessage ?: "PDF failed" }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = FintechIndigo),
+                                    colors = ButtonDefaults.buttonColors(containerColor = com.example.ui.theme.NeoSun, contentColor = com.example.ui.theme.NeoOnSun),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f).height(42.dp).testTag("share_staff_pdf_btn")
                                 ) {

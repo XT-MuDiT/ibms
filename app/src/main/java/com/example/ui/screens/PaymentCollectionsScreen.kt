@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ fun PaymentCollectionsScreen(
                                 label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = AuroraPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.cardMuted,
                                     labelColor = palette.textPrimary
                                 )
@@ -324,7 +325,7 @@ fun PaymentCollectionsScreen(
                             label = { Text(label, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AuroraEmerald,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             ),

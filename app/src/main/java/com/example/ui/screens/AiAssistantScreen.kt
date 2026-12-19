@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -202,7 +203,7 @@ fun AiAssistantScreen(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AuroraPurple,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             ),

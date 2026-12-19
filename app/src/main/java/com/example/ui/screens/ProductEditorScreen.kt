@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1939,7 +1940,7 @@ fun ProductEditorScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = AuroraEmerald,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = NeoOnAccent,
                                                 containerColor = SurfacePure,
                                                 labelColor = InkPrimary
                                             ),
@@ -1959,7 +1960,7 @@ fun ProductEditorScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = AuroraPurple,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = NeoOnAccent,
                                                 containerColor = SurfacePure,
                                                 labelColor = InkPrimary
                                             ),
@@ -2118,7 +2119,7 @@ fun ProductEditorScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = AuroraEmerald,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = NeoOnAccent,
                                                 containerColor = ObsidianElevated,
                                                 labelColor = ObsidianOnPrimary
                                             ),

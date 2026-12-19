@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -834,7 +835,7 @@ fun PurchaseScreen(
                                                         },
                                                         colors = FilterChipDefaults.filterChipColors(
                                                             selectedContainerColor = AuroraPurple,
-                                                            selectedLabelColor = Color.White,
+                                                            selectedLabelColor = NeoOnAccent,
                                                             containerColor = palette.cardMuted,
                                                             labelColor = palette.textPrimary
                                                         ),

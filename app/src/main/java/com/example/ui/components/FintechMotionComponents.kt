@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -1254,7 +1255,7 @@ fun KeyboardSafeProductPickerOverlay(
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = palette.accentPurple,
-                                            selectedLabelColor = Color.White,
+                                            selectedLabelColor = NeoOnAccent,
                                             containerColor = palette.cardMuted,
                                             labelColor = palette.textPrimary
                                         )

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -301,7 +302,7 @@ fun ShopDocumentsScreen(
                                 label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = FintechIndigo,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = SurfaceMuted
                                 )
                             )
@@ -316,7 +317,7 @@ fun ShopDocumentsScreen(
                                 label = { Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = FintechEmerald,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = SurfaceMuted
                                 ),
                                 modifier = Modifier.weight(1f)
@@ -441,7 +442,7 @@ fun ShopDocumentsScreen(
                                 label = { Text("All (${docs.size})", fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )
@@ -454,7 +455,7 @@ fun ShopDocumentsScreen(
                                 label = { Text(label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 )

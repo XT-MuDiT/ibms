@@ -51,7 +51,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.neo.neoPressable
 import com.example.ui.theme.LocalIbmsPalette
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSun
 import com.example.ui.theme.NovaBodyFamily
 
 /** The four places the bottom bar can take you. The big plus in the middle is separate. */
@@ -98,8 +101,8 @@ fun NovaBottomBar(
                 .height(70.dp)
                 .shadow(14.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
                 .clip(CircleShape)
-                .background(palette.card)
-                .border(1.dp, palette.border, CircleShape)
+                .background(Brush.verticalGradient(listOf(if (palette.isDark) Color(0xFF1F1F25) else Color.White, palette.card)))
+                .border(1.dp, Brush.verticalGradient(listOf(if (palette.isDark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.06f), palette.border)), CircleShape)
         ) {
             val slotWidth = maxWidth / 5
             val slotIndex = when (selected) {
@@ -124,7 +127,8 @@ fun NovaBottomBar(
                     .size(width = 58.dp, height = 50.dp)
                     .graphicsLayer { alpha = indicatorAlpha }
                     .clip(RoundedCornerShape(25.dp))
-                    .background(palette.cardMuted)
+                    .background(NeoSun.copy(alpha = if (palette.isDark) 0.14f else 0.30f))
+                    .border(1.dp, NeoSun.copy(alpha = 0.40f), RoundedCornerShape(25.dp))
             )
             Row(modifier = Modifier.fillMaxSize()) {
                 NovaTabItem(NovaTab.HOME, strings.navHome, selected == NovaTab.HOME) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(NovaTab.HOME) }
@@ -135,27 +139,41 @@ fun NovaBottomBar(
             }
         }
 
+        // Raised plus key: a darker edge sits under the sun face so it reads like a physical button.
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .offset(y = (-24).dp)
-                .size(64.dp)
-                .shadow(12.dp, RoundedCornerShape(24.dp), ambientColor = NovaSaffron, spotColor = NovaSaffron)
-                .clip(RoundedCornerShape(24.dp))
-                .background(NovaSaffron)
-                .clickable(role = Role.Button) {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggleMenu()
-                }
-                .semantics { contentDescription = strings.fabLabel },
-            contentAlignment = Alignment.Center
+                .size(width = 64.dp, height = 70.dp)
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_nova_plus),
-                contentDescription = null,
-                tint = NovaInk,
-                modifier = Modifier.size(28.dp).rotate(fabRotation)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .size(64.dp)
+                    .shadow(14.dp, RoundedCornerShape(24.dp), ambientColor = NeoSun, spotColor = NeoSun)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFFB07A00))
             )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun)))
+                    .neoPressable(scaleTo = 0.92f) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleMenu()
+                    }
+                    .semantics { contentDescription = strings.fabLabel },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_nova_plus),
+                    contentDescription = null,
+                    tint = NeoOnSun,
+                    modifier = Modifier.size(28.dp).rotate(fabRotation)
+                )
+            }
         }
     }
 }
@@ -169,7 +187,7 @@ private fun RowScope.NovaTabItem(
 ) {
     val palette = LocalIbmsPalette.current
     val tint by animateColorAsState(
-        targetValue = if (isSelected) palette.goldAccent else palette.textSecondary,
+        targetValue = if (isSelected) palette.accentPurple else palette.textSecondary,
         label = "nova_tab_tint"
     )
     val iconScale by animateFloatAsState(

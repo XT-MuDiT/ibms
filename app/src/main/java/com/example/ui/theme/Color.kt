@@ -39,6 +39,8 @@ val NeoSun = Color(0xFFFFC53D)
 val NeoSunInk = Color(0xFFA35F00)
 /** Text colour that sits on top of a sun-yellow face. */
 val NeoOnSun = Color(0xFF17130A)
+/** Text colour for anything drawn on top of an accent fill (sun, mint, coral...). Ink in dark mode, white in light mode. */
+val NeoOnAccent: Color get() = if (isIbmsDarkTheme) NeoOnSun else Color.White
 val NeoMint = Color(0xFF3DDC97)
 val NeoCoral = Color(0xFFFF6B5E)
 val NeoViolet = Color(0xFFA597FF)

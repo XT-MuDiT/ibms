@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.theme.NeoOnAccent
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -706,7 +707,7 @@ fun LanguageSelectorRow(
                 },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = langPalette.accentPurple,
-                    selectedLabelColor = Color.White,
+                    selectedLabelColor = NeoOnAccent,
                     containerColor = langPalette.card,
                     labelColor = langPalette.textPrimary
                 ),

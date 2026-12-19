@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -283,7 +284,7 @@ fun BillHistoryScreen(
                                 label = { Text(f, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 ),
@@ -316,7 +317,7 @@ fun BillHistoryScreen(
                                 label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentBlue,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 ),
@@ -331,7 +332,7 @@ fun BillHistoryScreen(
                                 label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = if (key == "DUE") LossCrimson else palette.accentEmerald,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 ),
@@ -346,7 +347,7 @@ fun BillHistoryScreen(
                                 label = { Text(if (m == "PARTIAL") "Split" else m, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = palette.accentPurple,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.card,
                                     labelColor = palette.textPrimary
                                 ),

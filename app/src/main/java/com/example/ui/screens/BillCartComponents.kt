@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.NeoOnAccent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -706,7 +707,7 @@ fun QuickAddProductDialog(
                                 label = { Text(wLabel, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = AuroraEmerald,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = NeoOnAccent,
                                     containerColor = palette.cardMuted,
                                     labelColor = palette.textPrimary
                                 )
@@ -804,7 +805,7 @@ fun QuickAddProductDialog(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = palette.accentPurple,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             )
@@ -2051,7 +2052,7 @@ private fun ThermalLineEditDialog(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = if (isSale) AuroraEmerald else AuroraPurple,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             )
@@ -2517,7 +2518,7 @@ fun PaymentSettlementCard(
                             label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = FintechIndigo,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             ),
@@ -2584,7 +2585,7 @@ fun PaymentSettlementCard(
                             label = { Text(if (d == 0) "Today" else "$d Days", fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AuroraAmber,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             )
@@ -2633,7 +2634,7 @@ fun PaymentSettlementCard(
                             label = { Text("$d Day${if (d > 1) "s" else ""}", fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = CoralSecondary,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = NeoOnAccent,
                                 containerColor = palette.cardMuted,
                                 labelColor = palette.textPrimary
                             )

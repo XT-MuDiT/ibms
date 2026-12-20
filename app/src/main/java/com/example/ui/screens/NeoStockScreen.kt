@@ -28,6 +28,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,9 +87,10 @@ import com.example.ui.util.formatInr
 import com.example.ui.viewmodel.UiState
 
 private enum class NeoStockSort(val label: String) {
-    HIGH_TO_LOW("High value"),
-    LOW_TO_HIGH("Low value"),
-    LOW_STOCK("Low stock")
+    HIGH_TO_LOW("Zyada keemat"),
+    LOW_TO_HIGH("Kam keemat"),
+    LOW_STOCK("Kam stock"),
+    NAME("A-Z")
 }
 
 /**
@@ -171,6 +175,7 @@ fun NeoStockScreen(
                     NeoStockSort.HIGH_TO_LOW -> list.sortedByDescending { it.stockValuation() }
                     NeoStockSort.LOW_TO_HIGH -> list.sortedBy { it.stockValuation() }
                     NeoStockSort.LOW_STOCK -> list.sortedBy { it.stockTotalPieces }
+                    NeoStockSort.NAME -> list.sortedBy { it.name.lowercase() }
                 }
             }
     }
@@ -505,54 +510,67 @@ private fun NeoStockRow(
     val palette = LocalIbmsPalette.current
     val kgPriceMode = improvizedMode && product.isWeightProduct() && product.normalizedLevels >= 3
     val stepDelta = if (kgPriceMode) 1000L else 1L
-    val marginPct = if (product.sp1 > 0.0 && product.cp1 > 0.0) (((product.sp1 - product.cp1) / product.sp1) * 100.0).toInt() else 0
+    val top = product.highestLevel()
+    val topSp = product.effectiveSpForLevel(top)
+    val marginPct = marginOnCost(product.cp1, product.sp1)?.roundToInt() ?: 0
     val status = statusColor(product)
+    val tint = categoryTint(product.category.ifBlank { "General" })
+    var menuOpen by remember { mutableStateOf(false) }
+    val health by androidx.compose.animation.core.animateFloatAsState(healthOf(product), label = "stock_health")
 
     NeoCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("stock_row_${product.id}"),
         glow = if (product.isLowStock) status else Color.Unspecified,
         onClick = onOpenDetail
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NeoRing(progress = healthOf(product), color = status, size = 52.dp, thickness = 4.dp) {
-                    Text(
-                        text = if (product.itemCode > 0) "#${product.itemCode}" else product.name.take(2).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        fontWeight = FontWeight.ExtraBold,
-                        color = palette.textPrimary,
-                        maxLines = 1
+                Box {
+                    Box(
+                        Modifier
+                            .size(50.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.6f)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            product.name.trim().split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "?" },
+                            color = NeoOnSun,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 17.sp
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(14.dp)
+                            .clip(CircleShape)
+                            .background(palette.card)
+                            .padding(2.5.dp)
+                            .clip(CircleShape)
+                            .background(status)
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            product.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = palette.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        if (isBoss && marginPct > 0) NeoPill("+$marginPct%", NeoMint)
-                    }
                     Text(
-                        "${product.category.ifBlank { "General" }} \u2022 ${product.formattedStockSummary(improvizedMode)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (product.isLowStock) neoInk(status) else palette.textSecondary,
+                        product.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = palette.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (product.isWeightProduct() || product.hasExtraPackPieces()) {
-                        Text(
-                            product.packHierarchyBadge(),
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            color = palette.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    Text(
+                        buildString {
+                            if (product.itemCode > 0) append("#${product.itemCode} \u2022 ")
+                            append(product.category.ifBlank { "General" })
+                            if (product.normalizedLevels > 1) append(" \u2022 ${product.packHierarchyBadge()}")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     val price = if (kgPriceMode) product.effectiveSpForLevel(UnitLevel.LEVEL_3) else product.sp1
@@ -563,45 +581,61 @@ private fun NeoStockRow(
                         color = if (isIbmsDarkTheme) NeoMint else Color(0xFF0B7A4B)
                     )
                     Text(
-                        if (kgPriceMode) "/Kg" else "/${product.unit1Name}",
+                        if (kgPriceMode) "/Kg" else "/${product.unit1Name}" + if (product.normalizedLevels > 1 && topSp > 0) " \u2022 ${formatCompactInr(topSp)}/${product.unitName(top)}" else "",
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary
+                        color = palette.textSecondary,
+                        maxLines = 1
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StepKey("\u2212", product.stockTotalPieces > 0L, "Decrease stock") { onAdjust(-stepDelta) }
-                    Text(
-                        if (kgPriceMode) product.formattedNaturalWeight() else "${product.stockTotalPieces} ${product.unit1Name}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = neoInk(status)
-                    )
-                    StepKey("+", true, "Increase stock") { onAdjust(stepDelta) }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        "Edit",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.textPrimary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(palette.cardMuted)
-                            .neoPressable(scaleTo = 0.94f, onClick = onEdit)
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
-                    if (isBoss) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "Delete",
+                            if (kgPriceMode) product.formattedNaturalWeight() else product.formattedStockSummary(improvizedMode).ifBlank { "0 ${product.unit1Name}" },
                             style = MaterialTheme.typography.labelLarge,
-                            color = neoInk(NeoCoral),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(NeoCoral.copy(alpha = 0.12f))
-                                .neoPressable(scaleTo = 0.94f, onClick = onDelete)
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                            fontWeight = FontWeight.ExtraBold,
+                            color = neoInk(status),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
+                        when {
+                            product.stockTotalPieces <= 0L -> NeoPill("Khatam", NeoCoral)
+                            product.isLowStock -> NeoPill("Kam", NeoSun)
+                        }
+                        if (isBoss && marginPct > 0) NeoPill("+$marginPct%", NeoMint)
+                    }
+                    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(palette.cardMuted)) {
+                        Box(Modifier.fillMaxWidth(health).height(5.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(status.copy(alpha = 0.7f), status))))
+                    }
+                }
+                StepKey("\u2212", product.stockTotalPieces > 0L, "Decrease stock") { onAdjust(-stepDelta) }
+                StepKey("+", true, "Increase stock") { onAdjust(stepDelta) }
+                Box {
+                    Box(
+                        Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .neoPressable(scaleTo = 0.9f) { menuOpen = true }
+                            .testTag("stock_row_menu_${product.id}"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Aur", tint = palette.textSecondary)
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Badlo (edit)") },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            onClick = { menuOpen = false; onEdit() }
+                        )
+                        if (isBoss) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text("Hatao", color = neoInk(NeoCoral)) },
+                                leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = neoInk(NeoCoral)) },
+                                onClick = { menuOpen = false; onDelete() }
+                            )
+                        }
                     }
                 }
             }

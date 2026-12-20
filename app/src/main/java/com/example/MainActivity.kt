@@ -153,6 +153,8 @@ import com.example.ui.components.AuroraTopSearchBar
 import com.example.ui.components.BottomNavCustomizerDialog
 import com.example.ui.components.CredAnimatedLoadingScreen
 import com.example.ui.components.FintechSuccessOverlay
+import com.example.ui.celebrate.NeoCelebrationHost
+import com.example.ui.celebrate.NeoSaleDoneScreen
 import com.example.ui.components.GlobalQuickSearchOverlay
 import com.example.ui.components.MainTab
 import com.example.ui.components.PermissionRecoveryDialog
@@ -2282,10 +2284,31 @@ private fun MainWorkspaceScreen(
         }
         if (activeDoneSaleTxn != null) {
             val doneParty = parties.firstOrNull { it.id == activeDoneSaleTxn.partyId }
-            SaleCompletedDoneSheet(
+            val donePartyTxns = if (doneParty == null) listOf(activeDoneSaleTxn) else transactions.filter { it.partyId == doneParty.id }.let { list ->
+                if (list.any { it.id == activeDoneSaleTxn.id }) list else list + activeDoneSaleTxn
+            }
+            val donePartyEntries = if (doneParty == null) emptyList() else khataEntries.filter { it.partyId == doneParty.id }
+            NeoSaleDoneScreen(
                 txn = activeDoneSaleTxn,
                 party = doneParty,
-                onShareThermalPdf = { txn ->
+                partyTransactions = donePartyTxns,
+                partyEntries = donePartyEntries,
+                profile = profile,
+                language = language,
+                isBoss = isBoss,
+                onWhatsApp = { txn ->
+                    InvoicePdfGenerator.shareFormattedTextBill(
+                        context = context,
+                        txn = txn,
+                        profile = profile,
+                        language = language,
+                        directWhatsAppPhone = doneParty?.phone,
+                        party = doneParty,
+                        partyTransactions = donePartyTxns,
+                        partyEntries = donePartyEntries
+                    )
+                },
+                onSharePdf = { txn ->
                     InvoicePdfGenerator.createAndShareThermalBillPdf(
                         context = context,
                         txn = txn,
@@ -2297,7 +2320,7 @@ private fun MainWorkspaceScreen(
                         scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "PDF share failed") }
                     }
                 },
-                onPrintThermalReceipt = { txn ->
+                onPrint = { txn ->
                     InvoicePdfGenerator.printThermalBillPdf(
                         context = context,
                         txn = txn,
@@ -2308,7 +2331,7 @@ private fun MainWorkspaceScreen(
                         scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "Print failed") }
                     }
                 },
-                onOpenInvoiceDetail = { txn ->
+                onOpenInvoice = { txn ->
                     completedSaleTxnId = null
                     fallbackCompletedSaleTxn = null
                     if (subRouteStack.lastOrNull() is SubRoute.SalesBill) {
@@ -2316,7 +2339,7 @@ private fun MainWorkspaceScreen(
                     }
                     subRouteStack.add(SubRoute.InvoiceDetail(txn.id))
                 },
-                onDoneNextBill = {
+                onNextBill = {
                     completedSaleTxnId = null
                     fallbackCompletedSaleTxn = null
                     selectedSaleCustomerId = null
@@ -2338,12 +2361,25 @@ private fun MainWorkspaceScreen(
         }
 
         // GPay-Style Success Celebration Overlay (plays synthesized harmonic chime sound!)
-        FintechSuccessOverlay(
+        NeoCelebrationHost(
             state = successCelebration,
             onDismiss = viewModel::dismissSuccessCelebration,
             onOpenInvoice = { txnId ->
                 viewModel.dismissSuccessCelebration()
                 subRouteStack.add(SubRoute.InvoiceDetail(txnId))
+            },
+            onAddAnotherProduct = if (allowed(ScreenPermission.STOCK)) {
+                { subRouteStack.add(SubRoute.ProductEditor(null)) }
+            } else null,
+            fallback = { other ->
+                FintechSuccessOverlay(
+                    state = other,
+                    onDismiss = viewModel::dismissSuccessCelebration,
+                    onOpenInvoice = { txnId ->
+                        viewModel.dismissSuccessCelebration()
+                        subRouteStack.add(SubRoute.InvoiceDetail(txnId))
+                    }
+                )
             }
         )
     }

@@ -70,6 +70,10 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.example.ui.theme.NeoOnSun
+import com.example.ui.theme.NeoSun
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -949,68 +953,17 @@ fun ProductEditorScreen(
                 .fillMaxSize()
                 .testTag("product_editor_screen")
         ) {
-            // 3-Step Animated Wizard Bar
-            val wizardSteps = listOf("01 Identity", "02 Packaging", "03 Rates & Stock")
-            Surface(
-                color = palette.card,
-                border = BorderStroke(1.dp, palette.border),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            // Live tag + step track
+            Column(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    wizardSteps.forEachIndexed { idx, label ->
-                        val isSelected = currentStep == idx
-                        val isCompleted = idx < currentStep
-                        Surface(
-                            onClick = { currentStep = idx },
-                            color = when {
-                                isSelected -> palette.accentPurple
-                                isCompleted -> AuroraEmerald.copy(alpha = 0.16f)
-                                else -> palette.cardMuted
-                            },
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("product_wizard_step_$idx")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (isCompleted) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = palette.accentEmerald,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                }
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
-                                    color = when {
-                                        isSelected -> NeoOnAccent
-                                        isCompleted -> palette.accentEmerald
-                                        else -> palette.textSecondary
-                                    },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
+                ProductLiveTag(product = buildCandidate(), isEditing = isEditing, lockZeroStock = effectiveLockZeroStock)
+                ProductStepTrack(
+                    current = currentStep,
+                    onSelect = { currentStep = it },
+                    canOpen = { it <= currentStep || (name.isNotBlank() && !duplicateConflictBlocked && conflictingProduct == null) }
+                )
             }
 
             AnimatedContent(
@@ -2264,6 +2217,20 @@ fun ProductEditorScreen(
                                             modifier = Modifier.weight(1f).testTag("bulk_sp_input")
                                         )
                                     }
+                                    val tierCpNum = tierCpInput.toDoubleOrNull() ?: 0.0
+                                    if (tierCpNum > 0.0) {
+                                        MarginQuickPick(
+                                            cp = tierCpNum,
+                                            sp = tierSpInput.toDoubleOrNull() ?: 0.0,
+                                            unitLabel = activeSourceUnit,
+                                            onDark = true,
+                                            onPick = { newSp ->
+                                                val spText = newSp.fmt()
+                                                tierSpInput = spText
+                                                syncSpFromTier(spText, activeSourceLvl)
+                                            }
+                                        )
+                                    }
                                     val bCp = bulkCpInput.toDoubleOrNull() ?: 0.0
                                     val bSp = bulkSpInput.toDoubleOrNull() ?: 0.0
                                     if (unitLevels > 1 && (bCp > 0.0 || bSp > 0.0)) {
@@ -2648,7 +2615,7 @@ fun ProductEditorScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Back", fontWeight = FontWeight.Bold)
+                            Text("Peeche", fontWeight = FontWeight.Bold)
                         }
                     }
                     if (currentStep < 2) {
@@ -2657,8 +2624,8 @@ fun ProductEditorScreen(
                             onClick = { currentStep = (currentStep + 1).coerceAtMost(2) },
                             enabled = canAdvanceStep0,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.accentPurple,
-                                contentColor = Color.White
+                                containerColor = NeoSun,
+                                contentColor = NeoOnSun
                             ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -2667,7 +2634,7 @@ fun ProductEditorScreen(
                                 .testTag("product_wizard_next_btn")
                         ) {
                             Text(
-                                text = if (currentStep == 0) "Next: Packaging" else "Next: Rates & Stock",
+                                text = if (currentStep == 0) "Aage: Packing" else "Aage: Rate aur stock",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -2679,8 +2646,8 @@ fun ProductEditorScreen(
                             onClick = { showSaveConfirmDialog = true },
                             enabled = canSave,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.accentPurple,
-                                contentColor = Color.White
+                                containerColor = NeoSun,
+                                contentColor = NeoOnSun
                             ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -2690,14 +2657,14 @@ fun ProductEditorScreen(
                         ) {
                             if (isSaving) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = NeoOnSun,
                                     strokeWidth = 2.4.dp,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("Saving...", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("Save ho raha hai...", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             } else {
-                                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White)
+                                Icon(Icons.Default.Check, contentDescription = null, tint = NeoOnSun)
                                 Spacer(Modifier.width(8.dp))
                                 Text(strings.saveProduct, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             }
@@ -2812,212 +2779,21 @@ private fun PremiumStockSaveDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            color = palette.card,
-            shape = RoundedCornerShape(28.dp),
-            border = BorderStroke(1.2.dp, palette.border),
-            shadowElevation = 24.dp,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .testTag("premium_stock_save_dialog")
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(AuroraPurple, AuroraBlue))),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (isEditing) "CONFIRM INVENTORY UPDATE" else "CONFIRM NEW STOCK ITEM",
-                            style = CredOverlineStyle,
-                            color = palette.accentPurple
-                        )
-                        Text(
-                            text = buildString {
-                                append(product.name)
-                                if (product.itemCode > 0L) append(" • #${product.itemCode}")
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
-                            color = palette.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                // Pack Hierarchy & Mode Badges
-                Surface(
-                    color = palette.cardMuted,
-                    border = BorderStroke(1.dp, palette.border),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "CATEGORY • ${product.category.uppercase()}",
-                                style = CredOverlineStyle,
-                                color = palette.textSecondary
-                            )
-                            val modeTag = when {
-                                product.isWeightProduct() -> "WEIGHT MODE"
-                                product.hasExtraPackPieces() -> "+EXTRA PACK"
-                                else -> "${product.normalizedLevels} LEVELS"
-                            }
-                            Surface(
-                                color = if (product.isWeightProduct()) AuroraEmerald.copy(alpha = 0.16f)
-                                else AuroraPurple.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    text = modeTag,
-                                    style = CredOverlineStyle,
-                                    color = if (product.isWeightProduct()) palette.accentEmerald else palette.accentPurple,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-                        Text(
-                            text = product.packHierarchyBadge(),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = palette.textPrimary
-                        )
-                    }
-                }
-
-                // 2-Column Rate Comparison
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        color = palette.accentPurple.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, palette.accentPurple.copy(alpha = 0.25f)),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("BULK (1 $bulkUnitName)", style = CredOverlineStyle, color = palette.accentPurple)
-                            Text("CP ${formatInr(bulkCp)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
-                            Text("SP ${formatInr(bulkSp)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accentEmerald)
-                        }
-                    }
-                    Surface(
-                        color = palette.accentEmerald.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, palette.accentEmerald.copy(alpha = 0.25f)),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            val baseDisplayLabel = if (product.isWeightProduct()) "1 KG RATE" else "BASE (1 ${product.unit1Name})"
-                            val dispCp = if (product.isWeightProduct()) product.effectiveCpForLevel(UnitLevel.LEVEL_3) else baseCp
-                            val dispSp = if (product.isWeightProduct()) product.effectiveSpForLevel(UnitLevel.LEVEL_3) else baseSp
-                            Text(baseDisplayLabel, style = CredOverlineStyle, color = palette.accentEmerald)
-                            Text("CP ${formatInr(dispCp)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
-                            Text("SP ${formatInr(dispSp)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.accentEmerald)
-                        }
-                    }
-                }
-
-                // Opening Stock Summary
-                Surface(
-                    color = if (effectiveLockZeroStock) FintechIndigoTint else SkyPositiveBg,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (effectiveLockZeroStock) "PURCHASE FLOW OPENING" else "OPENING STOCK",
-                                style = CredOverlineStyle,
-                                color = if (effectiveLockZeroStock) FintechIndigoInk else SkyPositive
-                            )
-                            Text(
-                                text = if (effectiveLockZeroStock) "0 (Added cleanly via Purchase Bill)"
-                                else product.formattedStockSummary(true),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = palette.textPrimary
-                            )
-                        }
-                        if (!effectiveLockZeroStock) {
-                            Text(
-                                text = formatInr(product.stockValuation()),
-                                style = CredMonoMediumStyle,
-                                fontWeight = FontWeight.Black,
-                                color = SkyPositive
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, palette.border),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp)
-                    ) {
-                        Text(dismissLabel, fontWeight = FontWeight.Bold, color = palette.textPrimary)
-                    }
-                    Button(
-                        onClick = onConfirm,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AuroraPurple,
-                            contentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .weight(1.3f)
-                            .height(50.dp)
-                            .testTag("confirm_premium_save_product")
-                    ) {
-                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(confirmLabel, fontWeight = FontWeight.ExtraBold)
-                    }
-                }
-            }
+            ProductReviewContent(
+                product = product,
+                isEditing = isEditing,
+                lockZeroStock = effectiveLockZeroStock,
+                confirmLabel = confirmLabel,
+                dismissLabel = dismissLabel,
+                onConfirm = onConfirm,
+                onDismiss = onDismiss
+            )
         }
     }
 }

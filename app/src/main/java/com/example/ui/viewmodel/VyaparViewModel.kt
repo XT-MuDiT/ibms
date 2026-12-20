@@ -222,6 +222,16 @@ class VyaparViewModel(
     val partyTagsJson: StateFlow<String> = preferences.partyTagsJsonFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "{}")
 
+    val printerAddress: StateFlow<String> = preferences.printerAddressFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "")
+
+    val printerPaperMm: StateFlow<Int> = preferences.printerPaperFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 80)
+
+    fun setPrinter(address: String, paperMm: Int) {
+        viewModelScope.launch { preferences.setPrinter(address, paperMm) }
+    }
+
     val partyCategories: StateFlow<List<String>> = preferences.partyCategoriesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserPreferences.DEFAULT_PARTY_CATEGORIES)
 

@@ -111,3 +111,26 @@ class CelebratePhoneTest {
     }) { Editor() }
 }
 
+/** The picture that goes to a Wi-Fi printer, saved as PNG so it can be checked by eye. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36])
+class ReceiptPictureTest {
+    @Test
+    fun receipts() {
+        val dir = java.io.File("build/nova-shots").apply { mkdirs() }
+        val profile = BusinessProfile(
+            businessName = "Shree Ganesh Traders", businessAddress = "Main Bazaar, Sikar", mobileNumber = "9876543210",
+            gstNumber = "08ABCDE1234F1Z5", upiId = "shreeganesh@okaxis"
+        )
+        val bmp = com.example.ui.util.ReceiptPainter.saleReceipt(doneTxn, profile, rahul, listOf(oldTxn, doneTxn), emptyList(), 80)
+        java.io.FileOutputStream(java.io.File(dir, "receipt_80mm.png")).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val test = com.example.ui.util.ReceiptPainter.testPage("Shree Ganesh Traders", 58)
+        java.io.FileOutputStream(java.io.File(dir, "receipt_test_58mm.png")).use { test.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val bytes = com.example.ui.util.NetPrinter.escPosRaster(bmp)
+        java.io.File(dir, "receipt_80mm_bytes.txt").writeText("w=${bmp.width} h=${bmp.height} bytes=${bytes.size}")
+        org.junit.Assert.assertTrue(bytes.size > bmp.height * 72)
+        org.junit.Assert.assertEquals("192.168.1.50" to 9100, com.example.ui.util.NetPrinter.parseAddress(" 192.168.1.50 "))
+        org.junit.Assert.assertEquals("192.168.0.7" to 9101, com.example.ui.util.NetPrinter.parseAddress("192.168.0.7:9101"))
+    }
+}

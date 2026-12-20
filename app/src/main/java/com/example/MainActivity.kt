@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -155,6 +156,9 @@ import com.example.ui.components.CredAnimatedLoadingScreen
 import com.example.ui.components.FintechSuccessOverlay
 import com.example.ui.celebrate.NeoCelebrationHost
 import com.example.ui.celebrate.NeoSaleDoneScreen
+import com.example.ui.hub.PrinterSetupDialog
+import com.example.ui.util.NetPrinter
+import com.example.ui.util.ReceiptPainter
 import com.example.ui.components.GlobalQuickSearchOverlay
 import com.example.ui.components.MainTab
 import com.example.ui.components.PermissionRecoveryDialog
@@ -899,6 +903,9 @@ private fun MainWorkspaceScreen(
     val homeScroll = rememberScrollState()
     var showShortcutEditor by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showPrinterSetup by remember { mutableStateOf(false) }
+    val printerAddress by viewModel.printerAddress.collectAsStateWithLifecycle()
+    val printerPaperMm by viewModel.printerPaperMm.collectAsStateWithLifecycle()
     val roleLabel = if (isBoss) "MALIK" else (activeStaff?.role?.ifBlank { null } ?: "STAFF")
     val ns = novaStringsFor(language)
     fun allowed(perm: ScreenPermission): Boolean = isBoss || permittedModules.contains(perm)
@@ -982,6 +989,7 @@ private fun MainWorkspaceScreen(
         if (allowed(ScreenPermission.PROFILE)) add(HubTile("PROFILE", "Dukaan profile", Icons.Default.Store, NeoSun, { push(SubRoute.Profile) }, hint = "Naam, UPI, GST, signature", keywords = "profile shop naam upi gst signature address"))
         add(HubTile("THEME", if (darkModeEnabled) "Light mode" else "Dark mode", if (darkModeEnabled) Icons.Default.LightMode else Icons.Default.DarkMode, NeoViolet, { viewModel.setDarkMode(!darkModeEnabled) }, hint = "App ka rang badlo", keywords = "theme dark light raat din rang"))
         add(HubTile("LANGUAGE", "Bhasha", Icons.Default.Translate, NeoSky, { showLanguageDialog = true }, hint = "English, हिन्दी, Hinglish", keywords = "language bhasha hindi english"))
+        add(HubTile("PRINTER", "Printer", Icons.Default.Print, NeoMint, { showPrinterSetup = true }, hint = if (printerAddress.isBlank()) "Wi-Fi printer jodo" else "Juda: $printerAddress", keywords = "printer print thermal wifi lan bill receipt", badge = if (printerAddress.isBlank()) null else "ON", badgeColor = NeoMint))
         add(HubTile("SHORTCUTS", "Shortcuts", Icons.Default.Dashboard, NeoMint, { showShortcutEditor = true }, hint = "Home ke shortcuts chuno", keywords = "shortcut home pin favourite"))
         add(HubTile("TRAINING", "Training tips", Icons.Default.School, NeoMint, { viewModel.setTrainingMode(!trainingMode) }, hint = if (trainingMode) "Abhi ON hai" else "Abhi OFF hai", keywords = "training help seekho tips", badge = if (trainingMode) "ON" else null, badgeColor = NeoMint))
         if (isWorkspaceOwnerBoss) add(HubTile("BOSS_PIN", "Boss PIN", Icons.Default.Key, NeoCoral, {
@@ -1028,6 +1036,14 @@ private fun MainWorkspaceScreen(
         addAll(allHubTiles.filter { it.key in setOf("STAFF", "SHORTCUTS", "BOSS_PIN", "TRAINING", "DAILY_ALERT") })
     }.map { tile -> tile.copy(onClick = { closeDrawerThen(tile.onClick) }) }
 
+    PrinterSetupDialog(
+        visible = showPrinterSetup,
+        address = printerAddress,
+        paperMm = printerPaperMm,
+        shopName = profile?.businessName.orEmpty().ifBlank { "Meri Dukaan" },
+        onSave = { addr, mm -> viewModel.setPrinter(addr, mm) },
+        onDismiss = { showPrinterSetup = false }
+    )
     HubLanguageDialog(
         visible = showLanguageDialog,
         current = language,
@@ -2323,14 +2339,23 @@ private fun MainWorkspaceScreen(
                     }
                 },
                 onPrint = { txn ->
-                    InvoicePdfGenerator.printThermalBillPdf(
-                        context = context,
-                        txn = txn,
-                        profile = profile,
-                        party = doneParty,
-                        language = language
-                    ).onFailure { err ->
-                        scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "Print failed") }
+                    if (printerAddress.isNotBlank()) {
+                        scope.launch {
+                            val bmp = ReceiptPainter.saleReceipt(txn, profile, doneParty, donePartyTxns, donePartyEntries, printerPaperMm)
+                            NetPrinter.printBitmap(printerAddress, bmp)
+                                .onSuccess { snackbarHostState.showSnackbar("Printer pe bhej diya ✓") }
+                                .onFailure { err -> snackbarHostState.showSnackbar(err.localizedMessage ?: "Print nahi hua") }
+                        }
+                    } else {
+                        InvoicePdfGenerator.printThermalBillPdf(
+                            context = context,
+                            txn = txn,
+                            profile = profile,
+                            party = doneParty,
+                            language = language
+                        ).onFailure { err ->
+                            scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "Print failed") }
+                        }
                     }
                 },
                 onOpenInvoice = { txn ->

@@ -25,6 +25,8 @@ class UserPreferences(private val context: Context) {
     private val homeShortcutsKey = stringPreferencesKey("home_shortcuts")
     private val partyTagsKey = stringPreferencesKey("party_tags_json")
     private val partyCategoriesKey = stringPreferencesKey("party_categories")
+    private val printerAddressKey = stringPreferencesKey("net_printer_address")
+    private val printerPaperKey = stringPreferencesKey("net_printer_paper_mm")
 
     val languageFlow: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
         AppLanguage.fromCode(prefs[languageKey])
@@ -83,6 +85,17 @@ class UserPreferences(private val context: Context) {
 
     /** Party id -> categories the user gave that customer/supplier, kept on this phone (JSON object). */
     val partyTagsJsonFlow: Flow<String> = context.dataStore.data.map { prefs -> prefs[partyTagsKey] ?: "{}" }
+
+    /** Wi-Fi / LAN receipt printer, e.g. "192.168.1.50:9100". Blank = use the phone's print screen. */
+    val printerAddressFlow: Flow<String> = context.dataStore.data.map { prefs -> prefs[printerAddressKey].orEmpty() }
+    val printerPaperFlow: Flow<Int> = context.dataStore.data.map { prefs -> prefs[printerPaperKey]?.toIntOrNull() ?: 80 }
+
+    suspend fun setPrinter(address: String, paperMm: Int) {
+        context.dataStore.edit { prefs ->
+            prefs[printerAddressKey] = address.trim()
+            prefs[printerPaperKey] = paperMm.toString()
+        }
+    }
 
     suspend fun setPartyTagsJson(json: String) {
         context.dataStore.edit { prefs -> prefs[partyTagsKey] = json }

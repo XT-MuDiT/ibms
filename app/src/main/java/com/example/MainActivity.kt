@@ -1702,7 +1702,9 @@ private fun MainWorkspaceScreen(
                             isBoss = isBoss,
                             onOpenSettleBill = { t -> subRouteStack.add(SubRoute.BillSettlement(t.id)) },
                             onOpenEditBill = { t -> subRouteStack.add(SubRoute.EditBill(t.id)) },
-                            onBack = popSubRoute
+                            onBack = popSubRoute,
+                            partyTransactions = if (txn.partyId.isBlank()) listOf(txn) else transactions.filter { it.partyId == txn.partyId },
+                            partyEntries = if (txn.partyId.isBlank()) emptyList() else khataEntries.filter { it.partyId == txn.partyId }
                         )
                     }
                 }
@@ -2189,7 +2191,9 @@ private fun MainWorkspaceScreen(
                                 party = party,
                                 pendingBills = transactions.filter { it.partyId == party.id && it.isPending() },
                                 profile = profile,
-                                language = language
+                                language = language,
+                                partyTransactions = transactions.filter { it.partyId == party.id },
+                                partyEntries = khataEntries.filter { it.partyId == party.id }
                             )
                         },
                         onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },

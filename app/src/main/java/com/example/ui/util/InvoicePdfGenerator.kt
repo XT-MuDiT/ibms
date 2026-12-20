@@ -21,6 +21,7 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
 import com.example.data.model.CouponBatch
+import com.example.data.model.KhataEntry
 import com.example.data.model.KhataParty
 import com.example.data.model.ReturnNote
 import com.example.data.model.ReturnNoteType
@@ -1201,61 +1202,19 @@ object InvoicePdfGenerator {
         profile: BusinessProfile?,
         language: AppLanguage,
         directWhatsAppPhone: String? = null,
-        party: KhataParty? = null
+        party: KhataParty? = null,
+        partyTransactions: List<BusinessTransaction> = emptyList(),
+        partyEntries: List<KhataEntry> = emptyList()
     ) {
-        val shop = profile?.businessName?.ifBlank { "IBMS Store" } ?: "IBMS Store"
-        val lines = txn.parseLineItems()
-        val itemsText = if (lines.isNotEmpty()) {
-            lines.joinToString("\n") {
-                "• ${it.productName} (${it.quantity} ${it.unitName} × ₹${formatClean(it.rate)}) = ${formatInr(it.lineTotal)}"
-            }
-        } else {
-            "• ${txn.itemsSummary}"
-        }
-        val upiLine = if (!profile?.upiId.isNullOrBlank()) "\nUPI: ${profile!!.upiId}" else ""
-        val couponLine = if (txn.couponAmount > 0.01) "\nCash Coupon: -${formatInr(txn.couponAmount)}" else ""
-        val advLine = if (txn.excessAdvanceAmount > 0.5) "\nExtra Advance Credited: +${formatInr(txn.excessAdvanceAmount)}" else ""
-        val isSup = (party?.partyType ?: if (txn.type == "PURCHASE") "SUPPLIER" else "CUSTOMER") == "SUPPLIER"
-        val partyNetLine = if (party != null) "\nNet A/C Balance: ${formatStatementBal(party.balance, isSup)}" else ""
-        val message = when (language) {
-            AppLanguage.HI -> """
-                *$shop*
-                बिल नं: ${txn.billNumber.ifBlank { "-" }} | दिनांक: ${formatDateOnly(txn.effectiveBillDateMs())}
-                पार्टी: ${txn.partyName}
-                ------------------------
-                $itemsText
-                ------------------------$couponLine
-                कुल बिल: ${formatInr(txn.totalAmount)}
-                जमा किया: ${formatInr(txn.paidAmount)}
-                बाकी (उधार): ${formatInr(txn.udharAmount)}$advLine$partyNetLine
-                भुगतान: ${txn.paymentMode} (${txn.paymentStatus})$upiLine
-            """.trimIndent()
-            AppLanguage.HINGLISH -> """
-                *$shop*
-                Bill No: ${txn.billNumber.ifBlank { "-" }} | Date: ${formatDateOnly(txn.effectiveBillDateMs())}
-                Party: ${txn.partyName}
-                ------------------------
-                $itemsText
-                ------------------------$couponLine
-                Iss Din Ka Bill: ${formatInr(txn.totalAmount)}
-                Jama Kiya: ${formatInr(txn.paidAmount)}
-                Baaki Udhar: ${formatInr(txn.udharAmount)}$advLine$partyNetLine
-                Mode: ${txn.paymentMode} (${txn.paymentStatus})$upiLine
-            """.trimIndent()
-            AppLanguage.EN -> """
-                *$shop*
-                Bill No: ${txn.billNumber.ifBlank { "-" }} | Date: ${formatDateOnly(txn.effectiveBillDateMs())}
-                Party: ${txn.partyName}
-                ------------------------
-                $itemsText
-                ------------------------$couponLine
-                Bill Amount: ${formatInr(txn.totalAmount)}
-                Paid: ${formatInr(txn.paidAmount)}
-                Bill Balance Due: ${formatInr(txn.udharAmount)}$advLine$partyNetLine
-                Mode: ${txn.paymentMode} (${txn.paymentStatus})$upiLine
-            """.trimIndent()
-        }
-        WhatsAppHelper.openWhatsAppChat(context, directWhatsAppPhone ?: party?.phone, message, "Share Bill")
+        val message = KhataMessages.billMessage(
+            txn = txn,
+            party = party,
+            partyTransactions = partyTransactions.ifEmpty { listOf(txn) },
+            partyEntries = partyEntries,
+            profile = profile,
+            language = language
+        )
+        WhatsAppHelper.openWhatsAppChat(context, directWhatsAppPhone ?: party?.phone, message, "Bill bhejo")
     }
 
     fun shareUdharReminder(
@@ -1263,40 +1222,18 @@ object InvoicePdfGenerator {
         party: KhataParty,
         pendingBills: List<BusinessTransaction>,
         profile: BusinessProfile?,
-        language: AppLanguage
+        language: AppLanguage,
+        partyTransactions: List<BusinessTransaction> = pendingBills,
+        partyEntries: List<KhataEntry> = emptyList()
     ) {
-        val shop = profile?.businessName?.ifBlank { "IBMS Store" } ?: "IBMS Store"
-        val isPayable = party.balance < 0
-        val amtText = formatInr(abs(party.balance))
-        val billLines = if (pendingBills.isNotEmpty()) {
-            "\nPending Bills:\n" + pendingBills.take(8).joinToString("\n") {
-                "- ${it.billNumber.ifBlank { "Bill" }} (${formatDateOnly(it.effectiveBillDateMs())}): ${formatInr(it.udharAmount)} due"
-            }
-        } else ""
-        val upiLine = if (!profile?.upiId.isNullOrBlank()) "\nUPI ID: ${profile!!.upiId}" else ""
-        val phoneLine = if (!profile?.mobileNumber.isNullOrBlank()) "\nContact: ${profile!!.mobileNumber}" else ""
-
-        val message = when (language) {
-            AppLanguage.HI -> """
-                नमस्ते ${party.name},
-                *$shop* की ओर से खाता विवरण:
-                ${if (isPayable) "हमारा बकाया (देना):" else "आपका कुल बकाया (लेना):"} *$amtText*$billLines$upiLine$phoneLine
-                धन्यवाद!
-            """.trimIndent()
-            AppLanguage.HINGLISH -> """
-                Namaste ${party.name},
-                *$shop* ki taraf se Khata Summary:
-                ${if (isPayable) "Dena Baaki:" else "Aapka Udhar Baaki:"} *$amtText*$billLines$upiLine$phoneLine
-                Kripya samay par payment karein. Dhanyawad!
-            """.trimIndent()
-            AppLanguage.EN -> """
-                Hello ${party.name},
-                Account Statement from *$shop*:
-                ${if (isPayable) "Payable Balance:" else "Total Receivable Due:"} *$amtText*$billLines$upiLine$phoneLine
-                Thank you!
-            """.trimIndent()
-        }
-        WhatsAppHelper.openWhatsAppChat(context, party.phone, message, "Share Khata Reminder")
+        val message = KhataMessages.statementMessage(
+            party = party,
+            partyTransactions = partyTransactions,
+            partyEntries = partyEntries,
+            profile = profile,
+            language = language
+        )
+        WhatsAppHelper.openWhatsAppChat(context, party.phone, message, "Khata reminder bhejo")
     }
 
     fun createAndShareBusinessReportPdf(
@@ -1472,29 +1409,15 @@ object InvoicePdfGenerator {
         closingBalance: Double,
         profile: BusinessProfile?
     ) {
-        val shop = profile?.businessName?.ifBlank { "IBMS Wholesale" } ?: "IBMS Wholesale"
-        val isSupplier = party.partyType == "SUPPLIER"
-        val roleLbl = if (isSupplier) "Supplier Statement" else "Customer Passbook"
-        val linesText = if (rows.isEmpty()) {
-            "No entries in $periodLabel."
-        } else {
-            rows.takeLast(35).joinToString("\n") { r ->
-                val sign = if (r.delta >= 0) "+" else "-"
-                "• ${formatDateOnly(r.timestampMs)} | ${r.title}: $sign${formatInr(abs(r.delta))} → Bal: ${formatStatementBal(r.runningBalance, isSupplier)}"
-            }
-        }
-        val msg = buildString {
-            appendLine("*$shop — $roleLbl*")
-            appendLine("Party: *${party.name}*")
-            appendLine("Period: $periodLabel")
-            appendLine("Opening Bal: ${formatStatementBal(openingBalance, isSupplier)}")
-            appendLine("------------------------")
-            appendLine(linesText)
-            appendLine("------------------------")
-            appendLine("*Closing Balance: ${formatStatementBal(closingBalance, isSupplier)}*")
-            if (!profile?.upiId.isNullOrBlank()) appendLine("UPI ID: ${profile!!.upiId}")
-        }.trim()
-        WhatsAppHelper.openWhatsAppChat(context, party.phone, msg, "Share Account Statement")
+        val msg = KhataMessages.passbookMessage(
+            party = party,
+            rows = rows,
+            periodLabel = periodLabel,
+            openingBalance = openingBalance,
+            closingBalance = closingBalance,
+            profile = profile
+        )
+        WhatsAppHelper.openWhatsAppChat(context, party.phone, msg, "Statement bhejo")
     }
 
     fun createAndSharePartyStatementPdf(

@@ -544,7 +544,9 @@ fun PartyDetailScreen(
                                         party = party,
                                         pendingBills = pendingBills,
                                         profile = profile,
-                                        language = language
+                                        language = language,
+                                        partyTransactions = partyTransactions,
+                                        partyEntries = partyEntries
                                     )
                                 },
                                 colors = ButtonDefaults.buttonColors(
@@ -1448,7 +1450,9 @@ fun InvoiceDetailScreen(
     isBoss: Boolean = true,
     onOpenSettleBill: (BusinessTransaction) -> Unit,
     onOpenEditBill: ((BusinessTransaction) -> Unit)? = null,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    partyTransactions: List<BusinessTransaction> = emptyList(),
+    partyEntries: List<KhataEntry> = emptyList()
 ) {
     val context = LocalContext.current
     val lines = remember(txn) { txn.parseLineItems() }
@@ -1735,7 +1739,9 @@ fun InvoiceDetailScreen(
                                     profile = profile,
                                     language = language,
                                     directWhatsAppPhone = party?.phone,
-                                    party = party
+                                    party = party,
+                                    partyTransactions = partyTransactions,
+                                    partyEntries = partyEntries
                                 )
                             },
                             shape = RoundedCornerShape(14.dp),

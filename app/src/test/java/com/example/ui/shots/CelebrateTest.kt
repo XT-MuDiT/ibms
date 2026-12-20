@@ -107,12 +107,12 @@ class CelebratePhoneTest {
     )
 
     @Test fun bulkAddLight() = rule.shoot("bulk_add_light", dark = false, actions = {
-        rule.onNodeWithTag("bulk_row_name_0").performTextInput("Aashirvaad Atta 10kg")
-        rule.onNodeWithTag("bulk_row_cp_0").performTextInput("6560")
-        rule.onNodeWithTag("bulk_row_name_1").performTextInput("Tata Salt 1kg")
-        rule.onNodeWithTag("bulk_row_cp_1").performTextInput("440")
-        rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithTag("bulk_margin_10").performClick()
+        fun settle() { repeat(3) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() } }
+        rule.onNodeWithTag("bulk_row_name_0").performTextInput("Aashirvaad Atta 10kg"); settle()
+        rule.onNodeWithTag("bulk_row_cp_0").performTextInput("6560"); settle()
+        rule.onNodeWithTag("bulk_row_name_1").performTextInput("Aashirvaad Atta 10kg"); settle()
+        rule.onNodeWithTag("bulk_row_cp_1").performTextInput("440"); settle()
+        rule.onNodeWithTag("bulk_margin_10").performClick(); settle()
     }) {
         com.example.ui.screens.BulkStockEntryScreen(
             strings = stringsFor(AppLanguage.HINGLISH), profile = null, existingProducts = listOf(atta), isSaving = false,

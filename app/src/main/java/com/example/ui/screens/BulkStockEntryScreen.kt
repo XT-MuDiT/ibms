@@ -514,7 +514,7 @@ fun BulkStockEntryScreen(
 
                             OutlinedTextField(
                                 value = row.name,
-                                onValueChange = { rows[index] = row.copy(name = it) },
+                                onValueChange = { rows.getOrNull(index)?.let { cur -> rows[index] = cur.copy(name = it) } },
                                 label = { Text("Product Name") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("bulk_row_name_$index")
@@ -523,7 +523,7 @@ fun BulkStockEntryScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
                                     value = row.bulkCp,
-                                    onValueChange = { rows[index] = row.copy(bulkCp = it.filter { c -> c.isDigit() || c == '.' }) },
+                                    onValueChange = { rows.getOrNull(index)?.let { cur -> rows[index] = cur.copy(bulkCp = it.filter { c -> c.isDigit() || c == '.' }) } },
                                     label = { Text("CP/$bulkUnitLabel") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
@@ -531,7 +531,7 @@ fun BulkStockEntryScreen(
                                 )
                                 OutlinedTextField(
                                     value = row.bulkSp,
-                                    onValueChange = { rows[index] = row.copy(bulkSp = it.filter { c -> c.isDigit() || c == '.' }) },
+                                    onValueChange = { rows.getOrNull(index)?.let { cur -> rows[index] = cur.copy(bulkSp = it.filter { c -> c.isDigit() || c == '.' }) } },
                                     label = { Text("SP/$bulkUnitLabel") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
@@ -559,7 +559,7 @@ fun BulkStockEntryScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
                                     value = row.baseMrp,
-                                    onValueChange = { rows[index] = row.copy(baseMrp = it.filter { c -> c.isDigit() || c == '.' }) },
+                                    onValueChange = { rows.getOrNull(index)?.let { cur -> rows[index] = cur.copy(baseMrp = it.filter { c -> c.isDigit() || c == '.' }) } },
                                     label = { Text(if (useWeightMode) "MRP / 1 Kg" else "MRP / $baseUnitLabel") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
@@ -567,7 +567,7 @@ fun BulkStockEntryScreen(
                                 )
                                 OutlinedTextField(
                                     value = row.openingBulkQty,
-                                    onValueChange = { rows[index] = row.copy(openingBulkQty = it.filter(Char::isDigit)) },
+                                    onValueChange = { rows.getOrNull(index)?.let { cur -> rows[index] = cur.copy(openingBulkQty = it.filter(Char::isDigit)) } },
                                     label = { Text("Stock ($bulkUnitLabel)") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,

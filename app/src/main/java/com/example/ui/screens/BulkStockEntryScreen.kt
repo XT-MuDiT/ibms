@@ -315,7 +315,7 @@ fun BulkStockEntryScreen(
     }
 
     SubScreenScaffold(
-        title = "Bulk Add Stock",
+        title = "Ek saath bahut product",
         onBack = onBack,
         actions = {
             TextButton(
@@ -432,6 +432,39 @@ fun BulkStockEntryScreen(
                     }
                 }
 
+                // One tap: every row's selling rate = its cost + chosen margin
+                item(key = "batch_margin") {
+                    val anyCp = rows.any { (it.bulkCp.toDoubleOrNull() ?: 0.0) > 0.0 }
+                    if (anyCp) {
+                        com.example.ui.neo.NeoCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Sabka bikri rate = kharid + munafa", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
+                                Text("Chip dabao: jin rows me kharid rate hai, unka bikri rate apne aap bhar jayega.", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(listOf(5.0, 8.0, 10.0, 12.0, 15.0, 20.0)) { m ->
+                                        com.example.ui.neo.NeoChip(
+                                            label = "+${m.toInt()}%",
+                                            selected = false,
+                                            accent = com.example.ui.theme.NeoMint,
+                                            onClick = {
+                                                rows.indices.forEach { i ->
+                                                    val r = rows[i]
+                                                    val cp = r.bulkCp.toDoubleOrNull() ?: 0.0
+                                                    if (cp > 0.0) {
+                                                        val sp = roundRate(cp * (1 + m / 100.0))
+                                                        rows[i] = r.copy(bulkSp = if (sp % 1.0 == 0.0) sp.toLong().toString() else sp.toString())
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier.testTag("bulk_margin_${m.toInt()}")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Product Rows
                 itemsIndexed(rows, key = { _, row -> row.uid }) { index, row ->
                     val codePreview = startingItemCode + index
@@ -505,6 +538,23 @@ fun BulkStockEntryScreen(
                                     modifier = Modifier.weight(1f).testTag("bulk_row_sp_$index")
                                 )
                             }
+                            run {
+                                val cpV = row.bulkCp.toDoubleOrNull() ?: 0.0
+                                val spV = row.bulkSp.toDoubleOrNull() ?: 0.0
+                                val dup = row.name.isNotBlank() && existingProducts.any { it.name.trim().equals(row.name.trim(), ignoreCase = true) }
+                                val dupInBatch = row.name.isNotBlank() && rows.count { it.name.trim().equals(row.name.trim(), ignoreCase = true) } > 1
+                                val m = marginOnCost(cpV, spV)
+                                if (dup || dupInBatch || m != null) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        if (m != null) com.example.ui.neo.NeoPill(
+                                            if (m >= 0) "Munafa +${m.toInt()}%" else "Ghata ${m.toInt()}%",
+                                            if (m >= 0) com.example.ui.theme.NeoMint else com.example.ui.theme.NeoCoral
+                                        )
+                                        if (dup) com.example.ui.neo.NeoPill("Ye naam stock me pehle se hai", com.example.ui.theme.NeoCoral)
+                                        else if (dupInBatch) com.example.ui.neo.NeoPill("Is list me do baar", com.example.ui.theme.NeoSun)
+                                    }
+                                }
+                            }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
@@ -551,7 +601,7 @@ fun BulkStockEntryScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = palette.accentPurple)
                         Spacer(Modifier.width(6.dp))
-                        Text("Add Another Product Row", fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
+                        Text("Ek aur product jodo", fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
                     }
                 }
             }
@@ -568,7 +618,7 @@ fun BulkStockEntryScreen(
                 ) {
                     Column {
                         Text(
-                            text = "${builtProducts.size} READY TO SAVE",
+                            text = "${builtProducts.size} TAIYAAR · MAAL KI KEEMAT",
                             style = CredOverlineStyle,
                             color = palette.textSecondary
                         )
@@ -583,8 +633,8 @@ fun BulkStockEntryScreen(
                         onClick = { if (builtProducts.isNotEmpty()) onSaveBulk(builtProducts) },
                         enabled = builtProducts.isNotEmpty() && !isSaving,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = ObsidianPrimary,
-                            contentColor = ObsidianOnPrimary
+                            containerColor = com.example.ui.theme.NeoSun,
+                            contentColor = com.example.ui.theme.NeoOnSun
                         ),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
@@ -594,7 +644,7 @@ fun BulkStockEntryScreen(
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (isSaving) "Saving..." else "Save ${builtProducts.size} Items",
+                            text = if (isSaving) "Save ho raha hai..." else "${builtProducts.size} product save karo",
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

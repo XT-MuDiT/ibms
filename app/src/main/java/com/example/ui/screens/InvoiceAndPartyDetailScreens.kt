@@ -646,6 +646,15 @@ fun PartyDetailScreen(
                 )
             }
 
+            item {
+                KhataOpenBillsCard(
+                    party = party,
+                    transactions = partyTransactions,
+                    entries = partyEntries,
+                    onOpenBill = onOpenBillDetail
+                )
+            }
+
             if (showManualForm) {
                 item {
                     CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {

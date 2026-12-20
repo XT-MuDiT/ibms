@@ -229,10 +229,13 @@ private fun SmallTag(text: String, tint: Color) {
 internal fun cashSuggestions(total: Double): List<Double> {
     if (total <= 0.0) return emptyList()
     val out = linkedSetOf(total)
-    listOf(10.0, 50.0, 100.0, 500.0, 2000.0).forEach { step ->
-        val up = ceil(total / step) * step
-        if (up > total + 0.01) out += up
+    val ups = if (total >= 1000.0) {
+        val k = ceil(total / 1000.0) * 1000.0
+        listOf(ceil(total / 100.0) * 100.0, ceil(total / 500.0) * 500.0, k, k + 1000.0)
+    } else {
+        listOf(ceil(total / 10.0) * 10.0, ceil(total / 50.0) * 50.0, ceil(total / 100.0) * 100.0, ceil(total / 500.0) * 500.0)
     }
+    ups.forEach { up -> if (up > total + 0.01) out += up }
     return out.toList().sorted().take(4)
 }
 
@@ -316,6 +319,76 @@ fun CashHelperRow(
                     fontWeight = FontWeight.ExtraBold
                 )
             }
+        }
+    }
+}
+
+/**
+ * Which bills are still unpaid and by how much, oldest first — the same list the WhatsApp
+ * statement sends. Payments always clear the oldest bill first.
+ */
+@Composable
+fun KhataOpenBillsCard(
+    party: KhataParty,
+    transactions: List<BusinessTransaction>,
+    entries: List<KhataEntry>,
+    onOpenBill: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalIbmsPalette.current
+    val pos = remember(party, transactions, entries) { KhataLedger.position(party, transactions, entries) }
+    if (pos.owedNow <= 0.5 || pos.openItems.isEmpty()) return
+    val fmt = remember { SimpleDateFormat("dd MMM yy", Locale("en", "IN")) }
+    val now = System.currentTimeMillis()
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(palette.card)
+            .border(1.dp, palette.border, RoundedCornerShape(22.dp))
+            .padding(14.dp)
+            .testTag("khata_open_bills"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Kaunsa bill kitna baaki", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text("Jama hamesha sabse purane bill me katta hai", color = palette.textSecondary, fontSize = 12.sp)
+            }
+            Text(formatInr(pos.owedNow), color = neoInk(NeoCoral), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        }
+        pos.openItems.take(8).forEach { item ->
+            val days = ((now - item.dateMs) / DAY_MS).toInt().coerceAtLeast(0)
+            val paidPart = (item.original - item.remaining).coerceAtLeast(0.0)
+            val clickable = item.txnId != null
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(palette.cardMuted)
+                    .then(if (clickable) Modifier.neoPressable(scaleTo = 0.98f) { item.txnId?.let(onOpenBill) } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("${item.label} · ${fmt.format(Date(item.dateMs))}", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (paidPart > 0.5) "${formatInr(item.original)} me se ${formatInr(paidPart)} aa gaye" else "Bill ${formatInr(item.original)}",
+                        color = palette.textSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatInr(item.remaining), color = neoInk(NeoCoral), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    SmallTag("${days}d", if (days > 30) NeoCoral else NeoSun)
+                }
+            }
+        }
+        if (pos.openItems.size > 8) {
+            Text("+ ${pos.openItems.size - 8} aur bill", color = palette.textSecondary, fontSize = 12.sp)
+        }
+        if (pos.clearedSinceLastZero.isNotEmpty()) {
+            Text("✓ ${pos.clearedSinceLastZero.size} bill poore chuk gaye", color = neoInk(NeoMint), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

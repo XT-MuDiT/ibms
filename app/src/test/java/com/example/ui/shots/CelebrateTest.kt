@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.example.data.model.AppLanguage
 import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
@@ -104,6 +105,20 @@ class CelebratePhoneTest {
         strings = stringsFor(AppLanguage.HINGLISH), initialProduct = atta, existingProducts = listOf(atta), profile = null,
         trainingMode = false, onSave = {}, onBack = {}
     )
+
+    @Test fun bulkAddLight() = rule.shoot("bulk_add_light", dark = false, actions = {
+        rule.onNodeWithTag("bulk_row_name_0").performTextInput("Aashirvaad Atta 10kg")
+        rule.onNodeWithTag("bulk_row_cp_0").performTextInput("6560")
+        rule.onNodeWithTag("bulk_row_name_1").performTextInput("Tata Salt 1kg")
+        rule.onNodeWithTag("bulk_row_cp_1").performTextInput("440")
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithTag("bulk_margin_10").performClick()
+    }) {
+        com.example.ui.screens.BulkStockEntryScreen(
+            strings = stringsFor(AppLanguage.HINGLISH), profile = null, existingProducts = listOf(atta), isSaving = false,
+            onSaveBulk = {}, onBack = {}
+        )
+    }
 
     @Test fun editorStep1Dark() = rule.shoot("editor_step1_dark", dark = true) { Editor() }
     @Test fun editorStep3Light() = rule.shoot("editor_step3_light", dark = false, actions = {

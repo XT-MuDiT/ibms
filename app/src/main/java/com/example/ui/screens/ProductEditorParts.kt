@@ -338,9 +338,9 @@ fun MarginQuickPick(cp: Double, sp: Double, unitLabel: String, onPick: (Double) 
 /** ₹4.37 → 4.5, ₹96.3 → 96.5, ₹1,234.4 → 1,235: shop prices, not paise. */
 internal fun roundRate(v: Double): Double = when {
     v <= 0.0 -> 0.0
-    v < 10.0 -> Math.ceil(v * 2.0) / 2.0
-    v < 200.0 -> Math.ceil(v * 2.0) / 2.0
-    else -> Math.ceil(v)
+    // the tiny nudge stops 6560 × 1.1 = 7216.000000001 from rounding up to 7217
+    v < 200.0 -> Math.ceil(v * 2.0 - 1e-6) / 2.0
+    else -> Math.ceil(v - 1e-6)
 }
 
 /** The "check once before saving" card: tag, every pack level's cost/sell/margin, and stock. */

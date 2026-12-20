@@ -230,10 +230,10 @@ internal fun cashSuggestions(total: Double): List<Double> {
     if (total <= 0.0) return emptyList()
     val out = linkedSetOf(total)
     val ups = if (total >= 1000.0) {
-        val k = ceil(total / 1000.0) * 1000.0
-        listOf(ceil(total / 100.0) * 100.0, ceil(total / 500.0) * 500.0, k, k + 1000.0)
+        val k = ceil(total / 1000.0 - 1e-9) * 1000.0
+        listOf(ceil(total / 100.0 - 1e-9) * 100.0, ceil(total / 500.0 - 1e-9) * 500.0, k, k + 1000.0)
     } else {
-        listOf(ceil(total / 10.0) * 10.0, ceil(total / 50.0) * 50.0, ceil(total / 100.0) * 100.0, ceil(total / 500.0) * 500.0)
+        listOf(ceil(total / 10.0 - 1e-9) * 10.0, ceil(total / 50.0 - 1e-9) * 50.0, ceil(total / 100.0 - 1e-9) * 100.0, ceil(total / 500.0 - 1e-9) * 500.0)
     }
     ups.forEach { up -> if (up > total + 0.01) out += up }
     return out.toList().sorted().take(4)

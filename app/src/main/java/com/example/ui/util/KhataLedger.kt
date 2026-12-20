@@ -18,8 +18,12 @@ import kotlin.math.min
  */
 object PhoneUtil {
     fun normalizeIndian(raw: String?): String {
-        val digits = raw.orEmpty().filter(Char::isDigit)
+        val trimmed = raw.orEmpty().trim()
+        val digits = trimmed.filter(Char::isDigit)
         if (digits.isBlank()) return ""
+        // A number written with another country's code (+1, +44, +971 …) is kept whole.
+        if (trimmed.startsWith("+") && !trimmed.startsWith("+91") && digits.length > 10) return digits
+        if (trimmed.startsWith("00") && !digits.startsWith("0091") && digits.length > 12) return digits.drop(2)
         var d = digits
         if (d.startsWith("0091") && d.length >= 14) d = d.drop(4)
         if (d.length == 12 && d.startsWith("91")) d = d.drop(2)
@@ -35,6 +39,26 @@ object PhoneUtil {
             n.length >= 11 -> n
             else -> ""
         }
+    }
+
+    /** What to keep in the party's record: 10 digits for an Indian number, else the number as given. */
+    fun forStorage(raw: String?): String {
+        val n = normalizeIndian(raw)
+        return if (n.length == 10) n else raw.orEmpty().trim().filter { it.isDigit() || it == '+' }.take(16)
+    }
+
+    /**
+     * For a phone text field: a pasted or picked "+91 98765-43210" turns into "9876543210" at once,
+     * while plain typing is left alone.
+     */
+    fun cleanInput(raw: String): String {
+        val digits = raw.filter(Char::isDigit)
+        val n = normalizeIndian(raw)
+        val looksFormatted = raw.any { !it.isDigit() } ||
+            (digits.length == 12 && digits.startsWith("91")) ||
+            (digits.length == 11 && digits.startsWith("0"))
+        if (n.length == 10 && looksFormatted) return n
+        return raw.filter { it.isDigit() || it == '+' }.take(16)
     }
 
     /** "98765 43210" for display. */

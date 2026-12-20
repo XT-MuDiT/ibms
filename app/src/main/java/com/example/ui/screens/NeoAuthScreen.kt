@@ -499,9 +499,8 @@ fun BossLockScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
         ) {
-            Spacer(Modifier.height(16.dp))
             BrandMark(size = 72.dp, glow = true)
             Text(shopName, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, textAlign = TextAlign.Center)
             Text("Boss PIN daalo", color = palette.textSecondary, fontSize = 15.sp)

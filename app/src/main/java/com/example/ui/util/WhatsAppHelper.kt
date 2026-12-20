@@ -16,15 +16,8 @@ import java.net.URLEncoder
  */
 object WhatsAppHelper {
 
-    fun formatIndianWhatsAppNumber(rawPhone: String?): String {
-        val digits = rawPhone.orEmpty().filter { it.isDigit() }
-        if (digits.isBlank()) return ""
-        return when {
-            digits.length == 10 -> "91$digits"
-            digits.length == 11 && digits.startsWith("0") -> "91${digits.drop(1)}"
-            else -> digits
-        }
-    }
+    /** "+91 98765-43210", "098765 43210", "9876543210" all become "919876543210". */
+    fun formatIndianWhatsAppNumber(rawPhone: String?): String = PhoneUtil.forWhatsApp(rawPhone)
 
     fun openWhatsAppChat(
         context: Context,

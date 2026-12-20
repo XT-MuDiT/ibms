@@ -1307,12 +1307,24 @@ fun AddPartyScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("party_name_input")
                     )
+                    val pickContact = com.example.ui.components.rememberPhoneContactPicker { pickedName, pickedPhone ->
+                        phone = pickedPhone
+                        if (name.isBlank()) name = pickedName
+                    }
+                    val waReady = com.example.ui.util.PhoneUtil.normalizeIndian(phone).length == 10
                     OutlinedTextField(
                         value = phone,
-                        onValueChange = { phone = it },
+                        onValueChange = { phone = com.example.ui.util.PhoneUtil.cleanInput(it) },
                         label = { Text(strings.mobileNumber) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
+                        trailingIcon = { com.example.ui.components.ContactPickIcon(onClick = pickContact) },
+                        supportingText = {
+                            Text(
+                                if (waReady) "✓ WhatsApp ke liye taiyaar: +91 ${com.example.ui.util.PhoneUtil.pretty(phone)}"
+                                else "Contact button se seedha number lo. +91 aur space apne aap hat jayenge."
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth().testTag("party_phone_input")
                     )
                     OutlinedTextField(
@@ -1411,7 +1423,7 @@ fun AddPartyScreen(
                     onSave(
                         (existingParty ?: KhataParty()).copy(
                             name = name.trim(),
-                            phone = phone.trim(),
+                            phone = com.example.ui.util.PhoneUtil.forStorage(phone),
                             address = address.trim(),
                             gstNumber = gstNumber.trim().uppercase(),
                             partyType = partyType,

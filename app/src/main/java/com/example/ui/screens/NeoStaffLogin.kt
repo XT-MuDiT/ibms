@@ -138,13 +138,18 @@ fun NeoStaffCreateCard(
                 colors = neoFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("new_staff_name_input")
             )
+            val pickStaffContact = com.example.ui.components.rememberPhoneContactPicker { pickedName, pickedPhone ->
+                phone = pickedPhone
+                if (name.isBlank()) name = pickedName
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = phone,
-                    onValueChange = { phone = it.filter { c -> c.isDigit() || c == '+' || c == ' ' }.take(16) },
+                    onValueChange = { phone = com.example.ui.util.PhoneUtil.cleanInput(it) },
                     label = { Text("Mobile *") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
+                    trailingIcon = { com.example.ui.components.ContactPickIcon(onClick = pickStaffContact) },
                     colors = neoFieldColors(),
                     modifier = Modifier.weight(1.2f).testTag("new_staff_phone_input")
                 )
@@ -259,8 +264,9 @@ fun NeoStaffCreateCard(
                 onClick = {
                     val p = perms.toList().ifEmpty { listOf(ScreenPermission.SALES.name) }
                     val sal = salary.toDoubleOrNull() ?: 0.0
-                    if (withLogin) onCreateWithLogin(name.trim(), phone.trim(), finalLoginId, pin, role, p, sal)
-                    else onCreateWithoutLogin(name.trim(), phone.trim(), role, p, sal)
+                    val cleanPhone = com.example.ui.util.PhoneUtil.forStorage(phone)
+                    if (withLogin) onCreateWithLogin(name.trim(), cleanPhone, finalLoginId, pin, role, p, sal)
+                    else onCreateWithoutLogin(name.trim(), cleanPhone, role, p, sal)
                 },
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth().height(54.dp).testTag("create_staff_submit_btn")

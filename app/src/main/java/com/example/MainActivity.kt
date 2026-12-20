@@ -179,6 +179,8 @@ import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.NeoAuthScreen
 import com.example.ui.screens.NeoInsightsScreen
 import com.example.ui.screens.NeoPartyBookScreen
+import com.example.ui.screens.NeoKhataListScreen
+import com.example.ui.screens.PartyTags
 import com.example.ui.screens.NeoStockScreen
 import com.example.ui.screens.InvoiceDetailScreen
 import com.example.ui.screens.OperatorPortalScreen
@@ -424,6 +426,9 @@ private fun MainWorkspaceScreen(
     val operatorAuthError by viewModel.operatorAuthError.collectAsStateWithLifecycle()
     val permissionAlert by viewModel.permissionAlert.collectAsStateWithLifecycle()
     val homeShortcuts by viewModel.homeShortcuts.collectAsStateWithLifecycle()
+    val partyTagsJson by viewModel.partyTagsJson.collectAsStateWithLifecycle()
+    val partyCategories by viewModel.partyCategories.collectAsStateWithLifecycle()
+    val partyTagMap = remember(partyTagsJson) { PartyTags.parse(partyTagsJson) }
     val staffLoginTicket by viewModel.staffLoginTicket.collectAsStateWithLifecycle()
     val isCreatingStaffLogin by viewModel.isCreatingStaffLogin.collectAsStateWithLifecycle()
 
@@ -1398,46 +1403,48 @@ private fun MainWorkspaceScreen(
                 }
 
                 is SubRoute.Suppliers -> {
-                    SubScreenScaffold(
-                        title = strings.navSuppliers,
-                        subtitle = "WHOLESALE SUPPLIERS & ROUTE SCHEDULE",
-                        onBack = popSubRoute
-                    ) { innerModifier ->
-                        Box(modifier = innerModifier.fillMaxSize()) {
-                            NeoPartyBookScreen(
-                                strings = strings,
-                                language = language,
-                                isSupplierBook = true,
-                                partiesState = partiesState,
-                                trainingMode = trainingMode,
-                                onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("SUPPLIER")) },
-                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
-                                transactions = transactions,
-                                profile = profile
-                            )
-                        }
+                    Box(Modifier.fillMaxSize()) {
+                        NeoKhataListScreen(
+                            language = language,
+                            isSupplierBook = true,
+                            partiesState = partiesState,
+                            transactions = transactions,
+                            khataEntries = khataEntries,
+                            profile = profile,
+                            partyTags = partyTagMap,
+                            categories = partyCategories,
+                            onSetPartyTags = { id, tags ->
+                                val next = partyTagMap.toMutableMap().apply { if (tags.isEmpty()) remove(id) else put(id, tags.distinct()) }
+                                viewModel.setPartyTagsJson(PartyTags.toJson(next))
+                            },
+                            onSetCategories = { viewModel.setPartyCategories(it) },
+                            onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("SUPPLIER")) },
+                            onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                            onBack = popSubRoute
+                        )
                     }
                 }
 
                 is SubRoute.Customers -> {
-                    SubScreenScaffold(
-                        title = strings.navCustomers,
-                        subtitle = "CUSTOMER KHATA & RECEIVABLES",
-                        onBack = popSubRoute
-                    ) { innerModifier ->
-                        Box(modifier = innerModifier.fillMaxSize()) {
-                            NeoPartyBookScreen(
-                                strings = strings,
-                                language = language,
-                                isSupplierBook = false,
-                                partiesState = partiesState,
-                                trainingMode = trainingMode,
-                                onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) },
-                                onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
-                                transactions = transactions,
-                                profile = profile
-                            )
-                        }
+                    Box(Modifier.fillMaxSize()) {
+                        NeoKhataListScreen(
+                            language = language,
+                            isSupplierBook = false,
+                            partiesState = partiesState,
+                            transactions = transactions,
+                            khataEntries = khataEntries,
+                            profile = profile,
+                            partyTags = partyTagMap,
+                            categories = partyCategories,
+                            onSetPartyTags = { id, tags ->
+                                val next = partyTagMap.toMutableMap().apply { if (tags.isEmpty()) remove(id) else put(id, tags.distinct()) }
+                                viewModel.setPartyTagsJson(PartyTags.toJson(next))
+                            },
+                            onSetCategories = { viewModel.setPartyCategories(it) },
+                            onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) },
+                            onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                            onBack = popSubRoute
+                        )
                     }
                 }
 

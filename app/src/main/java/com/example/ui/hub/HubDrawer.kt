@@ -230,7 +230,7 @@ fun HubDrawerContent(
                             Image(bitmap = qrBitmap.asImageBitmap(), contentDescription = "UPI QR", modifier = Modifier.fillMaxWidth())
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(upiId, color = palette.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(upiId.replace("@", "\u200B@"), color = palette.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("Koi bhi UPI app se scan karke pay karein", color = palette.textSecondary, fontSize = 11.5.sp)
                             Row(
                                 Modifier

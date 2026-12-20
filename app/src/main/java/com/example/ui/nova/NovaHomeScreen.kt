@@ -636,7 +636,7 @@ internal fun NovaIconButton(@DrawableRes icon: Int, description: String, onClick
 }
 
 @Composable
-private fun HeroStat(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
+internal fun HeroStat(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -665,7 +665,7 @@ private fun QuickAction(@DrawableRes icon: Int, label: String, onClick: () -> Un
 }
 
 @Composable
-private fun RecentBillRow(
+internal fun RecentBillRow(
     txn: BusinessTransaction,
     paidLabel: String,
     dueLabel: String,
@@ -748,7 +748,7 @@ private fun FeatureTile(feature: Feature, tint: Color, modifier: Modifier = Modi
 
 /** Ring that shows how today compares with an ordinary day this week, plus the age of unpaid customer bills. */
 @Composable
-private fun GoalAndAgingCard(
+internal fun GoalAndAgingCard(
     summary: DashboardSummary,
     weekPoints: List<ChartBucketPoint>,
     transactions: List<BusinessTransaction>,

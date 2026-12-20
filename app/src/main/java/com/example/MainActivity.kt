@@ -7,7 +7,84 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AddBox
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockReset
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Alignment
+import com.example.data.auth.StaffAccounts
+import com.example.ui.brand.BrandIntro
+import com.example.ui.brand.BrandLoadingScreen
+import com.example.ui.hub.HubActionSheet
+import com.example.ui.hub.HubDrawerContent
+import com.example.ui.hub.HubFab
+import com.example.ui.hub.HubHomeScreen
+import com.example.ui.hub.HubLanguageDialog
+import com.example.ui.hub.HubSearchOverlay
+import com.example.ui.hub.HubSection
+import com.example.ui.hub.HubSettingsScreen
+import com.example.ui.hub.HubShortcutEditor
+import com.example.ui.hub.HubTile
+import com.example.ui.hub.hubMoneyBadge
+import com.example.ui.screens.BossLockScreen
+import com.example.ui.screens.StaffLoginTicket
+import com.example.ui.screens.StaffLoginTicketDialog
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoViolet
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -204,6 +281,12 @@ fun AppNavigation(
     val scope = rememberCoroutineScope()
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
 
+    var introDone by rememberSaveable { mutableStateOf(false) }
+    if (!introDone) {
+        BrandIntro(onFinished = { introDone = true })
+        return
+    }
+
     val user = currentUser
     if (user == null) {
         NeoAuthScreen(
@@ -260,6 +343,9 @@ private sealed interface SubRoute {
     data object FinanceVault : SubRoute
     data object CouponCounter : SubRoute
     data object AiAssistant : SubRoute
+    data object Insights : SubRoute
+    data object Staff : SubRoute
+    data object Settings : SubRoute
 }
 
 @Composable
@@ -288,12 +374,13 @@ private fun MainWorkspaceScreen(
                     aiRepository = AiForecastRepository(),
                     preferences = preferences,
                     currentUserId = currentUserId,
-                    userDisplayName = userDisplayName,
+                    userDisplayName = StaffAccounts.cleanName(userDisplayName),
                     userEmail = userEmail
                 )
             }
         }
     )
+    val staffOwnerUid = remember(userDisplayName) { StaffAccounts.ownerUidFrom(userDisplayName) }
 
     val language by viewModel.language.collectAsStateWithLifecycle()
     val darkModeEnabled by viewModel.darkModeEnabled.collectAsStateWithLifecycle()
@@ -336,6 +423,9 @@ private fun MainWorkspaceScreen(
     val feedback by viewModel.actionFeedback.collectAsStateWithLifecycle()
     val operatorAuthError by viewModel.operatorAuthError.collectAsStateWithLifecycle()
     val permissionAlert by viewModel.permissionAlert.collectAsStateWithLifecycle()
+    val homeShortcuts by viewModel.homeShortcuts.collectAsStateWithLifecycle()
+    val staffLoginTicket by viewModel.staffLoginTicket.collectAsStateWithLifecycle()
+    val isCreatingStaffLogin by viewModel.isCreatingStaffLogin.collectAsStateWithLifecycle()
 
     val profile = (profileState as? UiState.Success)?.data
     val products = (productsState as? UiState.Success)?.data ?: emptyList()
@@ -391,64 +481,89 @@ private fun MainWorkspaceScreen(
 
     var showOperatorPortalExplicitly by rememberSaveable { mutableStateOf(false) }
 
-    // Gate 1: Zero-friction Boss access when no PIN/Password lock is configured; Operator Portal when PIN locked or explicitly switched
+    // Gate 0: a staff phone signed in with a boss-made login opens that boss's shop.
+    if (staffOwnerUid != null && (workspaceOwnerUid != staffOwnerUid || activeStaffId != currentUserId)) {
+        LaunchedEffect(staffOwnerUid) { viewModel.enterStaffWorkspace(staffOwnerUid) }
+        BrandLoadingScreen(subtitle = "Malik ki dukaan khul rahi hai…")
+        return
+    }
+
+    // Gate 1: the boss goes straight in; only a 4-digit Boss PIN (if set) locks the app.
     if (activeStaffId.isBlank()) {
-        if (!showOperatorPortalExplicitly && profileState is UiState.Loading) {
-            CredAnimatedLoadingScreen(
-                title = "VYAPARFLOW VAULT",
-                subtitle = "Opening your shop workspace..."
-            )
+        if (profileState is UiState.Loading) {
+            BrandLoadingScreen(subtitle = "Aapki dukaan khul rahi hai…")
             return
         }
-        val hasSecurityLock = profile != null &&
-            (profile.bossPin.isNotBlank() || profile.bossPasswordHash.isNotBlank())
-        if (!showOperatorPortalExplicitly && !hasSecurityLock) {
+        val hasPinLock = profile != null && profile.bossPin.isNotBlank()
+        if (!hasPinLock) {
             LaunchedEffect(currentUserId, profileState, activeStaffId) {
                 if (profileState !is UiState.Loading && activeStaffId.isBlank()) {
                     viewModel.autoEnterOwnerWorkspace()
                 }
             }
-            CredAnimatedLoadingScreen(
-                title = "VYAPARFLOW VAULT",
-                subtitle = "Preparing instant shop workspace..."
-            )
+            BrandLoadingScreen(subtitle = "Sab kuch taiyaar ho raha hai…")
             return
         }
-        OperatorPortalScreen(
-            strings = strings,
-            profile = profile,
-            bossStaff = bossStaff,
+        var lockForgotOpen by remember { mutableStateOf(false) }
+        var lockForgotEmail by remember { mutableStateOf(userEmail) }
+        var lockForgotPin by remember { mutableStateOf("") }
+        BossLockScreen(
+            shopName = profile?.businessName?.ifBlank { null } ?: "Meri dukaan",
             errorMessage = operatorAuthError,
             isBusy = isOperatorBusy,
-            onBossEnter = { pin ->
-                viewModel.enterAsBoss(pin) { showOperatorPortalExplicitly = false }
-            },
-            onBossLogin = { id, secret, usePin ->
-                viewModel.loginAsBoss(id, secret, usePin) { showOperatorPortalExplicitly = false }
-            },
-            onBossSignUp = { biz, owner, email, pwd, pin ->
-                viewModel.signUpAsBoss(biz, owner, email, pwd, pin) { showOperatorPortalExplicitly = false }
-            },
-            onForgotBossPin = { verifyEmail, newPin, onDone ->
-                viewModel.forgotResetBossPin(verifyEmail, newPin, onDone)
-            },
-            onStaffLogin = { code, email, pwd ->
-                viewModel.loginStaffWithEmailPassword(code, email, pwd) { showOperatorPortalExplicitly = false }
-            },
-            onStaffSignUp = { code, name, email, phone, pwd, role ->
-                viewModel.signUpStaffAccount(code, name, email, phone, pwd, role) { showOperatorPortalExplicitly = false }
-            },
-            onDisconnectGoogle = signOutGoogle
+            onUnlock = { pin -> viewModel.enterAsBoss(pin) {} },
+            onForgotPin = { lockForgotOpen = true },
+            onLogout = signOutGoogle
         )
+        if (lockForgotOpen) {
+            AlertDialog(
+                onDismissRequest = { lockForgotOpen = false },
+                containerColor = palette.card,
+                title = { Text(strings.forgotPin, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Apna Google email likho aur naya 4-digit PIN rakho.", color = palette.textSecondary)
+                        OutlinedTextField(
+                            value = lockForgotEmail,
+                            onValueChange = { lockForgotEmail = it },
+                            label = { Text("Email") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = lockForgotPin,
+                            onValueChange = { lockForgotPin = it.filter(Char::isDigit).take(4) },
+                            label = { Text("Naya 4-digit PIN") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.forgotResetBossPin(lockForgotEmail, lockForgotPin) {
+                                lockForgotOpen = false
+                                lockForgotPin = ""
+                            }
+                        },
+                        enabled = lockForgotPin.length == 4
+                    ) { Text(strings.save, fontWeight = FontWeight.Bold) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { lockForgotOpen = false }) { Text(strings.cancel) }
+                }
+            )
+        }
         return
     }
 
     // Animated Vault Loader while initial workspace data or staff role resolves
     if ((profileState is UiState.Loading && productsState is UiState.Loading) || (!isBoss && staffState is UiState.Loading)) {
-        CredAnimatedLoadingScreen(
-            title = "VYAPARFLOW VAULT",
-            subtitle = "Syncing live stock, bills & ledger..."
-        )
+        BrandLoadingScreen(subtitle = "Stock, bills aur khata aa rahe hain…")
         return
     }
 
@@ -459,10 +574,7 @@ private fun MainWorkspaceScreen(
             strings = strings,
             staff = currentOp,
             fallbackEmail = userEmail,
-            onSwitchOperator = {
-                showOperatorPortalExplicitly = true
-                viewModel.switchToOperatorPortal()
-            }
+            onSwitchOperator = signOutGoogle
         )
         return
     }
@@ -774,6 +886,148 @@ private fun MainWorkspaceScreen(
         )
     }
 
+
+    // ---------------- Home hub: every feature and setting as a tile ----------------
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val homeScroll = rememberScrollState()
+    var showShortcutEditor by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    val roleLabel = if (isBoss) "MALIK" else (activeStaff?.role?.ifBlank { null } ?: "STAFF")
+    val ns = novaStringsFor(language)
+    fun allowed(perm: ScreenPermission): Boolean = isBoss || permittedModules.contains(perm)
+    val push: (SubRoute) -> Unit = { route -> subRouteStack.add(route) }
+    val openSale: () -> Unit = {
+        if (allowed(ScreenPermission.SALES)) {
+            viewModel.clearCart(true)
+            selectedSaleCustomerId = null
+            subRouteStack.add(SubRoute.SalesBill)
+        }
+    }
+    val openPurchase: () -> Unit = {
+        if (allowed(ScreenPermission.PURCHASE)) {
+            viewModel.clearCart(false)
+            selectedPurchaseSupplierId = null
+            subRouteStack.add(SubRoute.PurchaseBill)
+        }
+    }
+    val sendDailyAlertNow: () -> Unit = {
+        val sent = IbmsNotificationHelper.notifyDailyShopAlerts(
+            context = context,
+            shopName = shopNameDisplay,
+            lowStockProducts = products.filter { it.isLowStock },
+            todaySupplierCount = summary.todayRouteSuppliers.size,
+            totalPayable = summary.totalPayable,
+            todaySales = summary.totalSales,
+            cashInHand = summary.cashInHand,
+            chequeDueCount = summary.todayDueAlerts.count { it.isCheque }
+        )
+        scope.launch { snackbarHostState.showSnackbar(if (sent) "Aaj ka alert phone par bhej diya" else "Alert nahi gaya") }
+    }
+    val notifPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) sendDailyAlertNow()
+    }
+    val sendDailyAlert: () -> Unit = {
+        if (IbmsNotificationHelper.hasNotificationPermission(context)) {
+            sendDailyAlertNow()
+        } else if (android.os.Build.VERSION.SDK_INT >= 33) {
+            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            sendDailyAlertNow()
+        }
+    }
+
+    val billingTiles = buildList<HubTile> {
+        if (allowed(ScreenPermission.SALES)) add(HubTile("SALE", ns.fSales, Icons.AutoMirrored.Filled.ReceiptLong, NeoMint, openSale, hint = "Customer ka naya bill", keywords = "bikri sale bill invoice becho"))
+        if (allowed(ScreenPermission.PURCHASE)) add(HubTile("PURCHASE", ns.fPurchase, Icons.Default.LocalShipping, NeoViolet, openPurchase, hint = "Supplier se aaya maal", keywords = "kharid purchase maal aaya"))
+        add(HubTile("BILLS", ns.fHistory, Icons.Default.History, NeoSky, { push(SubRoute.BillHistory("ALL")) }, hint = "Purane bill dekho, edit, share", keywords = "bill history purane invoice"))
+        add(HubTile("RETURNS", ns.fReturns, Icons.AutoMirrored.Filled.Undo, NeoCoral, { push(SubRoute.ReturnNotes) }, hint = "Maal wapas, credit / debit note", keywords = "return wapas credit debit note"))
+        add(HubTile("UPI", ns.fUpi, Icons.Default.QrCode2, NeoSun, { push(SubRoute.PaymentCollections) }, hint = "Kisi bhi amount ka QR", keywords = "upi qr payment gpay phonepe paytm"))
+        add(HubTile("COUPONS", ns.fCoupons, Icons.Default.ConfirmationNumber, NeoViolet, { push(SubRoute.CouponCounter) }, hint = "Company coupon ginti", keywords = "coupon scheme ginti"))
+        add(HubTile("CALC", "Calculator", Icons.Default.Calculate, NeoSky, { showQuickCalculator = true }, hint = "Jaldi ka hisaab", keywords = "calculator hisaab jod"))
+    }
+    val khataTiles = buildList<HubTile> {
+        if (allowed(ScreenPermission.CUSTOMERS)) add(HubTile("CUSTOMERS", ns.fCustomers, Icons.Default.Groups, NeoMint, { push(SubRoute.Customers) }, hint = "Lena hai / udhar khata", keywords = "customer grahak udhar khata lena", badge = hubMoneyBadge(summary.totalReceivable), badgeColor = NeoMint))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("SUPPLIERS", ns.fSuppliers, Icons.Default.Storefront, NeoCoral, { push(SubRoute.Suppliers) }, hint = "Dena hai / supplier khata", keywords = "supplier vyapari dena company", badge = hubMoneyBadge(summary.totalPayable), badgeColor = NeoCoral))
+        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASHBOOK", ns.fCashbook, Icons.Default.AccountBalanceWallet, NeoSun, { push(SubRoute.Cashbook) }, hint = "Galla: paisa aaya, paisa gaya", keywords = "galla cash cashbook rokad"))
+        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASH_ENTRY", "Paisa aaya / gaya", Icons.Default.SwapVert, NeoSky, { push(SubRoute.AddCashEntry) }, hint = "Galla me nayi entry", keywords = "entry kharcha expense jama"))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("ROUTE", "Supplier route", Icons.Default.CalendarMonth, NeoViolet, { push(SubRoute.Suppliers) }, hint = "Kis din kaun aata hai", keywords = "route din schedule", badge = if (summary.todayRouteSuppliers.isNotEmpty()) "${summary.todayRouteSuppliers.size}" else null, badgeColor = NeoViolet))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("DUE_TODAY", "Aaj ka payment", Icons.Default.EventAvailable, NeoCoral, { push(SubRoute.Suppliers) }, hint = "Aaj dene wale bill", keywords = "due payment aaj cheque", badge = if (summary.todayDueAlerts.isNotEmpty()) "${summary.todayDueAlerts.size}" else null))
+    }
+    val stockTiles = buildList<HubTile> {
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("STOCK", ns.fStock, Icons.Default.Inventory2, NeoSky, { push(SubRoute.StockManager) }, hint = "Saara maal aur uski keemat", keywords = "stock maal inventory product item", badge = if (summary.lowStockCount > 0) "${summary.lowStockCount} kam" else null))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("ADD_PRODUCT", "Naya product", Icons.Default.AddBox, NeoSun, { push(SubRoute.ProductEditor(null)) }, hint = "Item, rate aur stock jodo", keywords = "add product naya item"))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("BULK_ADD", "Bulk stock", Icons.Default.Layers, NeoViolet, { push(SubRoute.BulkStockEntry) }, hint = "Ek saath bahut saara stock", keywords = "bulk ek saath stock entry"))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("UNITS", ns.fTemplates, Icons.Default.Straighten, NeoMint, { push(SubRoute.UnitTemplates()) }, hint = "Piece, dozen, carton presets", keywords = "unit dozen carton peti"))
+        add(HubTile("EXCHANGE", ns.fExchange, Icons.Default.SwapHoriz, NeoViolet, { push(SubRoute.StockExchange) }, hint = "Dukaan se dukaan maal udhar", keywords = "exchange b2b udhar maal"))
+        if (isBoss) add(HubTile("LAB", "Improvize lab", Icons.Default.Science, NeoSky, { push(SubRoute.ImprovizeStockLab) }, hint = "Weight aur 3-level tester", keywords = "improvize weight lab"))
+    }
+    val businessTiles = buildList<HubTile> {
+        add(HubTile("INSIGHTS", ns.fInsights, Icons.Default.Insights, NeoSun, { push(SubRoute.Insights) }, hint = "Charts, trend, AI forecast", keywords = "insights chart graph trend"))
+        if (allowed(ScreenPermission.REPORTS)) add(HubTile("REPORTS", ns.fReports, Icons.Default.BarChart, NeoMint, { push(SubRoute.Reports) }, hint = "Munafa aur PDF report", keywords = "report pdf munafa profit"))
+        if (isBoss) add(HubTile("STAFF", ns.fStaff, Icons.Default.Badge, NeoViolet, { push(SubRoute.Staff) }, hint = "Staff login, salary, hazri", keywords = "staff naukar salary hazri attendance login", badge = if (summary.pendingStaffCount > 0) "${summary.pendingStaffCount}" else null))
+        add(HubTile("AI", ns.fAi, Icons.Default.AutoAwesome, NeoSky, { push(SubRoute.AiAssistant) }, hint = "Business salahkar se poochho", keywords = "ai gemini salah advisor"))
+        if (isWorkspaceOwnerBoss) add(HubTile("VAULT", ns.fVault, Icons.Default.Lock, NeoCoral, { push(SubRoute.FinanceVault) }, hint = "Bank A/C aur cards, PIN se band", keywords = "bank card vault account"))
+        if (isWorkspaceOwnerBoss) add(HubTile("DOCS", ns.fDocuments, Icons.Default.Description, NeoSun, { push(SubRoute.ShopDocuments) }, hint = "GST, licence, rent ke papers", keywords = "documents papers gst licence"))
+        if (isWorkspaceOwnerBoss) add(HubTile("DESKTOP", ns.fConsole, Icons.Default.Computer, NeoSky, exportDesktopConsole, hint = "Computer par chalne wali file", keywords = "desktop computer pc html"))
+        add(HubTile("DAILY_ALERT", "Daily alert", Icons.Default.NotificationsActive, NeoMint, sendDailyAlert, hint = "Aaj ka summary notification", keywords = "notification alert summary"))
+    }
+    val settingsTiles = buildList<HubTile> {
+        if (allowed(ScreenPermission.PROFILE)) add(HubTile("PROFILE", "Dukaan profile", Icons.Default.Store, NeoSun, { push(SubRoute.Profile) }, hint = "Naam, UPI, GST, signature", keywords = "profile shop naam upi gst signature address"))
+        add(HubTile("THEME", if (darkModeEnabled) "Light mode" else "Dark mode", if (darkModeEnabled) Icons.Default.LightMode else Icons.Default.DarkMode, NeoViolet, { viewModel.setDarkMode(!darkModeEnabled) }, hint = "App ka rang badlo", keywords = "theme dark light raat din rang"))
+        add(HubTile("LANGUAGE", "Bhasha", Icons.Default.Translate, NeoSky, { showLanguageDialog = true }, hint = "English, हिन्दी, Hinglish", keywords = "language bhasha hindi english"))
+        add(HubTile("SHORTCUTS", "Shortcuts", Icons.Default.Dashboard, NeoMint, { showShortcutEditor = true }, hint = "Home ke shortcuts chuno", keywords = "shortcut home pin favourite"))
+        add(HubTile("TRAINING", "Training tips", Icons.Default.School, NeoMint, { viewModel.setTrainingMode(!trainingMode) }, hint = if (trainingMode) "Abhi ON hai" else "Abhi OFF hai", keywords = "training help seekho tips", badge = if (trainingMode) "ON" else null, badgeColor = NeoMint))
+        if (isWorkspaceOwnerBoss) add(HubTile("BOSS_PIN", "Boss PIN", Icons.Default.Key, NeoCoral, {
+            changeOldPin = ""
+            changeNewPin = ""
+            showChangePinDialog = true
+        }, hint = if (profile?.bossPin.isNullOrBlank()) "App par PIN lock lagao" else "PIN badlo", keywords = "pin lock password suraksha"))
+        if (isWorkspaceOwnerBoss && !profile?.bossPin.isNullOrBlank()) add(HubTile("FORGOT_PIN", "PIN bhool gaye", Icons.Default.LockReset, NeoCoral, {
+            forgotVerifyEmail = profile?.bossEmail?.ifBlank { userEmail } ?: userEmail
+            forgotNewPin = ""
+            showForgotPinDialog = true
+        }, hint = "Email se naya PIN", keywords = "forgot pin reset"))
+        if (isWorkspaceOwnerBoss) add(HubTile("RESET_DATA", "Test data saaf", Icons.Default.RestartAlt, NeoCoral, {
+            resetDataConfirmPin = ""
+            showResetDataDialog = true
+        }, hint = "Profile bachega, bills/products hatenge", keywords = "reset clear test data"))
+        if (isWorkspaceOwnerBoss) add(HubTile("DELETE_ACCOUNT", "Account delete", Icons.Default.DeleteForever, NeoCoral, {
+            deleteConfirmPin = ""
+            showDeleteAccountDialog = true
+        }, hint = "Saara data hamesha ke liye", keywords = "delete account hatao"))
+        add(HubTile("LOGOUT", "Logout", Icons.AutoMirrored.Filled.Logout, NeoCoral, signOutGoogle, hint = "Is phone se bahar niklo", keywords = "logout sign out bahar"))
+    }
+    val hubSections = listOf(
+        HubSection("billing", "Bikri-Kharid", "bill banao, wapas lo", NeoMint, billingTiles),
+        HubSection("khata", "Lena-Dena", "udhar, galla, supplier", NeoSun, khataTiles),
+        HubSection("stock", "Maal", "stock, product, units", NeoSky, stockTiles),
+        HubSection("business", "Hisaab-Kitaab", "insights, staff, papers", NeoViolet, businessTiles),
+        HubSection("settings", "Setting & app", "look, PIN, logout", NeoCoral, settingsTiles)
+    ).filter { it.tiles.isNotEmpty() }
+    val settingsPageSections = hubSections.filter { it.key == "settings" } + listOf(
+        HubSection("tools", "Tools", "units, desktop, alerts", NeoSky, (stockTiles + businessTiles).filter { it.key in setOf("UNITS", "LAB", "DESKTOP", "DAILY_ALERT", "VAULT", "DOCS") })
+    ).filter { it.tiles.isNotEmpty() }
+    val allHubTiles = hubSections.flatMap { it.tiles }
+    val favouriteTiles = homeShortcuts.mapNotNull { key -> allHubTiles.firstOrNull { it.key == key } }
+    val closeDrawerThen: (() -> Unit) -> Unit = { action ->
+        scope.launch {
+            drawerState.close()
+            action()
+        }
+    }
+    val drawerRows = buildList<HubTile> {
+        addAll(allHubTiles.filter { it.key == "PROFILE" })
+        add(HubTile("SETTINGS_PAGE", "Settings", Icons.Default.Settings, NeoViolet, { push(SubRoute.Settings) }, hint = "Saari settings ek jagah"))
+        addAll(allHubTiles.filter { it.key in setOf("STAFF", "SHORTCUTS", "BOSS_PIN", "TRAINING", "DAILY_ALERT") })
+    }.map { tile -> tile.copy(onClick = { closeDrawerThen(tile.onClick) }) }
+
+    HubLanguageDialog(
+        visible = showLanguageDialog,
+        current = language,
+        onSelect = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
+        onDismiss = { showLanguageDialog = false }
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -783,23 +1037,24 @@ private fun MainWorkspaceScreen(
         val popSubRoute: () -> Unit = {
             if (subRouteStack.isNotEmpty()) subRouteStack.removeAt(subRouteStack.lastIndex)
         }
+        val navDepth = subRouteStack.size
+        var lastNavDepth by remember { mutableIntStateOf(0) }
+        val navForward = navDepth >= lastNavDepth
+        SideEffect { lastNavDepth = navDepth }
         AnimatedContent(
             targetState = topSubRoute,
             transitionSpec = {
-                when {
-                    initialState == null && targetState != null -> {
-                        (slideInHorizontally(animationSpec = tween(260)) { it / 3 } + fadeIn(tween(220)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(220)) { -it / 5 } + fadeOut(tween(180)))
-                    }
-                    initialState != null && targetState == null -> {
-                        (slideInHorizontally(animationSpec = tween(240)) { -it / 5 } + fadeIn(tween(200)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(260)) { it / 3 } + fadeOut(tween(180)))
-                    }
-                    else -> {
-                        (slideInHorizontally(animationSpec = tween(250)) { it / 4 } + fadeIn(tween(210)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(200)) { -it / 5 } + fadeOut(tween(170)))
-                    }
-                }
+                val enterFrom: (Int) -> Int = { w -> if (navForward) (w * 0.30f).toInt() else -(w * 0.14f).toInt() }
+                val exitTo: (Int) -> Int = { w -> if (navForward) -(w * 0.14f).toInt() else (w * 0.30f).toInt() }
+                (slideInHorizontally(tween(360, easing = FastOutSlowInEasing), enterFrom) +
+                    fadeIn(tween(280)) +
+                    scaleIn(tween(360, easing = FastOutSlowInEasing), initialScale = if (navForward) 0.97f else 1.03f))
+                    .togetherWith(
+                        slideOutHorizontally(tween(320, easing = FastOutSlowInEasing), exitTo) +
+                            fadeOut(tween(220)) +
+                            scaleOut(tween(320), targetScale = if (navForward) 0.95f else 1.02f)
+                    )
+                    .apply { targetContentZIndex = if (navForward) 1f else -1f }
             },
             label = "root_navigation_transition"
         ) { route ->
@@ -1745,6 +2000,101 @@ private fun MainWorkspaceScreen(
                     )
                 }
 
+                is SubRoute.Insights -> {
+                    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                        NeoInsightsScreen(
+                            summary = summary,
+                            products = products,
+                            transactions = transactions,
+                            parties = parties,
+                            cashbook = cashbookEntries,
+                            aiState = aiState,
+                            isBoss = isBoss,
+                            onSelectPeriod = viewModel::setPeriod,
+                            onExportPdf = exportBusinessReportPdf,
+                            onRunAiForecast = viewModel::generateAiForecast,
+                            onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
+                            onBack = popSubRoute
+                        )
+                    }
+                }
+
+                is SubRoute.Staff -> {
+                    StaffManagementScreen(
+                        strings = strings,
+                        language = language,
+                        shopCode = shopCode,
+                        transactions = transactions,
+                        profile = profile,
+                        staffList = staffList,
+                        staffExpenses = staffExpenses,
+                        staffAttendance = staffAttendance,
+                        parties = parties,
+                        activeStaffId = activeStaff?.id,
+                        onCreateDirectStaff = { name, phone, email, pwd, role, perms, monthlySalary ->
+                            val parsedPerms = perms.mapNotNull { runCatching { ScreenPermission.valueOf(it) }.getOrNull() }
+                            viewModel.createApprovedStaffByBoss(name, phone, email, pwd, role, parsedPerms, monthlySalary)
+                        },
+                        onCreateStaffLogin = { name, phone, loginId, pin, role, perms, monthlySalary ->
+                            val parsedPerms = perms.mapNotNull { runCatching { ScreenPermission.valueOf(it) }.getOrNull() }
+                            viewModel.createStaffWithLogin(
+                                appContext = context.applicationContext,
+                                databaseId = context.getString(R.string.firestore_database_id),
+                                name = name,
+                                phone = phone,
+                                loginId = loginId,
+                                pin = pin,
+                                role = role,
+                                allowedScreens = parsedPerms,
+                                monthlySalary = monthlySalary
+                            )
+                        },
+                        onApproveStaff = { staff, perms ->
+                            val parsedPerms = perms.mapNotNull { runCatching { ScreenPermission.valueOf(it) }.getOrNull() }
+                            viewModel.approveStaffMember(staff, parsedPerms)
+                        },
+                        onRejectStaff = viewModel::rejectStaffMember,
+                        onDeleteStaff = { staffId ->
+                            staffList.firstOrNull { it.id == staffId }?.let(viewModel::deleteStaffMember)
+                        },
+                        onEnsureLinkedCustomer = { staff -> viewModel.ensureLinkedCustomerForStaff(staff) },
+                        onOpenLinkedCustomerKhata = { partyId -> subRouteStack.add(SubRoute.PartyDetail(partyId)) },
+                        onStartSaleForStaff = { partyId ->
+                            viewModel.clearCart(true)
+                            selectedSaleCustomerId = partyId
+                            subRouteStack.add(SubRoute.SalesBill)
+                        },
+                        onSetAttendance = viewModel::setStaffAttendance,
+                        onUpdateSalarySetup = { staff, monthlySalary, startMs, absentDays ->
+                            viewModel.updateStaffSalarySetup(staff, monthlySalary, startMs, absentDays)
+                        },
+                        onAddStaffExpense = { staff, type, amount, note, logCashbook ->
+                            viewModel.addStaffExpense(staff, type, amount, note, logCashbook)
+                        },
+                        onDeleteStaffExpense = viewModel::deleteStaffExpense,
+                        onSettleSalaryCycle = { staff, unsettled, payableDays, netPayable, note, logCashbook ->
+                            viewModel.settleStaffSalaryCycle(staff, unsettled, payableDays, netPayable, note, logCashbook)
+                        },
+                        onSwitchToStaff = { id ->
+                            viewModel.switchActiveStaff(id)
+                            popSubRoute()
+                        },
+                        onBack = popSubRoute,
+                        embedded = false
+                    )
+                }
+
+                is SubRoute.Settings -> {
+                    HubSettingsScreen(
+                        sections = settingsPageSections,
+                        isDark = darkModeEnabled,
+                        language = language,
+                        onToggleDark = viewModel::setDarkMode,
+                        onSelectLanguage = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
+                        onBack = popSubRoute
+                    )
+                }
+
                 is SubRoute.AiAssistant -> {
                     SubScreenScaffold(
                         title = "AI Business Advisor",
@@ -1772,15 +2122,14 @@ private fun MainWorkspaceScreen(
                 }
             }
         } else {
-            // Main 4-Tab + Adaptive Tablet Rail / Phone Floating Bottom Nav Shell
+            // Home: no bottom bar. Drawer on the left, search on top, every feature as a tile, one floating + key.
             BackHandler(
                 enabled = showChangePinDialog ||
                     showForgotPinDialog ||
                     showResetDataDialog ||
                     showDeleteAccountDialog ||
                     isPlusMenuOpen ||
-                    isGlobalSearchOpen ||
-                    activeTab != MainTab.HOME
+                    drawerState.isOpen
             ) {
                 when {
                     showChangePinDialog -> showChangePinDialog = false
@@ -1788,648 +2137,133 @@ private fun MainWorkspaceScreen(
                     showResetDataDialog -> showResetDataDialog = false
                     showDeleteAccountDialog -> showDeleteAccountDialog = false
                     isPlusMenuOpen -> isPlusMenuOpen = false
-                    isGlobalSearchOpen -> isGlobalSearchOpen = false
-                    USE_NOVA_UI && novaClassicSettings && activeTab == MainTab.SETTINGS -> novaClassicSettings = false
-                    else -> activeTab = MainTab.HOME
+                    drawerState.isOpen -> scope.launch { drawerState.close() }
                 }
             }
-            // Leaving the More tab always returns it to the Nova landing page next time.
-            LaunchedEffect(activeTab) {
-                if (activeTab != MainTab.SETTINGS) novaClassicSettings = false
-            }
-
-            if (showBottomNavCustomizer) {
-                BottomNavCustomizerDialog(
-                    currentSlotKeys = bottomNavSlots,
-                    showStaffOption = isBoss,
-                    onSaveSlots = viewModel::setBottomNavSlots,
-                    onDismiss = { showBottomNavCustomizer = false }
-                )
-            }
-
-            val resolvedNavSlots = remember(bottomNavSlots, isBoss) {
-                QuickNavDestination.resolveSlots(bottomNavSlots, isBoss)
-            }
-            val hasSettingsInBottomNav = QuickNavDestination.SETTINGS in resolvedNavSlots
-
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val isTabletWide = maxWidth >= 720.dp
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (isTabletWide) {
-                        AuroraSideNavRail(
-                            shopInitials = shopInitials,
-                            activeTab = activeTab,
-                            isPlusMenuOpen = isPlusMenuOpen,
-                            showStaffTab = isBoss,
-                            onSelectTab = { tab ->
-                                isPlusMenuOpen = false
-                                activeTab = tab
-                            },
-                            onTogglePlusMenu = { isPlusMenuOpen = !isPlusMenuOpen }
-                        )
-                    }
-                    Scaffold(
-                        modifier = Modifier.weight(1f).fillMaxSize(),
-                        containerColor = Color.Transparent,
-                        snackbarHost = { SnackbarHost(snackbarHostState) },
-                        topBar = {
-                            // Nova Home and Nova More draw their own headers, so the shared bar is skipped there.
-                            if (!(USE_NOVA_UI && (activeTab == MainTab.HOME || (activeTab == MainTab.SETTINGS && !novaClassicSettings)))) {
-                                AuroraTopSearchBar(
-                                    shopInitials = shopInitials,
-                                    isDark = darkModeEnabled,
-                                    showSettingsShortcut = !hasSettingsInBottomNav,
-                                    onOpenProfile = {
-                                        if (isBoss || permittedModules.contains(ScreenPermission.PROFILE)) {
-                                            subRouteStack.add(SubRoute.Profile)
-                                        }
-                                    },
-                                    onOpenGlobalSearch = { isGlobalSearchOpen = true },
-                                    onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
-                                    onOpenSettings = {
-                                        isPlusMenuOpen = false
-                                        activeTab = MainTab.SETTINGS
-                                    },
-                                    onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) }
-                                )
-                            }
-                        },
-                        bottomBar = {
-                            if (!isTabletWide && USE_NOVA_UI) {
-                                NovaBottomBar(
-                                    selected = when (activeTab) {
-                                        MainTab.HOME, MainTab.INSIGHTS -> NovaTab.HOME
-                                        MainTab.STAFF, MainTab.SETTINGS -> NovaTab.MORE
-                                    },
-                                    isMenuOpen = isPlusMenuOpen,
-                                    strings = novaStringsFor(language),
-                                    onSelect = { tab ->
-                                        isPlusMenuOpen = false
-                                        when (tab) {
-                                            NovaTab.HOME -> activeTab = MainTab.HOME
-                                            NovaTab.KHATA -> if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                                subRouteStack.add(SubRoute.Customers)
-                                            }
-                                            NovaTab.STOCK -> if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                                subRouteStack.add(SubRoute.StockManager)
-                                            }
-                                            NovaTab.MORE -> activeTab = MainTab.SETTINGS
-                                        }
-                                    },
-                                    onToggleMenu = { isPlusMenuOpen = !isPlusMenuOpen }
-                                )
-                            } else if (!isTabletWide) {
-                                AuroraFloatingBottomNav(
-                                    activeTab = activeTab,
-                                    isPlusMenuOpen = isPlusMenuOpen,
-                                    showStaffTab = isBoss,
-                                    customSlotKeys = bottomNavSlots,
-                                    onSelectTab = { tab ->
-                                        isPlusMenuOpen = false
-                                        activeTab = tab
-                                    },
-                                    onSelectQuickNav = { dest ->
-                                        isPlusMenuOpen = false
-                                        when (dest) {
-                                            QuickNavDestination.INSIGHTS -> activeTab = MainTab.INSIGHTS
-                                            QuickNavDestination.STAFF -> if (isBoss) activeTab = MainTab.STAFF
-                                            QuickNavDestination.SETTINGS -> activeTab = MainTab.SETTINGS
-                                            QuickNavDestination.STOCK -> if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                                subRouteStack.add(SubRoute.StockManager)
-                                            }
-                                            QuickNavDestination.SALES -> if (isBoss || permittedModules.contains(ScreenPermission.SALES)) {
-                                                viewModel.clearCart(true)
-                                                selectedSaleCustomerId = null
-                                                subRouteStack.add(SubRoute.SalesBill)
-                                            }
-                                            QuickNavDestination.PURCHASE -> if (isBoss || permittedModules.contains(ScreenPermission.PURCHASE)) {
-                                                viewModel.clearCart(false)
-                                                selectedPurchaseSupplierId = null
-                                                subRouteStack.add(SubRoute.PurchaseBill)
-                                            }
-                                            QuickNavDestination.CUSTOMERS -> if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                                subRouteStack.add(SubRoute.Customers)
-                                            }
-                                            QuickNavDestination.SUPPLIERS -> if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
-                                                subRouteStack.add(SubRoute.Suppliers)
-                                            }
-                                            QuickNavDestination.CASHBOOK -> if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
-                                                subRouteStack.add(SubRoute.Cashbook)
-                                            }
-                                            QuickNavDestination.REPORTS -> if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
-                                                subRouteStack.add(SubRoute.Reports)
-                                            }
-                                            QuickNavDestination.BILLS -> subRouteStack.add(SubRoute.BillHistory("ALL"))
-                                            QuickNavDestination.UPI_PAYMENTS -> subRouteStack.add(SubRoute.PaymentCollections)
-                                            QuickNavDestination.EXCHANGE -> subRouteStack.add(SubRoute.StockExchange)
-                                            QuickNavDestination.RETURNS -> subRouteStack.add(SubRoute.ReturnNotes)
-                                            QuickNavDestination.VAULT -> if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
-                                            QuickNavDestination.COUPON_COUNTER -> subRouteStack.add(SubRoute.CouponCounter)
-                                            QuickNavDestination.AI_CHAT -> subRouteStack.add(SubRoute.AiAssistant)
-                                        }
-                                    },
-                                    onTogglePlusMenu = { isPlusMenuOpen = !isPlusMenuOpen }
-                                )
-                            }
-                        }
-                    ) { innerPadding ->
-                        // Home has no top bar in Nova mode; animating the gap stops the other tabs from jumping while they slide in.
-                        val contentTopPadding by animateDpAsState(
-                            targetValue = innerPadding.calculateTopPadding(),
-                            animationSpec = tween(240),
-                            label = "nova_content_top_padding"
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(top = contentTopPadding)
-                        ) {
-                    AnimatedContent(
-                        targetState = activeTab,
-                        transitionSpec = {
-                            val forward = targetState.ordinal >= initialState.ordinal
-                            (slideInHorizontally(animationSpec = tween(250)) { if (forward) it / 4 else -it / 4 } + fadeIn(tween(210)))
-                                .togetherWith(
-                                    slideOutHorizontally(animationSpec = tween(200)) { if (forward) -it / 5 else it / 5 } + fadeOut(tween(170))
-                                )
-                        },
-                        label = "aurora_tab_transition"
-                    ) { tab ->
-                        when (tab) {
-                            MainTab.HOME -> if (USE_NOVA_UI) NovaHomeScreen(
-                                shopName = shopNameDisplay,
-                                shopInitials = shopInitials,
-                                operatorName = operatorDisplay,
-                                isBoss = isBoss,
-                                isDark = darkModeEnabled,
-                                trainingMode = trainingMode,
-                                language = language,
-                                summary = summary,
-                                transactions = transactions,
-                                parties = parties,
-                                onRemind = { party ->
-                                    InvoicePdfGenerator.shareUdharReminder(
-                                        context = context,
-                                        party = party,
-                                        pendingBills = transactions.filter { it.partyId == party.id && it.isPending() },
-                                        profile = profile,
-                                        language = language
-                                    )
-                                },
-                                onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
-                                onMarkDueBillPaid = { dueTxn ->
-                                    val sup = parties.firstOrNull { it.id == dueTxn.partyId }
-                                    viewModel.settleTransactionBill(
-                                        txn = dueTxn,
-                                        party = sup,
-                                        payAmount = dueTxn.udharAmount,
-                                        mode = "CASH",
-                                        note = "Paid from Home"
-                                    )
-                                },
-                                onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
-                                onToggleTheme = { viewModel.setDarkMode(!darkModeEnabled) },
-                                onOpenSearch = { isGlobalSearchOpen = true },
-                                onOpenProfile = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.PROFILE)) {
-                                        subRouteStack.add(SubRoute.Profile)
-                                    }
-                                },
-                                onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
-                                onOpenBill = { txn -> subRouteStack.add(SubRoute.InvoiceDetail(txn.id)) },
-                                onOpenSales = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SALES)) {
-                                        viewModel.clearCart(true)
-                                        selectedSaleCustomerId = null
-                                        subRouteStack.add(SubRoute.SalesBill)
-                                    }
-                                },
-                                onOpenPurchase = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.PURCHASE)) {
-                                        viewModel.clearCart(false)
-                                        selectedPurchaseSupplierId = null
-                                        subRouteStack.add(SubRoute.PurchaseBill)
-                                    }
-                                },
-                                onOpenCustomers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                        subRouteStack.add(SubRoute.Customers)
-                                    }
-                                },
-                                onOpenSuppliers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
-                                        subRouteStack.add(SubRoute.Suppliers)
-                                    }
-                                },
-                                onOpenStock = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                        subRouteStack.add(SubRoute.StockManager)
-                                    }
-                                },
-                                onOpenCashbook = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
-                                        subRouteStack.add(SubRoute.Cashbook)
-                                    }
-                                },
-                                onOpenReports = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
-                                        subRouteStack.add(SubRoute.Reports)
-                                    }
-                                },
-                                onOpenInsights = { activeTab = MainTab.INSIGHTS },
-                                onOpenStaff = {
-                                    if (isBoss) activeTab = MainTab.STAFF
-                                },
-                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
-                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
-                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
-                                onOpenFinanceVault = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
-                                },
-                                onOpenShopDocuments = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
-                                },
-                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) },
-                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
-                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
-                                onExportDesktopConsole = exportDesktopConsole
-                            ) else DashboardScreen(
-                                shopName = shopNameDisplay,
-                                activeOperatorName = operatorDisplay,
-                                isBoss = isBoss,
-                                isLoading = productsState is UiState.Loading && transactionsState is UiState.Loading,
-                                trainingMode = trainingMode,
-                                summary = summary,
-                                products = products,
-                                cashbookEntries = cashbookEntries,
-                                aiState = aiState,
-                                strings = strings,
-                                financeBankCount = financeItems.count { it.itemType == FinanceVaultType.BANK_ACCOUNT },
-                                financeCardCount = financeItems.count { it.itemType != FinanceVaultType.BANK_ACCOUNT },
-                                financeTotalLimit = financeItems.filter { it.itemType != FinanceVaultType.BANK_ACCOUNT }.sumOf { it.creditLimit },
-                                shopDocCount = shopDocs.size,
-                                onSelectPeriod = viewModel::setPeriod,
-                                onMarkDueBillPaid = { dueTxn ->
-                                    val sup = parties.firstOrNull { it.id == dueTxn.partyId }
-                                    viewModel.settleTransactionBill(
-                                        txn = dueTxn,
-                                        party = sup,
-                                        payAmount = dueTxn.udharAmount,
-                                        mode = "CASH",
-                                        note = "Paid from Home Schedule"
-                                    )
-                                },
-                                onRunAiForecast = viewModel::generateAiForecast,
-                                onExportReportPdf = exportBusinessReportPdf,
-                                onOpenStock = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                        subRouteStack.add(SubRoute.StockManager)
-                                    }
-                                },
-                                onOpenCashbook = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
-                                        subRouteStack.add(SubRoute.Cashbook)
-                                    }
-                                },
-                                onOpenSuppliers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
-                                        subRouteStack.add(SubRoute.Suppliers)
-                                    }
-                                },
-                                onOpenCustomers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                        subRouteStack.add(SubRoute.Customers)
-                                    }
-                                },
-                                onOpenReports = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
-                                        subRouteStack.add(SubRoute.Reports)
-                                    }
-                                },
-                                onOpenStaff = {
-                                    if (isBoss) activeTab = MainTab.STAFF
-                                },
-                                onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
-                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
-                                onOpenShopDocuments = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
-                                },
-                                onOpenInsights = { activeTab = MainTab.INSIGHTS },
-                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
-                                onExportDesktopConsole = exportDesktopConsole,
-                                onOpenSales = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SALES)) {
-                                        viewModel.clearCart(true)
-                                        selectedSaleCustomerId = null
-                                        subRouteStack.add(SubRoute.SalesBill)
-                                    }
-                                },
-                                onOpenPurchase = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.PURCHASE)) {
-                                        viewModel.clearCart(false)
-                                        selectedPurchaseSupplierId = null
-                                        subRouteStack.add(SubRoute.PurchaseBill)
-                                    }
-                                },
-                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
-                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
-                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
-                                onOpenFinanceVault = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
-                                },
-                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) },
-                                onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
-                                onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) }
-                            )
-
-                            MainTab.INSIGHTS -> NeoInsightsScreen(
-                                summary = summary,
-                                products = products,
-                                transactions = transactions,
-                                parties = parties,
-                                cashbook = cashbookEntries,
-                                aiState = aiState,
-                                isBoss = isBoss,
-                                onSelectPeriod = viewModel::setPeriod,
-                                onExportPdf = exportBusinessReportPdf,
-                                onRunAiForecast = viewModel::generateAiForecast,
-                                onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) }
-                            )
-
-                            MainTab.STAFF -> StaffManagementScreen(
-                                strings = strings,
-                                language = language,
-                                shopCode = shopCode,
-                                transactions = transactions,
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                gesturesEnabled = !isPlusMenuOpen && !isGlobalSearchOpen && !showShortcutEditor,
+                scrimColor = Color.Black.copy(alpha = 0.55f),
+                drawerContent = {
+                    HubDrawerContent(
+                        shopName = shopNameDisplay,
+                        shopInitials = shopInitials,
+                        operatorName = operatorDisplay,
+                        roleLabel = roleLabel,
+                        isBoss = isBoss,
+                        shopCode = shopCode,
+                        upiId = profile?.upiId.orEmpty(),
+                        isDark = darkModeEnabled,
+                        language = language,
+                        rows = drawerRows,
+                        onToggleDark = viewModel::setDarkMode,
+                        onSelectLanguage = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
+                        onAddUpi = { closeDrawerThen { subRouteStack.add(SubRoute.Profile) } },
+                        onLogout = { closeDrawerThen(signOutGoogle) },
+                        onClose = { scope.launch { drawerState.close() } }
+                    )
+                }
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    HubHomeScreen(
+                        shopName = shopNameDisplay,
+                        shopInitials = shopInitials,
+                        operatorName = operatorDisplay,
+                        roleLabel = roleLabel,
+                        isBoss = isBoss,
+                        trainingMode = trainingMode,
+                        language = language,
+                        summary = summary,
+                        transactions = transactions,
+                        parties = parties,
+                        favourites = favouriteTiles,
+                        sections = hubSections,
+                        scrollState = homeScroll,
+                        onOpenDrawer = { scope.launch { drawerState.open() } },
+                        onOpenSearch = { isGlobalSearchOpen = true },
+                        onEditShortcuts = { showShortcutEditor = true },
+                        onPinTile = { tile -> viewModel.togglePinnedShortcut(tile.key) },
+                        onRemind = { party ->
+                            InvoicePdfGenerator.shareUdharReminder(
+                                context = context,
+                                party = party,
+                                pendingBills = transactions.filter { it.partyId == party.id && it.isPending() },
                                 profile = profile,
-                                staffList = staffList,
-                                staffExpenses = staffExpenses,
-                                staffAttendance = staffAttendance,
-                                parties = parties,
-                                activeStaffId = activeStaff?.id,
-                                onCreateDirectStaff = { name, phone, email, pwd, role, perms, monthlySalary ->
-                                    val parsedPerms = perms.mapNotNull { runCatching { ScreenPermission.valueOf(it) }.getOrNull() }
-                                    viewModel.createApprovedStaffByBoss(name, phone, email, pwd, role, parsedPerms, monthlySalary)
-                                },
-                                onApproveStaff = { staff, perms ->
-                                    val parsedPerms = perms.mapNotNull { runCatching { ScreenPermission.valueOf(it) }.getOrNull() }
-                                    viewModel.approveStaffMember(staff, parsedPerms)
-                                },
-                                onRejectStaff = viewModel::rejectStaffMember,
-                                onDeleteStaff = { staffId ->
-                                    staffList.firstOrNull { it.id == staffId }?.let(viewModel::deleteStaffMember)
-                                },
-                                onEnsureLinkedCustomer = { staff -> viewModel.ensureLinkedCustomerForStaff(staff) },
-                                onOpenLinkedCustomerKhata = { partyId -> subRouteStack.add(SubRoute.PartyDetail(partyId)) },
-                                onStartSaleForStaff = { partyId ->
-                                    viewModel.clearCart(true)
-                                    selectedSaleCustomerId = partyId
-                                    subRouteStack.add(SubRoute.SalesBill)
-                                },
-                                onSetAttendance = viewModel::setStaffAttendance,
-                                onUpdateSalarySetup = { staff, monthlySalary, startMs, absentDays ->
-                                    viewModel.updateStaffSalarySetup(staff, monthlySalary, startMs, absentDays)
-                                },
-                                onAddStaffExpense = { staff, type, amount, note, logCashbook ->
-                                    viewModel.addStaffExpense(staff, type, amount, note, logCashbook)
-                                },
-                                onDeleteStaffExpense = viewModel::deleteStaffExpense,
-                                onSettleSalaryCycle = { staff, unsettled, payableDays, netPayable, note, logCashbook ->
-                                    viewModel.settleStaffSalaryCycle(staff, unsettled, payableDays, netPayable, note, logCashbook)
-                                },
-                                onSwitchToStaff = { id ->
-                                    viewModel.switchActiveStaff(id)
-                                    activeTab = MainTab.HOME
-                                },
-                                onBack = { activeTab = MainTab.HOME },
-                                embedded = true
+                                language = language
                             )
-
-                            MainTab.SETTINGS -> if (USE_NOVA_UI && !novaClassicSettings) NovaMoreScreen(
-                                shopName = shopNameDisplay,
-                                shopInitials = shopInitials,
-                                operatorLabel = operatorBadgeLabel,
-                                isOwner = isWorkspaceOwnerBoss,
-                                isDark = darkModeEnabled,
-                                language = language,
-                                onToggleDark = viewModel::setDarkMode,
-                                onSelectLanguage = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
-                                onOpenProfile = { subRouteStack.add(SubRoute.Profile) },
-                                onOpenStock = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                        subRouteStack.add(SubRoute.StockManager)
-                                    }
-                                },
-                                onOpenCustomers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                        subRouteStack.add(SubRoute.Customers)
-                                    }
-                                },
-                                onOpenSuppliers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
-                                        subRouteStack.add(SubRoute.Suppliers)
-                                    }
-                                },
-                                onOpenCashbook = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
-                                        subRouteStack.add(SubRoute.Cashbook)
-                                    }
-                                },
-                                onOpenReports = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
-                                        subRouteStack.add(SubRoute.Reports)
-                                    }
-                                },
-                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
-                                onOpenShopDocuments = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
-                                },
-                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
-                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
-                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
-                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
-                                onOpenFinanceVault = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
-                                },
-                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) },
-                                onExportDesktopConsole = exportDesktopConsole,
-                                onOpenChangePin = {
-                                    changeOldPin = ""
-                                    changeNewPin = ""
-                                    showChangePinDialog = true
-                                },
-                                onSwitchOperator = {
-                                    showOperatorPortalExplicitly = true
-                                    viewModel.switchToOperatorPortal()
-                                },
-                                onSignOut = signOutGoogle,
-                                onOpenAdvanced = { novaClassicSettings = true }
-                            ) else SettingsHubScreen(
-                                shopName = shopNameDisplay,
-                                operatorLabel = operatorBadgeLabel,
-                                isBoss = isWorkspaceOwnerBoss,
-                                darkModeEnabled = darkModeEnabled,
-                                language = language,
-                                trainingMode = trainingMode,
-                                onToggleDarkMode = viewModel::setDarkMode,
-                                onSelectLanguage = { lang -> viewModel.setLanguage(lang, markSetupDone = true) },
-                                onToggleTrainingMode = viewModel::setTrainingMode,
-                                onOpenProfile = { subRouteStack.add(SubRoute.Profile) },
-                                onOpenStock = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.STOCK)) {
-                                        subRouteStack.add(SubRoute.StockManager)
-                                    }
-                                },
-                                onOpenUnitTemplates = { subRouteStack.add(SubRoute.UnitTemplates()) },
-                                onOpenImprovizeStockLab = { subRouteStack.add(SubRoute.ImprovizeStockLab) },
-                                improvizedStockApproved = improvizedStockApproved,
-                                onOpenCustomers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CUSTOMERS)) {
-                                        subRouteStack.add(SubRoute.Customers)
-                                    }
-                                },
-                                onOpenSuppliers = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.SUPPLIERS)) {
-                                        subRouteStack.add(SubRoute.Suppliers)
-                                    }
-                                },
-                                onOpenCashbook = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.CASHBOOK)) {
-                                        subRouteStack.add(SubRoute.Cashbook)
-                                    }
-                                },
-                                onOpenReports = {
-                                    if (isBoss || permittedModules.contains(ScreenPermission.REPORTS)) {
-                                        subRouteStack.add(SubRoute.Reports)
-                                    }
-                                },
-                                onOpenShopDocuments = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.ShopDocuments)
-                                },
-                                onOpenChangePin = {
-                                    changeOldPin = ""
-                                    changeNewPin = ""
-                                    showChangePinDialog = true
-                                },
-                                onOpenForgotPin = {
-                                    forgotVerifyEmail = profile?.bossEmail?.ifBlank { userEmail } ?: userEmail
-                                    forgotNewPin = ""
-                                    showForgotPinDialog = true
-                                },
-                                onSwitchOperator = {
-                                    showOperatorPortalExplicitly = true
-                                    viewModel.switchToOperatorPortal()
-                                },
-                                onSignOutGoogle = signOutGoogle,
-                                onResetTestData = {
-                                    resetDataConfirmPin = ""
-                                    showResetDataDialog = true
-                                },
-                                onDeleteBusinessAccount = {
-                                    deleteConfirmPin = ""
-                                    showDeleteAccountDialog = true
-                                },
-                                onSendDailyNotification = {
-                                    IbmsNotificationHelper.notifyDailyShopAlerts(
-                                        context = context,
-                                        shopName = shopNameDisplay,
-                                        lowStockProducts = products.filter { it.isLowStock },
-                                        todaySupplierCount = summary.todayRouteSuppliers.size,
-                                        totalPayable = summary.totalPayable,
-                                        todaySales = summary.totalSales,
-                                        cashInHand = summary.cashInHand,
-                                        chequeDueCount = summary.todayDueAlerts.count { it.isCheque }
-                                    )
-                                },
-                                onOpenPaymentCollections = { subRouteStack.add(SubRoute.PaymentCollections) },
-                                onOpenCouponCounter = { subRouteStack.add(SubRoute.CouponCounter) },
-                                onExportDesktopConsole = exportDesktopConsole,
-                                bottomNavSlotKeys = bottomNavSlots,
-                                onSaveBottomNavSlots = viewModel::setBottomNavSlots,
-                                onOpenBottomNavCustomizer = { showBottomNavCustomizer = true },
-                                onOpenStockExchange = { subRouteStack.add(SubRoute.StockExchange) },
-                                onOpenReturnNotes = { subRouteStack.add(SubRoute.ReturnNotes) },
-                                onOpenFinanceVault = {
-                                    if (isWorkspaceOwnerBoss) subRouteStack.add(SubRoute.FinanceVault)
-                                },
-                                onOpenAiAssistant = { subRouteStack.add(SubRoute.AiAssistant) }
+                        },
+                        onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                        onMarkDueBillPaid = { dueTxn ->
+                            val sup = parties.firstOrNull { it.id == dueTxn.partyId }
+                            viewModel.settleTransactionBill(
+                                txn = dueTxn,
+                                party = sup,
+                                payAmount = dueTxn.udharAmount,
+                                mode = "CASH",
+                                note = "Paid from Home"
                             )
-                        }
-                    }
+                        },
+                        onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
+                        onOpenHistory = { subRouteStack.add(SubRoute.BillHistory("ALL")) },
+                        onOpenBill = { txn -> subRouteStack.add(SubRoute.InvoiceDetail(txn.id)) },
+                        onOpenCustomers = { if (allowed(ScreenPermission.CUSTOMERS)) subRouteStack.add(SubRoute.Customers) },
+                        onOpenSuppliers = { if (allowed(ScreenPermission.SUPPLIERS)) subRouteStack.add(SubRoute.Suppliers) },
+                        onOpenStock = { if (allowed(ScreenPermission.STOCK)) subRouteStack.add(SubRoute.StockManager) },
+                        onOpenStaff = { if (isBoss) subRouteStack.add(SubRoute.Staff) }
+                    )
+                    HubActionSheet(
+                        visible = isPlusMenuOpen,
+                        canSale = allowed(ScreenPermission.SALES),
+                        canPurchase = allowed(ScreenPermission.PURCHASE),
+                        canStock = allowed(ScreenPermission.STOCK),
+                        canCashbook = allowed(ScreenPermission.CASHBOOK),
+                        canParty = allowed(ScreenPermission.CUSTOMERS),
+                        onDismiss = { isPlusMenuOpen = false },
+                        onSale = openSale,
+                        onPurchase = openPurchase,
+                        onCashEntry = { subRouteStack.add(SubRoute.AddCashEntry) },
+                        onAddProduct = { subRouteStack.add(SubRoute.ProductEditor(null)) },
+                        onAddCustomer = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) }
+                    )
+                    HubFab(
+                        expanded = homeScroll.value < 60,
+                        open = isPlusMenuOpen,
+                        onClick = { isPlusMenuOpen = !isPlusMenuOpen },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(end = 18.dp, bottom = 18.dp)
+                    )
                 }
             }
-                }
-            }
-
-            // Plus menu: Nova quick sheet, or the old orb launcher when USE_NOVA_UI is false.
-            if (USE_NOVA_UI) {
-                NovaQuickSheet(
-                    visible = isPlusMenuOpen,
-                    strings = novaStringsFor(language),
-                    canPurchase = isBoss || permittedModules.contains(ScreenPermission.PURCHASE),
-                    canSale = isBoss || permittedModules.contains(ScreenPermission.SALES),
-                    canStock = isBoss || permittedModules.contains(ScreenPermission.STOCK),
-                    canCashbook = isBoss || permittedModules.contains(ScreenPermission.CASHBOOK),
-                    onDismiss = { isPlusMenuOpen = false },
-                    onOpenPurchase = {
-                        viewModel.clearCart(false)
-                        selectedPurchaseSupplierId = null
-                        subRouteStack.add(SubRoute.PurchaseBill)
-                    },
-                    onOpenSale = {
-                        viewModel.clearCart(true)
-                        selectedSaleCustomerId = null
-                        subRouteStack.add(SubRoute.SalesBill)
-                    },
-                    onOpenAddStock = { subRouteStack.add(SubRoute.ProductEditor(null)) },
-                    onOpenCashbook = { subRouteStack.add(SubRoute.AddCashEntry) }
-                )
-            } else {
-                // Animated '+' Center Orb Action Launcher Overlay
-                PlusActionLauncherOverlay(
-                    visible = isPlusMenuOpen,
-                    canPurchase = isBoss || permittedModules.contains(ScreenPermission.PURCHASE),
-                    canSale = isBoss || permittedModules.contains(ScreenPermission.SALES),
-                    canStock = isBoss || permittedModules.contains(ScreenPermission.STOCK),
-                    canCashbook = isBoss || permittedModules.contains(ScreenPermission.CASHBOOK),
-                    onDismiss = { isPlusMenuOpen = false },
-                    onOpenPurchase = {
-                        viewModel.clearCart(false)
-                        selectedPurchaseSupplierId = null
-                        subRouteStack.add(SubRoute.PurchaseBill)
-                    },
-                    onOpenSale = {
-                        viewModel.clearCart(true)
-                        selectedSaleCustomerId = null
-                        subRouteStack.add(SubRoute.SalesBill)
-                    },
-                    onOpenAddStock = { subRouteStack.add(SubRoute.ProductEditor(null)) },
-                    onOpenCashbook = { subRouteStack.add(SubRoute.AddCashEntry) }
-                )
-            }
-
-            // Full-Height IME-Safe Global Search Overlay
-            GlobalQuickSearchOverlay(
+            HubSearchOverlay(
                 visible = isGlobalSearchOpen,
+                tiles = allHubTiles,
+                parties = parties,
                 products = products,
                 transactions = transactions,
-                parties = parties,
-                onOpenProduct = { prod ->
-                    isGlobalSearchOpen = false
-                    subRouteStack.add(SubRoute.ProductDetail(prod.id))
-                },
-                onOpenInvoice = { txn ->
-                    isGlobalSearchOpen = false
-                    subRouteStack.add(SubRoute.InvoiceDetail(txn.id))
-                },
-                onOpenParty = { party ->
-                    isGlobalSearchOpen = false
-                    subRouteStack.add(SubRoute.PartyDetail(party.id))
-                },
+                onOpenParty = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
+                onOpenProduct = { prod -> subRouteStack.add(SubRoute.ProductDetail(prod.id)) },
+                onOpenBill = { txn -> subRouteStack.add(SubRoute.InvoiceDetail(txn.id)) },
                 onDismiss = { isGlobalSearchOpen = false }
+            )
+            HubShortcutEditor(
+                visible = showShortcutEditor,
+                sections = hubSections,
+                selectedKeys = homeShortcuts,
+                onSave = viewModel::setHomeShortcuts,
+                onDismiss = { showShortcutEditor = false }
             )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = if (topSubRoute == null) 92.dp else 12.dp)
+        )
 
         val activeDoneSaleTxn = completedSaleTxnId?.let { id ->
             transactions.firstOrNull { it.id == id }
@@ -2484,6 +2318,13 @@ private fun MainWorkspaceScreen(
             visible = showQuickCalculator,
             onDismiss = { showQuickCalculator = false }
         )
+
+        staffLoginTicket?.let { t ->
+            StaffLoginTicketDialog(
+                ticket = StaffLoginTicket(t.staffName, t.loginId, t.pin, t.shopName),
+                onDismiss = viewModel::clearStaffLoginTicket
+            )
+        }
 
         // GPay-Style Success Celebration Overlay (plays synthesized harmonic chime sound!)
         FintechSuccessOverlay(

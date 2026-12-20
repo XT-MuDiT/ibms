@@ -157,6 +157,7 @@ fun StaffManagementScreen(
         monthlySalary: Double
     ) -> Unit,
     onApproveStaff: (StaffMember, List<String>) -> Unit,
+    onCreateStaffLogin: ((name: String, phone: String, loginId: String, pin: String, role: String, permissions: List<String>, monthlySalary: Double) -> Unit)? = null,
     onRejectStaff: (StaffMember) -> Unit,
     onDeleteStaff: (String) -> Unit,
     onEnsureLinkedCustomer: (StaffMember) -> Unit,
@@ -414,151 +415,25 @@ fun StaffManagementScreen(
                 item { NeoStaffLeaderboard(approvedStaff, transactions) }
             }
 
-            // 2. Boss Quick-Create Staff Form (auto-links Customer Account)
+            // 2. Boss creates a staff member, with an app login (Login ID + PIN) unless switched off
             if (showCreateForm) {
                 item {
-                    CredBracketCard(bracketColor = FintechIndigo, elevation = 5.dp) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = "CREATE STAFF & AUTO-LINK CUSTOMER ACCOUNT",
-                                style = CredOverlineStyle,
-                                color = FintechIndigo
-                            )
-                            Text(
-                                text = "Automatically creates a linked \"Staff: <Name>\" Customer Khata so any goods billed on Udhar deduct from their salary!",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkSecondary
-                            )
-                            OutlinedTextField(
-                                value = newName,
-                                onValueChange = { newName = it },
-                                label = { Text("Staff Full Name *") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().testTag("new_staff_name_input")
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(
-                                    value = newPhone,
-                                    onValueChange = { newPhone = it.filter(Char::isDigit).take(12) },
-                                    label = { Text("Mobile Number *") },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f).testTag("new_staff_phone_input")
-                                )
-                                OutlinedTextField(
-                                    value = newSalaryText,
-                                    onValueChange = { newSalaryText = it.filter { c -> c.isDigit() || c == '.' } },
-                                    label = { Text("Monthly Salary (₹)") },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f).testTag("new_staff_salary_input")
-                                )
+                    NeoStaffCreateCard(
+                        shopCode = shopCode,
+                        onCreateWithLogin = { n, ph, loginId, pin, role, perms, sal ->
+                            if (onCreateStaffLogin != null) {
+                                onCreateStaffLogin(n, ph, loginId, pin, role, perms, sal)
+                            } else {
+                                onCreateDirectStaff(n, ph, loginId, pin, role, perms, sal)
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(
-                                    value = newEmail,
-                                    onValueChange = { newEmail = it },
-                                    label = { Text("Login Email (Optional)") },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1.2f)
-                                )
-                                OutlinedTextField(
-                                    value = newPassword,
-                                    onValueChange = { newPassword = it },
-                                    label = { Text("Password") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(0.8f)
-                                )
-                            }
-
-                            Text("ROLE", style = CredOverlineStyle, color = InkSecondary)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf("CASHIER", "MANAGER", "WAREHOUSE").forEach { r ->
-                                    FilterChip(
-                                        selected = newRole == r,
-                                        onClick = { newRole = r },
-                                        label = { Text(r, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = FintechIndigo,
-                                            selectedLabelColor = NeoOnAccent,
-                                            containerColor = SurfaceMuted
-                                        )
-                                    )
-                                }
-                            }
-
-                            Text("ASSIGNED SCREEN ACCESS", style = CredOverlineStyle, color = InkSecondary)
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                ScreenPermission.entries
-                                    .filter { it != ScreenPermission.PROFILE }
-                                    .chunked(3)
-                                    .forEach { rowPerms ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            rowPerms.forEach { perm ->
-                                                val checked = newPerms.contains(perm.name)
-                                                FilterChip(
-                                                    selected = checked,
-                                                    onClick = {
-                                                        newPerms = if (checked) newPerms - perm.name else newPerms + perm.name
-                                                    },
-                                                    label = {
-                                                        Text(
-                                                            text = perm.name,
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            maxLines = 1
-                                                        )
-                                                    },
-                                                    colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = FintechEmerald,
-                                                        selectedLabelColor = NeoOnAccent,
-                                                        containerColor = SurfaceMuted
-                                                    )
-                                                )
-                                            }
-                                        }
-                                    }
-                            }
-
-                            Button(
-                                onClick = {
-                                    if (newName.isNotBlank() && newPhone.isNotBlank()) {
-                                        onCreateDirectStaff(
-                                            newName.trim(),
-                                            newPhone.trim(),
-                                            newEmail.trim(),
-                                            newPassword.trim().ifBlank { "123456" },
-                                            newRole,
-                                            newPerms.toList().ifEmpty { listOf(ScreenPermission.SALES.name) },
-                                            newSalaryText.toDoubleOrNull() ?: 0.0
-                                        )
-                                        newName = ""
-                                        newPhone = ""
-                                        newEmail = ""
-                                        newSalaryText = ""
-                                        showCreateForm = false
-                                    }
-                                },
-                                enabled = newName.isNotBlank() && newPhone.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = FintechIndigo, contentColor = Color.White),
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("create_staff_submit_btn")
-                            ) {
-                                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Create Staff & Link Customer Account", fontWeight = FontWeight.ExtraBold)
-                            }
-                        }
-                    }
+                            showCreateForm = false
+                        },
+                        onCreateWithoutLogin = { n, ph, role, perms, sal ->
+                            onCreateDirectStaff(n, ph, "", com.example.data.auth.StaffAccounts.suggestPin(), role, perms, sal)
+                            showCreateForm = false
+                        },
+                        onCancel = { showCreateForm = false }
+                    )
                 }
             }
 
@@ -697,6 +572,9 @@ fun StaffManagementScreen(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
+                                        if (member.authUid.isNotBlank() && member.email.isNotBlank()) {
+                                            StaffLoginTag(member.email, Modifier.padding(top = 4.dp))
+                                        }
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.End) {

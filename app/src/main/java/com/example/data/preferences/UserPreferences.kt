@@ -22,6 +22,9 @@ class UserPreferences(private val context: Context) {
     private val salesDraftsJsonKey = stringPreferencesKey("sales_bill_drafts_json")
     private val purchaseDraftsJsonKey = stringPreferencesKey("purchase_bill_drafts_json")
     private val bottomNavSlotsKey = stringPreferencesKey("bottom_nav_slots")
+    private val homeShortcutsKey = stringPreferencesKey("home_shortcuts")
+    private val partyTagsKey = stringPreferencesKey("party_tags_json")
+    private val partyCategoriesKey = stringPreferencesKey("party_categories")
 
     val languageFlow: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
         AppLanguage.fromCode(prefs[languageKey])
@@ -64,6 +67,37 @@ class UserPreferences(private val context: Context) {
         val raw = prefs[bottomNavSlotsKey].orEmpty()
         val parsed = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3)
         if (parsed.size == 3) parsed else listOf("INSIGHTS", "STAFF", "SETTINGS")
+    }
+
+    /** Keys of the tiles pinned to "Aapke shortcuts" on the home screen. */
+    val homeShortcutsFlow: Flow<List<String>> = context.dataStore.data.map { prefs ->
+        val raw = prefs[homeShortcutsKey]
+        if (raw == null) DEFAULT_HOME_SHORTCUTS
+        else raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(8)
+    }
+
+    suspend fun setHomeShortcuts(keys: List<String>) {
+        val clean = keys.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(8)
+        context.dataStore.edit { prefs -> prefs[homeShortcutsKey] = clean.joinToString(",") }
+    }
+
+    /** Party id -> categories the user gave that customer/supplier, kept on this phone (JSON object). */
+    val partyTagsJsonFlow: Flow<String> = context.dataStore.data.map { prefs -> prefs[partyTagsKey] ?: "{}" }
+
+    suspend fun setPartyTagsJson(json: String) {
+        context.dataStore.edit { prefs -> prefs[partyTagsKey] = json }
+    }
+
+    /** The user's own category names (besides the built-in Favourite). */
+    val partyCategoriesFlow: Flow<List<String>> = context.dataStore.data.map { prefs ->
+        val raw = prefs[partyCategoriesKey]
+        if (raw == null) DEFAULT_PARTY_CATEGORIES
+        else raw.split("|").map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(20)
+    }
+
+    suspend fun setPartyCategories(names: List<String>) {
+        val clean = names.map { it.trim().replace("|", " ") }.filter { it.isNotEmpty() }.distinct().take(20)
+        context.dataStore.edit { prefs -> prefs[partyCategoriesKey] = clean.joinToString("|") }
     }
 
     suspend fun setLanguage(language: AppLanguage, markSetupComplete: Boolean = true) {
@@ -117,5 +151,10 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[bottomNavSlotsKey] = clean.joinToString(",")
         }
+    }
+
+    companion object {
+        val DEFAULT_HOME_SHORTCUTS = listOf("SALE", "PURCHASE", "CUSTOMERS", "STOCK", "CASHBOOK", "BILLS", "INSIGHTS", "ADD_PRODUCT")
+        val DEFAULT_PARTY_CATEGORIES = listOf("Hamesha udhar", "Regular", "Wholesale", "Hotel / Dhaba")
     }
 }

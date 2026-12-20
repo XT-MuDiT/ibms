@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -139,7 +140,8 @@ fun NeoInsightsScreen(
     onExportPdf: () -> Unit,
     onRunAiForecast: () -> Unit,
     onOpenProduct: (Product) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
     var tab by remember { mutableIntStateOf(0) }
@@ -177,6 +179,25 @@ fun NeoInsightsScreen(
         // ---- Header
         item {
             Row(Modifier.fillMaxWidth().neoRise(0), verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .padding(end = 12.dp)
+                            .size(42.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(palette.cardMuted)
+                            .neoPressable(scaleTo = 0.92f, onClick = onBack)
+                            .testTag("insights_back"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = palette.textPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 Column(Modifier.weight(1f)) {
                     NeoOverline("Hisaab ek nazar mein", color = palette.accentPurple)
                     Text("Insights", style = MaterialTheme.typography.headlineLarge, color = palette.textPrimary)

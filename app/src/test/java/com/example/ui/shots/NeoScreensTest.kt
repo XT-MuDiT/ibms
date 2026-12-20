@@ -57,6 +57,42 @@ import com.example.ui.viewmodel.ChartBucketPoint
 import com.example.ui.viewmodel.DashboardPeriod
 import com.example.ui.viewmodel.DashboardSummary
 import com.example.ui.viewmodel.UiState
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.DarkMode
+import com.example.ui.brand.BrandIntro
+import com.example.ui.brand.BrandLoadingScreen
+import com.example.ui.hub.HubActionSheet
+import com.example.ui.hub.HubDrawerContent
+import com.example.ui.hub.HubFab
+import com.example.ui.hub.HubHomeScreen
+import com.example.ui.hub.HubSearchOverlay
+import com.example.ui.hub.HubSection
+import com.example.ui.hub.HubSettingsScreen
+import com.example.ui.hub.HubShortcutEditor
+import com.example.ui.hub.HubTile
+import com.example.ui.screens.BossLockScreen
+import com.example.ui.screens.NeoStaffCreateCard
+import com.example.ui.screens.StaffLoginTicket
+import com.example.ui.screens.StaffLoginTicketDialog
+import com.example.ui.theme.NeoCoral
+import com.example.ui.theme.NeoMint
+import com.example.ui.theme.NeoSky
+import com.example.ui.theme.NeoSun
+import com.example.ui.theme.NeoViolet
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -404,4 +440,178 @@ class NeoScreens2Test {
     @Test fun productDetailLight() = rule.shoot("productdetail_light", dark = false) { ProductDetail() }
     @Test fun productEditorDark() = rule.shoot("producteditor_dark", dark = true) { ProductEditor() }
     @Test fun productEditorLight() = rule.shoot("producteditor_light", dark = false) { ProductEditor() }
+}
+
+
+private fun sampleHubSections(): List<HubSection> {
+    val t = { key: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color ->
+        HubTile(key, label, icon, tint, {}, hint = "$label kholo")
+    }
+    return listOf(
+        HubSection("billing", "Bikri-Kharid", "bill banao, wapas lo", NeoMint, listOf(
+            t("SALE", "Bikri bill", Icons.AutoMirrored.Filled.ReceiptLong, NeoMint),
+            t("PURCHASE", "Kharid bill", Icons.Default.LocalShipping, NeoViolet),
+            t("BILLS", "Saare bills", Icons.Default.History, NeoSky),
+            HubTile("UPI", "UPI QR", Icons.Default.Key, NeoSun, {}, badge = "New", badgeColor = NeoSun),
+            t("CALC", "Calculator", Icons.Default.Store, NeoSky)
+        )),
+        HubSection("khata", "Lena-Dena", "udhar, galla, supplier", NeoSun, listOf(
+            HubTile("CUSTOMERS", "Customers", Icons.Default.Groups, NeoMint, {}, badge = "₹1.8L", badgeColor = NeoMint),
+            HubTile("SUPPLIERS", "Suppliers", Icons.Default.Store, NeoCoral, {}, badge = "₹1.2L"),
+            t("CASHBOOK", "Galla", Icons.Default.AccountBalanceWallet, NeoSun),
+            t("ROUTE", "Supplier route", Icons.Default.History, NeoViolet)
+        )),
+        HubSection("stock", "Maal", "stock, product, units", NeoSky, listOf(
+            HubTile("STOCK", "Saara stock", Icons.Default.Inventory2, NeoSky, {}, badge = "2 kam"),
+            t("ADD_PRODUCT", "Naya product", Icons.Default.Inventory2, NeoSun)
+        )),
+        HubSection("business", "Hisaab-Kitaab", "insights, staff, papers", NeoViolet, listOf(
+            t("INSIGHTS", "Insights", Icons.Default.Insights, NeoSun),
+            HubTile("STAFF", "Staff", Icons.Default.Badge, NeoViolet, {}, badge = "1")
+        )),
+        HubSection("settings", "Setting & app", "look, PIN, logout", NeoCoral, listOf(
+            t("PROFILE", "Dukaan profile", Icons.Default.Store, NeoSun),
+            t("THEME", "Dark mode", Icons.Default.DarkMode, NeoViolet),
+            t("BOSS_PIN", "Boss PIN", Icons.Default.Key, NeoCoral)
+        ))
+    )
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w411dp-h2600dp-xhdpi")
+class HubTallTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val products = sampleProducts()
+    private val parties = sampleParties()
+    private val txns = sampleTransactions()
+    private val summary = sampleSummary(products)
+    private val sections = sampleHubSections()
+
+    @Composable
+    private fun Home() {
+        Box(Modifier.fillMaxSize()) {
+            HubHomeScreen(
+                shopName = "Shree Ganesh Traders", shopInitials = "SG", operatorName = "Mudit", roleLabel = "MALIK", isBoss = true,
+                trainingMode = false, language = AppLanguage.HINGLISH, summary = summary, transactions = txns, parties = parties,
+                favourites = sections.flatMap { it.tiles }.take(8), sections = sections, scrollState = rememberScrollState(),
+                onOpenDrawer = {}, onOpenSearch = {}, onEditShortcuts = {}, onPinTile = {}, onRemind = {}, onOpenParty = {},
+                onMarkDueBillPaid = {}, onOpenProduct = {}, onOpenHistory = {}, onOpenBill = {}, onOpenCustomers = {},
+                onOpenSuppliers = {}, onOpenStock = {}, onOpenStaff = {}
+            )
+            HubFab(expanded = true, open = false, onClick = {}, modifier = Modifier.align(Alignment.BottomEnd).padding(18.dp))
+        }
+    }
+
+    @Test fun hubHomeDark() = rule.shoot("hub_home_dark", dark = true) { Home() }
+    @Test fun hubHomeLight() = rule.shoot("hub_home_light", dark = false) { Home() }
+    @Test fun hubSettingsDark() = rule.shoot("hub_settings_dark", dark = true) {
+        HubSettingsScreen(sections = sections, isDark = true, language = AppLanguage.HINGLISH, onToggleDark = {}, onSelectLanguage = {}, onBack = {})
+    }
+    @Test fun staffCreateLight() = rule.shoot("staff_create_light", dark = false) {
+        Column(Modifier.padding(16.dp)) {
+            NeoStaffCreateCard(shopCode = "SG42AB", onCreateWithLogin = { _, _, _, _, _, _, _ -> }, onCreateWithoutLogin = { _, _, _, _, _ -> }, onCancel = {})
+        }
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xhdpi")
+class HubPhoneTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val products = sampleProducts()
+    private val parties = sampleParties()
+    private val txns = sampleTransactions()
+    private val summary = sampleSummary(products)
+    private val sections = sampleHubSections()
+
+    @Composable
+    private fun HomeWithSheet(open: Boolean) {
+        Box(Modifier.fillMaxSize()) {
+            HubHomeScreen(
+                shopName = "Shree Ganesh Traders", shopInitials = "SG", operatorName = "Mudit", roleLabel = "MALIK", isBoss = true,
+                trainingMode = false, language = AppLanguage.HINGLISH, summary = summary, transactions = txns, parties = parties,
+                favourites = sections.flatMap { it.tiles }.take(8), sections = sections, scrollState = rememberScrollState(),
+                onOpenDrawer = {}, onOpenSearch = {}, onEditShortcuts = {}, onPinTile = {}, onRemind = {}, onOpenParty = {},
+                onMarkDueBillPaid = {}, onOpenProduct = {}, onOpenHistory = {}, onOpenBill = {}, onOpenCustomers = {},
+                onOpenSuppliers = {}, onOpenStock = {}, onOpenStaff = {}
+            )
+            HubActionSheet(
+                visible = open, canSale = true, canPurchase = true, canStock = true, canCashbook = true, canParty = true,
+                onDismiss = {}, onSale = {}, onPurchase = {}, onCashEntry = {}, onAddProduct = {}, onAddCustomer = {}
+            )
+            HubFab(expanded = !open, open = open, onClick = {}, modifier = Modifier.align(Alignment.BottomEnd).padding(18.dp))
+        }
+    }
+
+    @Test fun phoneHomeDark() = rule.shoot("phone_home_dark", dark = true) { HomeWithSheet(false) }
+    @Test fun phoneHomeLight() = rule.shoot("phone_home_light", dark = false) { HomeWithSheet(false) }
+    @Test fun phoneSheetDark() = rule.shoot("phone_sheet_dark", dark = true) { HomeWithSheet(true) }
+    @Test fun phoneSheetLight() = rule.shoot("phone_sheet_light", dark = false) { HomeWithSheet(true) }
+    @Test fun drawerDark() = rule.shoot("drawer_dark", dark = true) {
+        HubDrawerContent(
+            shopName = "Shree Ganesh Traders", shopInitials = "SG", operatorName = "Mudit", roleLabel = "MALIK", isBoss = true,
+            shopCode = "SG42AB", upiId = "shreeganesh@okaxis", isDark = true, language = AppLanguage.HINGLISH,
+            rows = sections.last().tiles, onToggleDark = {}, onSelectLanguage = {}, onAddUpi = {}, onLogout = {}, onClose = {}
+        )
+    }
+    @Test fun drawerLight() = rule.shoot("drawer_light", dark = false) {
+        HubDrawerContent(
+            shopName = "Shree Ganesh Traders", shopInitials = "SG", operatorName = "Mudit", roleLabel = "MALIK", isBoss = true,
+            shopCode = "SG42AB", upiId = "", isDark = false, language = AppLanguage.HINGLISH,
+            rows = sections.last().tiles, onToggleDark = {}, onSelectLanguage = {}, onAddUpi = {}, onLogout = {}, onClose = {}
+        )
+    }
+    @Test fun searchDark() = rule.shoot("search_dark", dark = true, actions = { rule.onNodeWithTag("hub_search_input").performTextInput("ra") }) {
+        HubSearchOverlay(
+            visible = true, tiles = sections.flatMap { it.tiles }, parties = parties, products = products, transactions = txns,
+            onOpenParty = {}, onOpenProduct = {}, onOpenBill = {}, onDismiss = {}
+        )
+    }
+    @Test fun searchEmptyLight() = rule.shoot("search_empty_light", dark = false) {
+        HubSearchOverlay(
+            visible = true, tiles = sections.flatMap { it.tiles }, parties = parties, products = products, transactions = txns,
+            onOpenParty = {}, onOpenProduct = {}, onOpenBill = {}, onDismiss = {}
+        )
+    }
+    @Test fun shortcutsLight() = rule.shoot("shortcuts_light", dark = false) {
+        HubShortcutEditor(visible = true, sections = sections, selectedKeys = listOf("SALE", "PURCHASE", "CUSTOMERS"), onSave = {}, onDismiss = {})
+    }
+    @Test fun bossLockDark() = rule.shoot("boss_lock_dark", dark = true) {
+        BossLockScreen(shopName = "Shree Ganesh Traders", errorMessage = null, isBusy = false, onUnlock = {}, onForgotPin = {}, onLogout = {})
+    }
+    @Test fun ticketDark() = rule.shoot("staff_ticket_dark", dark = true) {
+        StaffLoginTicketDialog(ticket = StaffLoginTicket("Ramesh", "9876543210", "482913", "Shree Ganesh Traders"), onDismiss = {})
+    }
+    @Test fun introMid() = rule.shoot("brand_intro_mid", dark = true, settleMillis = 500) { BrandIntro(onFinished = {}, durationMillis = 60000L) }
+    @Test fun introEnd() = rule.shoot("brand_intro_end", dark = true, settleMillis = 2500) { BrandIntro(onFinished = {}, durationMillis = 60000L) }
+    @Test fun loaderLight() = rule.shoot("brand_loader_light", dark = false) { BrandLoadingScreen(subtitle = "Aapki dukaan khul rahi hai…") }
+
+    @Composable
+    private fun Auth(dark: Boolean) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.runtime.remember {
+            if (com.google.firebase.FirebaseApp.getApps(ctx).isEmpty()) {
+                com.google.firebase.FirebaseApp.initializeApp(
+                    ctx,
+                    com.google.firebase.FirebaseOptions.Builder()
+                        .setApplicationId("1:123456789:android:abcdef123456")
+                        .setApiKey("fake-key-for-screenshots")
+                        .setProjectId("screenshots")
+                        .build()
+                )
+            }
+            true
+        }
+        NeoAuthScreen(selectedLanguage = AppLanguage.HINGLISH, isDark = dark, onAuthSuccess = {})
+    }
+    @Test fun authChooseDark() = rule.shoot("auth_choose_dark", dark = true) { Auth(true) }
+    @Test fun authChooseLight() = rule.shoot("auth_choose_light", dark = false) { Auth(false) }
+    @Test fun authStaffDark() = rule.shoot("auth_staff_dark", dark = true, actions = { rule.onNodeWithTag("auth_role_staff").performClick() }) { Auth(true) }
+    @Test fun authBossLight() = rule.shoot("auth_boss_light", dark = false, actions = { rule.onNodeWithTag("auth_role_boss").performClick() }) { Auth(false) }
 }

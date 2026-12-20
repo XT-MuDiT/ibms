@@ -15,4 +15,7 @@
     <cache-path
         name="console"
         path="console/" />
+    <cache-path
+        name="share"
+        path="share/" />
 </paths>

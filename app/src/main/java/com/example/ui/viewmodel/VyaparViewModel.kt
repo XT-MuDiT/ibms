@@ -3,6 +3,8 @@ package com.example.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
+import com.example.data.auth.StaffAccounts
 import com.example.data.model.AiAssistantRole
 import com.example.data.model.AiChatMessage
 import com.example.data.model.AiForecastResult
@@ -213,6 +215,22 @@ class VyaparViewModel(
 
     private val _isOperatorBusy = MutableStateFlow(false)
     val isOperatorBusy: StateFlow<Boolean> = _isOperatorBusy.asStateFlow()
+
+    val homeShortcuts: StateFlow<List<String>> = preferences.homeShortcutsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserPreferences.DEFAULT_HOME_SHORTCUTS)
+
+    val partyTagsJson: StateFlow<String> = preferences.partyTagsJsonFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "{}")
+
+    val partyCategories: StateFlow<List<String>> = preferences.partyCategoriesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserPreferences.DEFAULT_PARTY_CATEGORIES)
+
+    /** Set after the boss makes a staff login, so the screen can show the Login ID and PIN once. */
+    private val _staffLoginTicket = MutableStateFlow<StaffLoginTicketData?>(null)
+    val staffLoginTicket: StateFlow<StaffLoginTicketData?> = _staffLoginTicket.asStateFlow()
+
+    private val _isCreatingStaffLogin = MutableStateFlow(false)
+    val isCreatingStaffLogin: StateFlow<Boolean> = _isCreatingStaffLogin.asStateFlow()
 
     private val _operatorAuthError = MutableStateFlow<String?>(null)
     val operatorAuthError: StateFlow<String?> = _operatorAuthError.asStateFlow()
@@ -1261,6 +1279,103 @@ class VyaparViewModel(
                     )
                 }
             }
+        }
+    }
+
+    // --- Home shortcuts & party categories (kept on this phone) ---
+
+    fun setHomeShortcuts(keys: List<String>) {
+        viewModelScope.launch { preferences.setHomeShortcuts(keys) }
+    }
+
+    fun togglePinnedShortcut(key: String) {
+        val now = homeShortcuts.value
+        val next = if (key in now) now - key else (now + key).takeLast(8)
+        viewModelScope.launch { preferences.setHomeShortcuts(next) }
+        _actionFeedback.value = if (key in now) "Shortcut hata diya" else "Shortcut me jod diya"
+    }
+
+    fun setPartyTagsJson(json: String) {
+        viewModelScope.launch { preferences.setPartyTagsJson(json) }
+    }
+
+    fun setPartyCategories(names: List<String>) {
+        viewModelScope.launch { preferences.setPartyCategories(names) }
+    }
+
+    // --- Staff logins made by the boss (Firebase email/password, see StaffAccounts) ---
+
+    /** A staff phone signed in with a boss-made login: open that boss's shop as this staff member. */
+    fun enterStaffWorkspace(ownerUid: String) {
+        viewModelScope.launch {
+            _operatorAuthError.value = null
+            preferences.setWorkspaceOwnerUid(ownerUid)
+            preferences.setActiveStaffId(currentUserId)
+        }
+    }
+
+    fun clearStaffLoginTicket() {
+        _staffLoginTicket.value = null
+    }
+
+    fun createStaffWithLogin(
+        appContext: Context,
+        databaseId: String,
+        name: String,
+        phone: String,
+        loginId: String,
+        pin: String,
+        role: String,
+        allowedScreens: List<ScreenPermission>,
+        monthlySalary: Double
+    ) {
+        val ownerUid = workspaceOwnerUid.value
+        if (ownerUid != currentUserId) {
+            _actionFeedback.value = "Sirf dukaan ka malik staff login bana sakta hai."
+            return
+        }
+        if (_isCreatingStaffLogin.value) return
+        val shopName = (profileState.value as? UiState.Success)?.data?.businessName.orEmpty()
+        viewModelScope.launch {
+            _isCreatingStaffLogin.value = true
+            _actionFeedback.value = "$name ka login ban raha hai…"
+            val created = StaffAccounts.createLogin(
+                context = appContext,
+                databaseId = databaseId,
+                ownerUid = ownerUid,
+                loginId = loginId,
+                secret = pin,
+                staffName = name,
+                phone = phone,
+                role = role
+            )
+            created.onSuccess { staffUid ->
+                val staff = StaffMember(
+                    authUid = staffUid,
+                    name = name.trim(),
+                    email = loginId,
+                    phone = phone.trim(),
+                    role = role.ifBlank { "STAFF" },
+                    pin = "",
+                    passwordHash = "",
+                    verificationStatus = "APPROVED",
+                    allowedScreens = allowedScreens.map { it.name },
+                    isActive = true,
+                    monthlySalary = monthlySalary.coerceAtLeast(0.0),
+                    salaryStartDateMs = System.currentTimeMillis(),
+                    absentDays = 0
+                )
+                repository.saveStaffMember(staff, targetOwnerUid = ownerUid).onSuccess { savedId ->
+                    repository.ensureLinkedCustomerForStaff(staff.copy(id = savedId), targetOwnerUid = ownerUid)
+                    _staffLoginTicket.value = StaffLoginTicketData(name.trim(), loginId, pin, shopName.ifBlank { "Shop" })
+                    _actionFeedback.value = "${name.trim()} ka login taiyaar!"
+                }.onFailure { err ->
+                    handleMutationFailure("Approving Staff Login", err)
+                }
+            }.onFailure { err ->
+                _actionFeedback.value = err.message ?: "Staff login nahi bana"
+            }
+            _isCreatingStaffLogin.value = false
         }
     }
 
@@ -2729,3 +2844,11 @@ class VyaparViewModel(
         }
     }
 }
+
+/** Login details of a staff account the boss just made; shown once and then cleared. */
+data class StaffLoginTicketData(
+    val staffName: String,
+    val loginId: String,
+    val pin: String,
+    val shopName: String
+)

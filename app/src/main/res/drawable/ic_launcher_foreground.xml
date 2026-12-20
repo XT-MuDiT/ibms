@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/ic_ibms_logo"
-        android:gravity="center" />
-</layer-list>
+<!-- IBMS mark: check + rising arrow + coin. Same geometry as ui/brand/Brand.kt (tile space mapped to 18..90). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,51.84 L48.24,65.52 L70.56,39.6"
+        android:strokeColor="#17130A"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.56" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58.32,39.6 L70.56,39.6 L70.56,51.84"
+        android:strokeColor="#17130A"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.56" />
+    <path
+        android:fillColor="#17130A"
+        android:pathData="M66.6,71.28 a4.68,4.68 0 1,0 9.36,0 a4.68,4.68 0 1,0 -9.36,0 z" />
+</vector>

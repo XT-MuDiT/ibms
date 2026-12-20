@@ -9,6 +9,10 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// CI builds get a version number that always goes up (1000 + GitHub run number), so a phone
+// never treats a new build as an older one. Local / AI Studio builds keep 1.
+val ciRunNumber: Int? = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -17,8 +21,8 @@ android {
     applicationId = "com.aistudio.vyaparflow.krmzpq"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = ciRunNumber?.let { 1000 + it } ?: 1
+    versionName = ciRunNumber?.let { "3.0.$it" } ?: "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

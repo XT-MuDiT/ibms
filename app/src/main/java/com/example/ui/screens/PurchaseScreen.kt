@@ -67,6 +67,7 @@ import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
 import com.example.data.model.CartLineItem
 import com.example.data.model.CounterBillDraft
+import com.example.data.model.KhataEntry
 import com.example.data.model.KhataParty
 import com.example.data.model.Product
 import com.example.data.model.UnitLevel
@@ -109,6 +110,7 @@ fun PurchaseScreen(
     trainingMode: Boolean,
     improvizedMode: Boolean = false,
     selectedSupplierId: String?,
+    khataEntries: List<KhataEntry> = emptyList(),
     drafts: List<CounterBillDraft> = emptyList(),
     onResumeDraft: ((CounterBillDraft) -> Boolean)? = null,
     onDeleteDraft: ((String) -> Unit)? = null,
@@ -523,6 +525,25 @@ fun PurchaseScreen(
                                 onOpenPicker = { showPartyPicker = true },
                                 onCreateNewParty = onOpenCreateSupplier
                             )
+                        }
+
+                        item {
+                            val ss = selectedSupplier
+                            if (ss == null) {
+                                QuickPartyChips(parties = suppliers, transactions = allTxns, isSale = false, onPick = { onSelectSupplierId(it.id) })
+                            } else {
+                                PartyKhataSnapshot(
+                                    party = ss,
+                                    transactions = allTxns,
+                                    entries = khataEntries,
+                                    products = products,
+                                    isSale = false,
+                                    onRepeatLastBill = { lines ->
+                                        lines.forEach { (prod, lvl, qty) -> onAddToCart(prod, lvl, qty) }
+                                        currentStep = 1
+                                    }
+                                )
+                            }
                         }
 
                         if (drafts.isNotEmpty()) {
@@ -1056,7 +1077,11 @@ fun PurchaseScreen(
                                     couponAmountText = couponAmountText,
                                     onCouponAmountChange = { couponAmountText = it },
                                     couponNoteText = couponNoteText,
-                                    onCouponNoteChange = { couponNoteText = it }
+                                    onCouponNoteChange = { couponNoteText = it },
+                                    hasParty = selectedSupplier != null,
+                                    previousOwed = selectedSupplier?.let { sp ->
+                                        com.example.ui.util.KhataLedger.position(sp, allTxns.filter { it.partyId == sp.id && it.type == "PURCHASE" }, khataEntries.filter { it.partyId == sp.id }).owedNow
+                                    }
                                 )
                             }
                         }

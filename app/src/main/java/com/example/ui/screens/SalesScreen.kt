@@ -87,6 +87,7 @@ import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
 import com.example.data.model.CartLineItem
 import com.example.data.model.CounterBillDraft
+import com.example.data.model.KhataEntry
 import com.example.data.model.KhataParty
 import com.example.data.model.Product
 import com.example.data.model.StaffMember
@@ -132,6 +133,7 @@ fun SalesScreen(
     trainingMode: Boolean,
     improvizedMode: Boolean = false,
     selectedCustomerId: String?,
+    khataEntries: List<KhataEntry> = emptyList(),
     staffList: List<StaffMember> = emptyList(),
     drafts: List<CounterBillDraft> = emptyList(),
     onResumeDraft: ((CounterBillDraft) -> Boolean)? = null,
@@ -762,6 +764,25 @@ fun SalesScreen(
                                 onOpenPicker = { showPartyPicker = true },
                                 onCreateNewParty = onOpenCreateCustomer
                             )
+                        }
+
+                        item {
+                            val sc = selectedCustomer
+                            if (sc == null) {
+                                QuickPartyChips(parties = customers, transactions = allTxns, isSale = true, onPick = { onSelectCustomerId(it.id) })
+                            } else {
+                                PartyKhataSnapshot(
+                                    party = sc,
+                                    transactions = allTxns,
+                                    entries = khataEntries,
+                                    products = products,
+                                    isSale = true,
+                                    onRepeatLastBill = { lines ->
+                                        lines.forEach { (prod, lvl, qty) -> onAddToCart(prod, lvl, qty) }
+                                        currentStep = 1
+                                    }
+                                )
+                            }
                         }
 
                         if (isStaffLinkedCustomer) {
@@ -1650,7 +1671,11 @@ fun SalesScreen(
                                     couponAmountText = couponAmountText,
                                     onCouponAmountChange = { couponAmountText = it },
                                     couponNoteText = couponNoteText,
-                                    onCouponNoteChange = { couponNoteText = it }
+                                    onCouponNoteChange = { couponNoteText = it },
+                                    hasParty = selectedCustomer != null,
+                                    previousOwed = selectedCustomer?.let { c ->
+                                        com.example.ui.util.KhataLedger.position(c, allTxns.filter { it.partyId == c.id && it.type == "SALE" }, khataEntries.filter { it.partyId == c.id }).owedNow
+                                    }
                                 )
                             }
                         }

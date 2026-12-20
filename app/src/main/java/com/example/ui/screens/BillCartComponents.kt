@@ -2309,7 +2309,9 @@ fun PaymentSettlementCard(
     couponAmountText: String = "",
     onCouponAmountChange: ((String) -> Unit)? = null,
     couponNoteText: String = "",
-    onCouponNoteChange: ((String) -> Unit)? = null
+    onCouponNoteChange: ((String) -> Unit)? = null,
+    hasParty: Boolean = false,
+    previousOwed: Double? = null
 ) {
     val palette = LocalIbmsPalette.current
     val modes = if (isSale) {
@@ -2682,6 +2684,14 @@ fun PaymentSettlementCard(
                         modifier = Modifier.weight(1.1f)
                     )
                 }
+                CashHelperRow(
+                    isSale = isSale,
+                    netTotal = netTotal,
+                    paidText = paidNowText,
+                    hasParty = hasParty,
+                    previousOwed = previousOwed,
+                    onPick = onPaidNowChange
+                )
             } else {
                 OutlinedTextField(
                     value = noteText,

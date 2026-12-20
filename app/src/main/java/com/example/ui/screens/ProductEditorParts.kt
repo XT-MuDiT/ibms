@@ -223,7 +223,7 @@ fun ProductStepTrack(current: Int, onSelect: (Int) -> Unit, canOpen: (Int) -> Bo
     val steps: List<Pair<String, ImageVector>> = listOf(
         "Pehchaan" to Icons.Default.Label,
         "Packing" to Icons.Default.Inventory2,
-        "Rate aur stock" to Icons.Default.Sell
+        "Rate-Stock" to Icons.Default.Sell
     )
     val fill by animateFloatAsState(current / (steps.size - 1f), tween(380), label = "step_fill")
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

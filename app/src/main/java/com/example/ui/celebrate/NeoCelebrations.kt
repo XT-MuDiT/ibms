@@ -441,6 +441,13 @@ fun NeoSaleDoneScreen(
             }
 
             Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionKey("WhatsApp", Icons.Default.Share, NeoMint, Modifier.weight(1f), "sale_done_whatsapp") { onWhatsApp(txn) }
+                ActionKey("PDF", Icons.Default.PictureAsPdf, NeoCoral, Modifier.weight(1f), "sale_done_pdf") { onSharePdf(txn) }
+                ActionKey("Print", Icons.Default.Print, NeoSky, Modifier.weight(1f), "sale_done_print") { onPrint(txn) }
+                ActionKey("Bill", Icons.AutoMirrored.Filled.ReceiptLong, NeoViolet, Modifier.weight(1f), "sale_done_invoice") { onOpenInvoice(txn) }
+            }
+            Spacer(Modifier.height(18.dp))
             // Receipt
             Column(
                 Modifier
@@ -495,13 +502,6 @@ fun NeoSaleDoneScreen(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionKey("WhatsApp", Icons.Default.Share, NeoMint, Modifier.weight(1f), "sale_done_whatsapp") { onWhatsApp(txn) }
-                ActionKey("PDF", Icons.Default.PictureAsPdf, NeoCoral, Modifier.weight(1f), "sale_done_pdf") { onSharePdf(txn) }
-                ActionKey("Print", Icons.Default.Print, NeoSky, Modifier.weight(1f), "sale_done_print") { onPrint(txn) }
-                ActionKey("Bill", Icons.AutoMirrored.Filled.ReceiptLong, NeoViolet, Modifier.weight(1f), "sale_done_invoice") { onOpenInvoice(txn) }
-            }
         }
         NeoConfetti(burstKey = burst, modifier = Modifier.fillMaxSize())
         Box(

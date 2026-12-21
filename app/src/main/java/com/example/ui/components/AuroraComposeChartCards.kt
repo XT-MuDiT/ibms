@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.util.tx
 import androidx.compose.animation.AnimatedVisibility
 import com.example.ui.theme.NeoOnAccent
 import androidx.compose.animation.core.Animatable
@@ -1548,7 +1549,7 @@ fun StackedColumnChartCard(
         selectedBannerText = selectedText,
         modifier = modifier
     ) {
-        ChartLegendRow(listOf("Cash" to AuroraEmerald, "UPI/Bank" to AuroraBlue, "Udhar" to AuroraRose))
+        ChartLegendRow(listOf("Cash" to AuroraEmerald, "UPI/Bank" to AuroraBlue, tx("Udhar", "Credit") to AuroraRose))
         if (shown.isEmpty()) {
             EmptyChartState("Create bills across payment modes to see stacked columns")
         } else {
@@ -1603,7 +1604,7 @@ fun StackedColumnChartCard(
             ChartInfoDataTable(
                 col1Header = "Day",
                 col2Header = "Cash + UPI",
-                col3Header = "Udhar",
+                col3Header = tx("Udhar", "Credit"),
                 rows = shown.map { d ->
                     TableRowData(
                         label = d.label,

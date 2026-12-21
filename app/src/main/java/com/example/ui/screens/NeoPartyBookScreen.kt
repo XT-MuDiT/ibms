@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -155,9 +156,9 @@ fun NeoPartyBookScreen(
                     TrainingTipBanner(
                         visible = true,
                         text = if (isSupplierBook) {
-                            "Tip: Har Supplier par tap karke uske Pending/Paid Purchase Bills dekhein aur 1-tap me Paid mark karein."
+                            tx("Tip: Har Supplier par tap karke uske Pending/Paid Purchase Bills dekhein aur 1-tap me Paid mark karein.", "Tip: Tap a supplier to see pending/paid purchase bills and mark paid in 1 tap.")
                         } else {
-                            "Tip: Customer par tap karke uske saare Bills, item detail aur WhatsApp/Text Udhar Reminder bhejein."
+                            tx("Tip: Customer par tap karke uske saare Bills, item detail aur WhatsApp/Text Udhar Reminder bhejein.", "Tip: Tap a customer to see all bills, item details and send WhatsApp/text reminders.")
                         }
                     )
                 }
@@ -183,7 +184,7 @@ fun NeoPartyBookScreen(
                                 maxLines = 1
                             )
                             Text(
-                                text = "${allParties.size} party \u2022 $dueCount ka hisaab baaki",
+                                text = tx("${allParties.size} party \u2022 $dueCount ka hisaab baaki", "${allParties.size} parties \u2022 $dueCount with dues"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.7f)
                             )
@@ -194,7 +195,7 @@ fun NeoPartyBookScreen(
                                     Modifier.fillMaxWidth().height(10.dp)
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    AgeKey("0-30 din", aging.first, NeoMint)
+                                    AgeKey(tx("0-30 din", "0-30 days"), aging.first, NeoMint)
                                     AgeKey("31-60", aging.second, NeoSun)
                                     AgeKey("60+", aging.third, NeoCoral)
                                 }
@@ -208,7 +209,7 @@ fun NeoPartyBookScreen(
                 NeoSearchField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = "Naam ya phone dhundho",
+                    placeholder = tx("Naam ya phone dhundho", "Search name or phone"),
                     modifier = Modifier.testTag("partybook_search_input")
                 )
             }
@@ -224,7 +225,7 @@ fun NeoPartyBookScreen(
                 }
             }
             item {
-                NeoSegmented(listOf("Zyada baaki", "A-Z", "Naye"), sort, { sort = it })
+                NeoSegmented(listOf(tx("Zyada baaki", "Most due"), "A-Z", tx("Naye", "Newest")), sort, { sort = it })
             }
 
             if (partiesState is UiState.Loading) {
@@ -233,8 +234,8 @@ fun NeoPartyBookScreen(
                 item {
                     NeoCard(Modifier.fillMaxWidth()) {
                         NeoEmptyState(
-                            title = if (search.isBlank()) "Abhi koi party nahi" else "Koi match nahi mila",
-                            subtitle = if (search.isBlank()) "Neeche + dabake ${if (isSupplierBook) "supplier" else "customer"} jodo." else "\"$search\" naam ka koi nahi.",
+                            title = if (search.isBlank()) tx("Abhi koi party nahi", "No parties yet") else tx("Koi match nahi mila", "No match found"),
+                            subtitle = if (search.isBlank()) tx("Neeche + dabake ${if (isSupplierBook) "supplier" else "customer"} jodo.", "Tap + below to add a ${if (isSupplierBook) "supplier" else "customer"}.") else tx("\"$search\" naam ka koi nahi.", "Nobody named \"$search\"."),
                             icon = R.drawable.ic_nova_users
                         )
                     }
@@ -292,9 +293,9 @@ fun NeoPartyBookScreen(
                                     if (age >= 0) {
                                         NeoPill(
                                             text = when {
-                                                age > 60 -> "Risky \u2022 $age din"
-                                                age > 30 -> "Dhyan do \u2022 $age din"
-                                                else -> "Taaza \u2022 $age din"
+                                                age > 60 -> tx("Risky \u2022 $age din", "Risky \u2022 $age days")
+                                                age > 30 -> tx("Dhyan do \u2022 $age din", "Watch \u2022 $age days")
+                                                else -> tx("Taaza \u2022 $age din", "Fresh \u2022 $age days")
                                             },
                                             color = when { age > 60 -> NeoCoral; age > 30 -> NeoSun; else -> NeoMint }
                                         )
@@ -394,13 +395,13 @@ fun NeoPartyHealthCard(
                     Text("${(paidShare * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    NeoOverline(if (isSupplier) "Kitna chuka diya" else "Kitna paisa aa chuka")
+                    NeoOverline(if (isSupplier) tx("Kitna chuka diya", "How much paid") else tx("Kitna paisa aa chuka", "How much received"))
                     Text("${formatCompactInr(paid)} / ${formatCompactInr(billed)}", style = NeoAmountMedium, color = palette.textPrimary, maxLines = 1)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        NeoPill("${pending.size} bill baaki", if (pending.isEmpty()) NeoMint else NeoSun)
+                        NeoPill(tx("${pending.size} bill baaki", "${pending.size} bills open"), if (pending.isEmpty()) NeoMint else NeoSun)
                         if (oldestAge >= 0) {
                             NeoPill(
-                                "$oldestAge din purana",
+                                tx("$oldestAge din purana", "$oldestAge days old"),
                                 when { oldestAge > 60 -> NeoCoral; oldestAge > 30 -> NeoSun; else -> NeoMint }
                             )
                         }
@@ -408,7 +409,7 @@ fun NeoPartyHealthCard(
                 }
             }
             if (months.any { it.value > 0f }) {
-                NeoOverline("Pichhle 6 mahine ka lena-dena")
+                NeoOverline(tx("Pichhle 6 mahine ka lena-dena", "Last 6 months of business"))
                 com.example.ui.neo.NeoBarChart(
                     bars = months,
                     color = if (isSupplier) NeoCoral else NeoSun,

@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,12 +69,12 @@ fun PrinterSetupDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "LAN/Wi-Fi wala thermal printer dukaan ke Wi-Fi se jodo. Har phone me yahi IP daalo, to kisi bhi phone se Print dabane par isi printer se bill niklega.",
+                    tx("LAN/Wi-Fi wala thermal printer dukaan ke Wi-Fi se jodo. Har phone me yahi IP daalo, to kisi bhi phone se Print dabane par isi printer se bill niklega.", "Connect a LAN/Wi-Fi thermal printer to the shop Wi-Fi. Enter this same IP on every phone, and any phone can print bills on it."),
                     color = palette.textSecondary,
                     fontSize = 13.sp
                 )
                 Text(
-                    "IP kaise milega: printer band karo, FEED button dabaye rakho aur on karo. Test page par \"IP Address\" likha hoga.",
+                    tx("IP kaise milega: printer band karo, FEED button dabaye rakho aur on karo. Test page par \"IP Address\" likha hoga.", "Finding the IP: switch the printer off, hold FEED and switch it on. The test page shows \"IP Address\"."),
                     color = palette.textSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier
@@ -85,14 +86,14 @@ fun PrinterSetupDialog(
                 OutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.filter { c -> c.isLetterOrDigit() || c == '.' || c == ':' || c == '-' }.take(40) },
-                    label = { Text("Printer IP (jaise 192.168.1.50)") },
+                    label = { Text(tx("Printer IP (jaise 192.168.1.50)", "Printer IP (e.g. 192.168.1.50)")) },
                     singleLine = true,
                     isError = !valid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth().testTag("printer_ip_input")
                 )
                 NeoSegmented(
-                    options = listOf("80 mm (bada)", "58 mm (chhota)"),
+                    options = listOf(tx("80 mm (bada)", "80 mm (large)"), tx("58 mm (chhota)", "58 mm (small)")),
                     selectedIndex = if (paper == 58) 1 else 0,
                     onSelect = { paper = if (it == 1) 58 else 80 }
                 )
@@ -114,12 +115,12 @@ fun PrinterSetupDialog(
                         enabled = !busy && ip.isNotBlank() && valid,
                         onClick = {
                             busy = true
-                            status = "Test page bhej rahe hain…" to NeoSun
+                            status = tx("Test page bhej rahe hain…", "Sending test page…") to NeoSun
                             scope.launch {
                                 val r = NetPrinter.printBitmap(ip, ReceiptPainter.testPage(shopName, paper))
                                 status = r.fold(
-                                    onSuccess = { "Ho gaya! Printer se test page nikla? To Save dabao." to NeoMint },
-                                    onFailure = { (it.localizedMessage ?: "Print nahi hua") to NeoCoral }
+                                    onSuccess = { tx("Ho gaya! Printer se test page nikla? To Save dabao.", "Done! Did the test page print? Then tap Save.") to NeoMint },
+                                    onFailure = { (it.localizedMessage ?: tx("Print nahi hua", "Print failed")) to NeoCoral }
                                 )
                                 busy = false
                             }
@@ -128,7 +129,7 @@ fun PrinterSetupDialog(
                     ) { Text("Test print", color = neoInk(NeoSky), fontWeight = FontWeight.Bold) }
                     if (address.isNotBlank()) {
                         TextButton(onClick = { onSave("", paper); onDismiss() }) {
-                            Text("Hatao", color = neoInk(NeoCoral), fontWeight = FontWeight.Bold)
+                            Text(tx("Hatao", "Remove"), color = neoInk(NeoCoral), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -141,6 +142,6 @@ fun PrinterSetupDialog(
                 modifier = Modifier.testTag("printer_save_button")
             ) { Text("Save", color = neoInk(NeoSun), fontWeight = FontWeight.ExtraBold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Band", color = palette.textSecondary) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tx("Band", "Close"), color = palette.textSecondary) } }
     )
 }

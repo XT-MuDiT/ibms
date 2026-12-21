@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -145,7 +146,7 @@ private fun relativeTime(ms: Long): String {
     val dayDiff = if (sameYear) now.get(Calendar.DAY_OF_YEAR) - then.get(Calendar.DAY_OF_YEAR) else 999
     return when {
         dayDiff == 0 -> SimpleDateFormat("h:mm a", Locale("en", "IN")).format(Date(ms))
-        dayDiff == 1 -> "Kal"
+        dayDiff == 1 -> tx("Kal", "Yesterday")
         dayDiff in 2..6 -> SimpleDateFormat("EEE", Locale("en", "IN")).format(Date(ms))
         sameYear -> SimpleDateFormat("dd MMM", Locale("en", "IN")).format(Date(ms))
         else -> SimpleDateFormat("dd/MM/yy", Locale("en", "IN")).format(Date(ms))
@@ -206,19 +207,19 @@ fun NeoKhataListScreen(
             val lastText: String
             val lastMs: Long
             if (lastTxn == null && lastEntry == null) {
-                lastText = if (p.phone.isNotBlank()) "📞 ${PhoneUtil.pretty(p.phone)}" else "Abhi koi lena-dena nahi"
+                lastText = if (p.phone.isNotBlank()) "📞 ${PhoneUtil.pretty(p.phone)}" else tx("Abhi koi lena-dena nahi", "No transactions yet")
                 lastMs = 0L
             } else if (txnMs >= entMs && lastTxn != null) {
-                val tag = if (lastTxn.isPending()) " · ${formatInr(lastTxn.udharAmount)} baaki" else " · paid"
+                val tag = if (lastTxn.isPending()) tx(" · ${formatInr(lastTxn.udharAmount)} baaki", " · ${formatInr(lastTxn.udharAmount)} due") else " · paid"
                 lastText = "🧾 ${lastTxn.billNumber.ifBlank { "Bill" }} · ${formatInr(lastTxn.totalAmount)}$tag"
                 lastMs = txnMs
             } else {
                 val e = lastEntry!!
                 val icon = if (e.entryType == "PAYMENT_RECEIVED" || e.entryType == "PAYMENT_PAID") "💰" else "✍️"
                 val what = when (e.entryType) {
-                    "PAYMENT_RECEIVED" -> "Jama"
-                    "PAYMENT_PAID" -> "Diya"
-                    "UDHAR_GIVEN" -> "Udhar"
+                    "PAYMENT_RECEIVED" -> tx("Jama", "Paid")
+                    "PAYMENT_PAID" -> tx("Diya", "Paid out")
+                    "UDHAR_GIVEN" -> tx("Udhar", "Credit")
                     else -> "Entry"
                 }
                 lastText = "$icon $what ${formatInr(e.amount)}"
@@ -280,7 +281,7 @@ fun NeoKhataListScreen(
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             NeoTopBar(
                 title = if (isSupplierBook) "Suppliers" else "Customers",
-                overline = "${parties.size} party · $owedCount me baaki",
+                overline = tx("${parties.size} party · $owedCount me baaki", "${parties.size} parties · $owedCount with dues"),
                 onBack = onBack
             )
             LazyColumn(
@@ -293,7 +294,7 @@ fun NeoKhataListScreen(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(if (isSupplierBook) "Kul dena hai" else "Kul lena hai", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(if (isSupplierBook) tx("Kul dena hai", "Total to pay") else tx("Kul lena hai", "Total to collect"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
                                         formatInr(totalOwed),
                                         color = neoInk(if (isSupplierBook) NeoCoral else NeoMint),
@@ -317,7 +318,7 @@ fun NeoKhataListScreen(
                                     Modifier.fillMaxWidth().height(8.dp)
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    AgeDot("0-30 din", ageBuckets.first, NeoMint)
+                                    AgeDot(tx("0-30 din", "0-30 days"), ageBuckets.first, NeoMint)
                                     AgeDot("31-60", ageBuckets.second, NeoSun)
                                     AgeDot("60+", ageBuckets.third, NeoCoral)
                                 }
@@ -331,7 +332,7 @@ fun NeoKhataListScreen(
                     NeoSearchField(
                         value = search,
                         onValueChange = { search = it },
-                        placeholder = "Naam ya mobile number",
+                        placeholder = tx("Naam ya mobile number", "Name or mobile number"),
                         modifier = Modifier.padding(horizontal = 16.dp).testTag("partybook_search_input")
                     )
                 }
@@ -341,12 +342,12 @@ fun NeoKhataListScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        item { NeoChip("Sab ${rows.size}", filter == "ALL", { filter = "ALL" }) }
+                        item { NeoChip(tx("Sab ${rows.size}", "All ${rows.size}"), filter == "ALL", { filter = "ALL" }) }
                         item { NeoChip("⭐ Favourite", filter == "FAV", { filter = "FAV" }) }
-                        item { NeoChip(if (isSupplierBook) "Dena baaki" else "Baaki wale", filter == "DUE", { filter = "DUE" }, accent = NeoCoral) }
-                        item { NeoChip("30+ din", filter == "OLD", { filter = "OLD" }, accent = NeoCoral) }
+                        item { NeoChip(if (isSupplierBook) tx("Dena baaki", "To pay") else tx("Baaki wale", "With dues"), filter == "DUE", { filter = "DUE" }, accent = NeoCoral) }
+                        item { NeoChip(tx("30+ din", "30+ days"), filter == "OLD", { filter = "OLD" }, accent = NeoCoral) }
                         item { NeoChip("Advance", filter == "ADV", { filter = "ADV" }, accent = NeoSky) }
-                        if (isSupplierBook) item { NeoChip("Aaj route", filter == "ROUTE", { filter = "ROUTE" }, accent = NeoViolet) }
+                        if (isSupplierBook) item { NeoChip(tx("Aaj route", "Today's route"), filter == "ROUTE", { filter = "ROUTE" }, accent = NeoViolet) }
                         categories.forEachIndexed { i, cat ->
                             item(key = "cat_$cat") {
                                 val count = rows.count { cat in it.tags }
@@ -382,8 +383,8 @@ fun NeoKhataListScreen(
                 // ---- Sort ----
                 item {
                     Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kram:", color = palette.textSecondary, fontSize = 12.sp)
-                        listOf("Zyada baaki", "Haal hi me", "A-Z").forEachIndexed { i, label ->
+                        Text(tx("Kram:", "Sort:"), color = palette.textSecondary, fontSize = 12.sp)
+                        listOf(tx("Zyada baaki", "Most due"), tx("Haal hi me", "Recent"), "A-Z").forEachIndexed { i, label ->
                             Text(
                                 label,
                                 color = if (sort == i) neoInk(NeoSun) else palette.textSecondary,
@@ -405,8 +406,8 @@ fun NeoKhataListScreen(
                     item {
                         NeoCard(Modifier.fillMaxWidth().padding(16.dp)) {
                             NeoEmptyState(
-                                title = if (search.isBlank() && filter == "ALL") "Abhi koi party nahi" else "Is list me koi nahi",
-                                subtitle = if (search.isBlank() && filter == "ALL") "Neeche + dabake ${if (isSupplierBook) "supplier" else "customer"} jodo." else "Filter ya search badal ke dekho.",
+                                title = if (search.isBlank() && filter == "ALL") tx("Abhi koi party nahi", "No parties yet") else tx("Is list me koi nahi", "Nobody in this list"),
+                                subtitle = if (search.isBlank() && filter == "ALL") tx("Neeche + dabake ${if (isSupplierBook) "supplier" else "customer"} jodo.", "Tap + below to add a ${if (isSupplierBook) "supplier" else "customer"}.") else tx("Filter ya search badal ke dekho.", "Try another filter or search."),
                                 icon = R.drawable.ic_nova_users
                             )
                         }
@@ -438,7 +439,7 @@ fun NeoKhataListScreen(
                 .testTag("add_party_fab")
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("  " + if (isSupplierBook) "Naya supplier" else "Naya customer")
+            Text("  " + if (isSupplierBook) tx("Naya supplier", "New supplier") else tx("Naya customer", "New customer"))
         }
     }
 
@@ -475,7 +476,7 @@ fun NeoKhataListScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(if (fav) Icons.Default.Star else Icons.Default.StarBorder, contentDescription = null, tint = neoInk(NeoSun))
-                        Text(if (fav) "Favourite hai (hatao)" else "Favourite banao", color = palette.textPrimary, fontWeight = FontWeight.SemiBold)
+                        Text(if (fav) tx("Favourite hai (hatao)", "Favourite (remove)") else tx("Favourite banao", "Make favourite"), color = palette.textPrimary, fontWeight = FontWeight.SemiBold)
                     }
                     Text("Category", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -488,7 +489,7 @@ fun NeoKhataListScreen(
                                 onClick = { onSetPartyTags(party.id, if (on) tags - cat else tags + cat) }
                             )
                         }
-                        NeoChip(label = "+ Naya", selected = false, onClick = { showNewCategory = true })
+                        NeoChip(label = tx("+ Naya", "+ New"), selected = false, onClick = { showNewCategory = true })
                     }
                     if (onRecordEntry != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -528,10 +529,10 @@ fun NeoKhataListScreen(
                 TextButton(onClick = {
                     sheetParty = null
                     onOpenPartyDetail(party)
-                }) { Text("Khata kholo", color = neoInk(NeoSun), fontWeight = FontWeight.Bold) }
+                }) { Text(tx("Khata kholo", "Open ledger"), color = neoInk(NeoSun), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { sheetParty = null }) { Text("Band", color = palette.textSecondary) }
+                TextButton(onClick = { sheetParty = null }) { Text(tx("Band", "Close"), color = palette.textSecondary) }
             }
         )
     }
@@ -558,15 +559,15 @@ fun NeoKhataListScreen(
         AlertDialog(
             onDismissRequest = { showNewCategory = false },
             containerColor = palette.card,
-            title = { Text("Nayi category", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
+            title = { Text(tx("Nayi category", "New category"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Jaise: Hamesha udhar, Hotel wale, Gaon ke, VIP", color = palette.textSecondary, fontSize = 13.sp)
+                    Text(tx("Jaise: Hamesha udhar, Hotel wale, Gaon ke, VIP", "e.g. Always credit, Hotels, Village, VIP"), color = palette.textSecondary, fontSize = 13.sp)
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it.take(24) },
                         singleLine = true,
-                        label = { Text("Category ka naam") },
+                        label = { Text(tx("Category ka naam", "Category name")) },
                         modifier = Modifier.fillMaxWidth().testTag("khata_new_category_input")
                     )
                 }
@@ -583,9 +584,9 @@ fun NeoKhataListScreen(
                         }
                         showNewCategory = false
                     }
-                ) { Text("Banao", color = neoInk(NeoSun), fontWeight = FontWeight.Bold) }
+                ) { Text(tx("Banao", "Create"), color = neoInk(NeoSun), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showNewCategory = false }) { Text("Band", color = palette.textSecondary) } }
+            dismissButton = { TextButton(onClick = { showNewCategory = false }) { Text(tx("Band", "Close"), color = palette.textSecondary) } }
         )
     }
 
@@ -593,16 +594,16 @@ fun NeoKhataListScreen(
         AlertDialog(
             onDismissRequest = { categoryToDelete = null },
             containerColor = palette.card,
-            title = { Text("\"$cat\" hatayein?", color = palette.textPrimary, fontWeight = FontWeight.Bold) },
-            text = { Text("Category hat jayegi. Party aur unka khata waise hi rahega.", color = palette.textSecondary) },
+            title = { Text(tx("\"$cat\" hatayein?", "Remove \"$cat\"?"), color = palette.textPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(tx("Category hat jayegi. Party aur unka khata waise hi rahega.", "The category goes away. Parties and their ledgers stay as they are."), color = palette.textSecondary) },
             confirmButton = {
                 TextButton(onClick = {
                     onSetCategories(categories - cat)
                     if (filter == "CAT:$cat") filter = "ALL"
                     categoryToDelete = null
-                }) { Text("Hatao", color = neoInk(NeoCoral), fontWeight = FontWeight.Bold) }
+                }) { Text(tx("Hatao", "Remove"), color = neoInk(NeoCoral), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { categoryToDelete = null }) { Text("Rehne do", color = palette.textSecondary) } }
+            dismissButton = { TextButton(onClick = { categoryToDelete = null }) { Text(tx("Rehne do", "Cancel"), color = palette.textSecondary) } }
         )
     }
 }
@@ -676,7 +677,7 @@ private fun KhataChatRow(
         else -> palette.textSecondary
     }
     val owedLabel = when {
-        row.owed > 0.5 -> if (isSupplierBook) "dena" else "lena"
+        row.owed > 0.5 -> if (isSupplierBook) tx("dena", "to pay") else tx("lena", "to get")
         row.owed < -0.5 -> "advance"
         else -> "clear"
     }

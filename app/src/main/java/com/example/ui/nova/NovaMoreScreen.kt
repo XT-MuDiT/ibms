@@ -1,5 +1,6 @@
 package com.example.ui.nova
 
+import com.example.ui.util.tx
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -168,7 +169,7 @@ fun NovaMoreScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        if (isOwner) "Owner  \u2022  profile dekho / badlo" else "Staff  \u2022  profile dekho",
+                        if (isOwner) tx("Owner  \u2022  profile dekho / badlo", "Owner  \u2022  view / edit profile") else tx("Staff  \u2022  profile dekho", "Staff  \u2022  view profile"),
                         color = Color(0xFFB9B6AD),
                         fontFamily = NovaBodyFamily,
                         fontSize = 12.5.sp,

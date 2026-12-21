@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -91,12 +92,12 @@ fun shareUpiQr(context: Context, bitmap: Bitmap, shopName: String, upiId: String
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, "$shopName ko UPI se payment karein\nUPI ID: $upiId")
+            putExtra(Intent.EXTRA_TEXT, tx("$shopName ko UPI se payment karein\nUPI ID: $upiId", "Pay $shopName by UPI\nUPI ID: $upiId"))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(send, "QR share karo").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, tx("QR share karo", "Share QR")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
-        Toast.makeText(context, e.localizedMessage ?: "Share nahi ho paya", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, e.localizedMessage ?: tx("Share nahi ho paya", "Could not share"), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -167,7 +168,7 @@ fun HubDrawerContent(
                             .testTag("hub_drawer_close"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Band karo", tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Close, contentDescription = tx("Band karo", "Close"), tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -179,7 +180,7 @@ fun HubDrawerContent(
                                 .background(Color.White.copy(alpha = 0.10f))
                                 .neoPressable(scaleTo = 0.95f) {
                                     clipboard.setText(AnnotatedString(shopCode))
-                                    Toast.makeText(context, "Shop code copy ho gaya", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tx("Shop code copy ho gaya", "Shop code copied"), Toast.LENGTH_SHORT).show()
                                 }
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -198,16 +199,16 @@ fun HubDrawerContent(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.QrCode2, contentDescription = null, tint = neoInk(NeoSun), modifier = Modifier.size(20.dp))
-                    Text("Mera payment QR", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(tx("Mera payment QR", "My payment QR"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
                 if (qrBitmap == null) {
                     Text(
-                        "UPI ID jodo, phir customer is QR ko scan karke seedha aapko paisa bhej sakta hai.",
+                        tx("UPI ID jodo, phir customer is QR ko scan karke seedha aapko paisa bhej sakta hai.", "Add your UPI ID, then customers can scan this QR and pay you directly."),
                         color = palette.textSecondary,
                         fontSize = 13.sp
                     )
                     Text(
-                        text = "UPI ID jodo",
+                        text = tx("UPI ID jodo", "Add UPI ID"),
                         color = NeoOnSun,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
@@ -231,7 +232,7 @@ fun HubDrawerContent(
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(upiId.replace("@", "\u200B@"), color = palette.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("Koi bhi UPI app se scan karke pay karein", color = palette.textSecondary, fontSize = 11.5.sp)
+                            Text(tx("Koi bhi UPI app se scan karke pay karein", "Scan with any UPI app to pay"), color = palette.textSecondary, fontSize = 11.5.sp)
                             Row(
                                 Modifier
                                     .clip(RoundedCornerShape(99.dp))

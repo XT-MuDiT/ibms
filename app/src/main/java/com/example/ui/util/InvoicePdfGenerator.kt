@@ -1215,7 +1215,7 @@ object InvoicePdfGenerator {
             profile = profile,
             language = language
         )
-        WhatsAppHelper.openWhatsAppChat(context, directWhatsAppPhone ?: party?.phone, message, "Bill bhejo")
+        WhatsAppHelper.openWhatsAppChat(context, directWhatsAppPhone ?: party?.phone, message, tx("Bill bhejo", "Send bill"))
     }
 
     fun shareUdharReminder(
@@ -1234,7 +1234,7 @@ object InvoicePdfGenerator {
             profile = profile,
             language = language
         )
-        WhatsAppHelper.openWhatsAppChat(context, party.phone, message, "Khata reminder bhejo")
+        WhatsAppHelper.openWhatsAppChat(context, party.phone, message, tx("Khata reminder bhejo", "Send ledger reminder"))
     }
 
     fun createAndShareBusinessReportPdf(
@@ -1300,7 +1300,7 @@ object InvoicePdfGenerator {
                 "Total Purchase Outflow" to formatInr(totalPurchase),
                 "Net Profit (Sales - COGS)" to formatInr(netProfit),
                 "Live Cashbook Balance" to formatInr(cashInHand),
-                "Customer Udhar Receivable" to formatInr(totalReceivable),
+                tx("Customer Udhar Receivable", "Customer receivable") to formatInr(totalReceivable),
                 "Supplier Payable Due" to formatInr(totalPayable),
                 "Inventory Stock Valuation" to formatInr(stockValuation)
             )
@@ -1418,7 +1418,7 @@ object InvoicePdfGenerator {
             closingBalance = closingBalance,
             profile = profile
         )
-        WhatsAppHelper.openWhatsAppChat(context, party.phone, msg, "Statement bhejo")
+        WhatsAppHelper.openWhatsAppChat(context, party.phone, msg, tx("Statement bhejo", "Send statement"))
     }
 
     fun createAndSharePartyStatementPdf(

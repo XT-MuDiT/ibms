@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.animation.AnimatedContent
 import com.example.ui.theme.NeoOnAccent
 import androidx.compose.animation.fadeIn
@@ -421,7 +422,7 @@ fun InsightsScreen(
                             // REVENUE MIX TAB (4 Charts)
                             DonutChartCard(
                                 title = "Payment Mode Mix",
-                                subtitle = "Cash, UPI, Udhar & Cheque share",
+                                subtitle = tx("Cash, UPI, Udhar & Cheque share", "Cash, UPI, Credit & Cheque share"),
                                 slices = paymentDonutSlices
                             )
                             val profitPct = if (summary.totalSales > 0.0) {
@@ -434,7 +435,7 @@ fun InsightsScreen(
                                 headlineValue = profitPct
                             )
                             StackedColumnChartCard(
-                                title = "Daily Revenue + Udhar + Purchase",
+                                title = tx("Daily Revenue + Udhar + Purchase", "Daily Revenue + Credit + Purchase"),
                                 subtitle = "Multi-layer stacked column breakdown",
                                 data = stackedColumns
                             )
@@ -552,7 +553,7 @@ fun InsightsScreen(
                                     listOf(
                                         "58/80mm Bluetooth Thermal Slip" to "Instant ESC/POS print directly from Sales thermal receipts",
                                         "GSTR-1 & Tally Export" to "1-click CA JSON/Excel summary from 13-Chart revenue data",
-                                        "WhatsApp Udhar Auto-Nudge" to "Morning batch payment links for overdue wholesale parties",
+                                        tx("WhatsApp Udhar Auto-Nudge", "WhatsApp credit auto-nudge") to "Morning batch payment links for overdue wholesale parties",
                                         "Van Route Loading Sheet" to "Auto-grouped bag & carton dispatch sheet per route day"
                                     ).forEach { (title, sub) ->
                                         Row(

@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -87,7 +88,7 @@ fun HubSettingsScreen(
             .statusBarsPadding()
             .testTag("hub_settings")
     ) {
-        NeoTopBar(title = "Settings", overline = "Sab kuch ek jagah", onBack = onBack)
+        NeoTopBar(title = "Settings", overline = tx("Sab kuch ek jagah", "Everything in one place"), onBack = onBack)
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 60.dp),
@@ -97,7 +98,7 @@ fun HubSettingsScreen(
                 NeoSearchField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = "Setting dhundo: PIN, printer, theme…",
+                    placeholder = tx("Setting dhundo: PIN, printer, theme…", "Search settings: PIN, printer, theme…"),
                     modifier = Modifier.testTag("hub_settings_search")
                 )
             }
@@ -126,7 +127,7 @@ fun HubSettingsScreen(
             if (shown.isEmpty()) {
                 item {
                     Text(
-                        "‘$query’ naam ki koi setting nahi mili.",
+                        tx("‘$query’ naam ki koi setting nahi mili.", "No setting called ‘$query’."),
                         color = palette.textSecondary,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(top = 24.dp)
@@ -150,7 +151,7 @@ fun HubLanguageDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.card,
-        title = { Text("App ki bhasha", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
+        title = { Text(tx("App ki bhasha", "App language"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Languages.forEachIndexed { i, lang ->
@@ -166,7 +167,7 @@ fun HubLanguageDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Theek hai", color = palette.textPrimary) }
+            TextButton(onClick = onDismiss) { Text(tx("Theek hai", "OK"), color = palette.textPrimary) }
         }
     )
 }
@@ -199,7 +200,7 @@ fun HubShortcutEditor(
                 .navigationBarsPadding()
                 .testTag("hub_shortcut_editor")
         ) {
-            NeoTopBar(title = "Shortcuts chuno", overline = "${picked.size} / $max chune", onBack = onDismiss) {
+            NeoTopBar(title = tx("Shortcuts chuno", "Choose shortcuts"), overline = tx("${picked.size} / $max chune", "${picked.size} / $max picked"), onBack = onDismiss) {
                 Text(
                     text = "Save",
                     color = NeoOnSun,

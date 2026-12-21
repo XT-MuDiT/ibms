@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -257,9 +258,9 @@ fun ReportsScreen(
             NeoHeroCard(Modifier.fillMaxWidth().neoRise(1)) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        NeoOverline("Net munafa", color = NeoSun, modifier = Modifier.weight(1f))
+                        NeoOverline(tx("Net munafa", "Net profit"), color = NeoSun, modifier = Modifier.weight(1f))
                         NeoPill(
-                            text = if (netProfit >= 0.0) "${String.format(java.util.Locale.getDefault(), "%.1f", marginPct)}% margin" else "Ghata",
+                            text = if (netProfit >= 0.0) "${String.format(java.util.Locale.getDefault(), "%.1f", marginPct)}% margin" else tx("Ghata", "Loss"),
                             color = if (netProfit >= 0.0) NeoMint else NeoCoral
                         )
                     }
@@ -279,8 +280,8 @@ fun ReportsScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ReportHeroFigure("Bikri", formatCompactInr(totalSales), NeoMint, Modifier.weight(1f))
-                        ReportHeroFigure("Kharid", formatCompactInr(totalPurchase), NeoViolet, Modifier.weight(1f))
+                        ReportHeroFigure(tx("Bikri", "Sales"), formatCompactInr(totalSales), NeoMint, Modifier.weight(1f))
+                        ReportHeroFigure(tx("Kharid", "Purchase"), formatCompactInr(totalPurchase), NeoViolet, Modifier.weight(1f))
                         ReportHeroFigure("Avg bill", formatCompactInr(avgBill), NeoSky, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(6.dp))
@@ -294,7 +295,7 @@ fun ReportsScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(Icons.Default.History, contentDescription = null, tint = NeoSun, modifier = Modifier.size(16.dp))
-                        Text("Saare bills dekho (${rangeTxns.size})", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        Text(tx("Saare bills dekho (${rangeTxns.size})", "See all bills (${rangeTxns.size})"), style = MaterialTheme.typography.labelLarge, color = Color.White)
                     }
                 }
             }
@@ -304,9 +305,9 @@ fun ReportsScreen(
         item {
             NeoCard(Modifier.fillMaxWidth().neoRise(2)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    NeoSectionHeader("Graph", subtitle = "Ek tap me alag nazariya")
+                    NeoSectionHeader("Graph", subtitle = tx("Ek tap me alag nazariya", "A different view in one tap"))
                     NeoSegmented(
-                        options = listOf("Bikri/Kharid", "Category", "Payment"),
+                        options = listOf(tx("Bikri/Kharid", "Sales/Purchase"), "Category", "Payment"),
                         selectedIndex = chartMode,
                         onSelect = { chartMode = it }
                     )
@@ -317,7 +318,7 @@ fun ReportsScreen(
                                 series = listOf(chartBuckets.map { it.sales.toFloat() }, chartBuckets.map { it.purchase.toFloat() }),
                                 colors = listOf(NeoMint, NeoViolet)
                             )
-                            NeoLegend(listOf("Bikri" to NeoMint, "Kharid" to NeoViolet))
+                            NeoLegend(listOf(tx("Bikri", "Sales") to NeoMint, tx("Kharid", "Purchase") to NeoViolet))
                         } else ReportNoData()
                         1 -> if (categoryShare.isNotEmpty()) {
                             ReportDonut(
@@ -341,16 +342,16 @@ fun ReportsScreen(
             Row(Modifier.fillMaxWidth().neoRise(3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NeoCard(Modifier.weight(1f), glow = NeoMint) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        NeoOverline("Lena hai")
+                        NeoOverline(tx("Lena hai", "To collect"))
                         Text(formatCompactInr(totalReceivable), style = NeoAmountLarge, color = neoInk(NeoMint), maxLines = 1)
-                        Text("Customer udhar", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                        Text(tx("Customer udhar", "Customer credit"), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                     }
                 }
                 NeoCard(Modifier.weight(1f), glow = NeoCoral) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        NeoOverline("Dena hai")
+                        NeoOverline(tx("Dena hai", "To pay"))
                         Text(formatCompactInr(totalPayable), style = NeoAmountLarge, color = neoInk(NeoCoral), maxLines = 1)
-                        Text("Supplier baaki", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                        Text(tx("Supplier baaki", "Supplier dues"), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                     }
                 }
             }
@@ -360,17 +361,17 @@ fun ReportsScreen(
         item {
             NeoCard(Modifier.fillMaxWidth().neoRise(4)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NeoSectionHeader("Hisaab ka snapshot", subtitle = "Bikri me se laagat aur munafa kitna")
+                    NeoSectionHeader(tx("Hisaab ka snapshot", "Accounts snapshot"), subtitle = tx("Bikri me se laagat aur munafa kitna", "Cost and profit out of sales"))
                     if (totalSales > 0.0) {
                         NeoSegmentBar(listOf(estimatedCogs.toFloat() to NeoViolet, netProfit.coerceAtLeast(0.0).toFloat() to NeoMint))
-                        NeoLegend(listOf("Laagat" to NeoViolet, "Munafa" to NeoMint))
+                        NeoLegend(listOf(tx("Laagat", "Cost") to NeoViolet, tx("Munafa", "Profit") to NeoMint))
                     }
-                    ReportLineRow("Gross bikri", formatInr(totalSales), palette.textPrimary)
-                    ReportLineRow("Maal ki laagat (COGS)", formatInr(estimatedCogs), palette.textSecondary)
-                    ReportLineRow("Gross munafa", formatInr(netProfit), neoInk(NeoMint))
+                    ReportLineRow(tx("Gross bikri", "Gross sales"), formatInr(totalSales), palette.textPrimary)
+                    ReportLineRow(tx("Maal ki laagat (COGS)", "Cost of goods (COGS)"), formatInr(estimatedCogs), palette.textSecondary)
+                    ReportLineRow(tx("Gross munafa", "Gross profit"), formatInr(netProfit), neoInk(NeoMint))
                     HorizontalDivider(color = palette.border)
-                    ReportLineRow("Stock ki keemat (cost)", formatInr(stockValuation), neoInk(NeoSky))
-                    ReportLineRow("Galla / cashbook", formatInr(cashInHand), palette.textPrimary)
+                    ReportLineRow(tx("Stock ki keemat (cost)", "Stock value (cost)"), formatInr(stockValuation), neoInk(NeoSky))
+                    ReportLineRow(tx("Galla / cashbook", "Cash / cashbook"), formatInr(cashInHand), palette.textPrimary)
                 }
             }
         }
@@ -380,11 +381,11 @@ fun ReportsScreen(
             NeoCard(Modifier.fillMaxWidth().neoRise(5), glow = if (lowStockItems.isEmpty()) Color.Unspecified else NeoCoral) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { NeoSectionHeader("Stock khatam hone wala", subtitle = "Pehle ye mangwao") }
+                        Box(Modifier.weight(1f)) { NeoSectionHeader(tx("Stock khatam hone wala", "Running out of stock"), subtitle = tx("Pehle ye mangwao", "Order these first")) }
                         NeoPill(text = "${lowStockItems.size} item", color = if (lowStockItems.isEmpty()) NeoMint else NeoCoral)
                     }
                     if (lowStockItems.isEmpty()) {
-                        Text("Sab maal theek-thaak stock me hai.", style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
+                        Text(tx("Sab maal theek-thaak stock me hai.", "All items are well stocked."), style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
                     } else {
                         lowStockItems.take(8).forEach { prod ->
                             Row(
@@ -419,16 +420,16 @@ fun ReportsScreen(
             item {
                 NeoCard(Modifier.fillMaxWidth().neoRise(6)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        NeoSectionHeader("Sabse bada baaki", subtitle = "Kis se lena, kisko dena")
+                        NeoSectionHeader(tx("Sabse bada baaki", "Biggest dues"), subtitle = tx("Kis se lena, kisko dena", "Who owes you, whom you owe"))
                         if (topDebtors.isNotEmpty()) {
-                            NeoOverline("Customer se lena", modifier = Modifier.padding(top = 6.dp))
+                            NeoOverline(tx("Customer se lena", "To collect from customers"), modifier = Modifier.padding(top = 6.dp))
                             val maxD = topDebtors.maxOf { it.balance }.coerceAtLeast(1.0)
                             topDebtors.forEachIndexed { i, p ->
                                 NeoRankRow(i + 1, p.name, formatCompactInr(p.balance), (p.balance / maxD).toFloat(), NeoMint)
                             }
                         }
                         if (topCreditors.isNotEmpty()) {
-                            NeoOverline("Supplier ko dena", modifier = Modifier.padding(top = 10.dp))
+                            NeoOverline(tx("Supplier ko dena", "To pay suppliers"), modifier = Modifier.padding(top = 10.dp))
                             val maxC = topCreditors.maxOf { abs(it.balance) }.coerceAtLeast(1.0)
                             topCreditors.forEachIndexed { i, p ->
                                 NeoRankRow(i + 1, p.name, formatCompactInr(abs(p.balance)), (abs(p.balance) / maxC).toFloat(), NeoCoral)
@@ -463,7 +464,7 @@ fun ReportsScreen(
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Business report PDF banao", fontWeight = FontWeight.ExtraBold)
+                    Text(tx("Business report PDF banao", "Make business report PDF"), fontWeight = FontWeight.ExtraBold)
                 }
 
                 OutlinedButton(
@@ -485,7 +486,7 @@ fun ReportsScreen(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null, tint = palette.textPrimary)
                     Spacer(Modifier.width(8.dp))
-                    Text("WhatsApp / text summary share", fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                    Text(tx("WhatsApp / text summary share", "Share WhatsApp / text summary"), fontWeight = FontWeight.Bold, color = palette.textPrimary)
                 }
             }
         }
@@ -503,7 +504,7 @@ private fun ReportHeroFigure(label: String, value: String, tint: Color, modifier
 @Composable
 private fun ReportNoData() {
     val palette = LocalIbmsPalette.current
-    Text("Abhi data nahi hai. Bill banate hi yahan graph dikhega.", style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
+    Text(tx("Abhi data nahi hai. Bill banate hi yahan graph dikhega.", "No data yet. Charts appear once you make bills."), style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
 }
 
 @Composable

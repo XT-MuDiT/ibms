@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -292,14 +293,14 @@ fun HubFavouritesCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "Aapke shortcuts",
+                        text = tx("Aapke shortcuts", "Your shortcuts"),
                         color = palette.textPrimary,
                         fontFamily = NovaDisplayFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
                     Text(
-                        text = "Kisi bhi button ko dabake rakho to yahan pin ho jayega",
+                        text = tx("Kisi bhi button ko dabake rakho to yahan pin ho jayega", "Long-press any button to pin it here"),
                         color = palette.textSecondary,
                         fontSize = 11.5.sp,
                         maxLines = 1,
@@ -318,13 +319,13 @@ fun HubFavouritesCard(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(Icons.Default.Edit, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(14.dp))
-                    Text("Badlo", color = palette.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(tx("Badlo", "Edit"), color = palette.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(10.dp))
             if (tiles.isEmpty()) {
                 Text(
-                    text = "Abhi koi shortcut nahi. 'Badlo' dabake chuno.",
+                    text = tx("Abhi koi shortcut nahi. 'Badlo' dabake chuno.", "No shortcuts yet. Tap 'Edit' to choose."),
                     color = palette.textSecondary,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(vertical = 10.dp)

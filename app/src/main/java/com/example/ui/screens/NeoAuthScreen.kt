@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -259,11 +260,11 @@ fun NeoAuthScreen(
 private fun RoleChooser(onBoss: () -> Unit, onStaff: () -> Unit) {
     val palette = LocalIbmsPalette.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Aap kaun ho?", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+        Text(tx("Aap kaun ho?", "Who are you?"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RoleCard(
-                title = "Main Malik hu",
-                sub = "Dukaan ka admin. Google se login.",
+                title = tx("Main Malik hu", "I am the owner"),
+                sub = tx("Dukaan ka admin. Google se login.", "Shop admin. Sign in with Google."),
                 icon = Icons.Default.Storefront,
                 tint = NeoSun,
                 tag = "auth_role_boss",
@@ -271,8 +272,8 @@ private fun RoleChooser(onBoss: () -> Unit, onStaff: () -> Unit) {
                 onClick = onBoss
             )
             RoleCard(
-                title = "Main Staff hu",
-                sub = "Malik ka diya ID aur PIN.",
+                title = tx("Main Staff hu", "I am staff"),
+                sub = tx("Malik ka diya ID aur PIN.", "ID and PIN from the owner."),
                 icon = Icons.Default.Badge,
                 tint = NeoMint,
                 tag = "auth_role_staff",
@@ -281,7 +282,7 @@ private fun RoleChooser(onBoss: () -> Unit, onStaff: () -> Unit) {
             )
         }
         Text(
-            "Pehli baar? \"Main Malik hu\" chuno — Google login karte hi aapki dukaan ban jayegi.",
+            tx("Pehli baar? \"Main Malik hu\" chuno — Google login karte hi aapki dukaan ban jayegi.", "First time? Choose \"I am the owner\" — your shop is created as soon as you sign in with Google."),
             color = palette.textSecondary,
             fontSize = 13.sp,
             textAlign = TextAlign.Center
@@ -357,11 +358,11 @@ private fun PanelBack(label: String, onBack: () -> Unit) {
 private fun BossPanel(isLoading: Boolean, onGoogle: () -> Unit, onBack: () -> Unit) {
     val palette = LocalIbmsPalette.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        PanelBack("Wapas", onBack)
-        NeoOverline("Malik / Admin login", color = neoInk(NeoSun))
-        Text("Google se ek tap me andar", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        PanelBack(tx("Wapas", "Back"), onBack)
+        NeoOverline(tx("Malik / Admin login", "Owner / Admin login"), color = neoInk(NeoSun))
+        Text(tx("Google se ek tap me andar", "One tap in with Google"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Text(
-            "Aapka Google account hi aapki dukaan ki chaabi hai. Staff ke login aap andar Staff me jaake banaoge.",
+            tx("Aapka Google account hi aapki dukaan ki chaabi hai. Staff ke login aap andar Staff me jaake banaoge.", "Your Google account is the key to your shop. You create staff logins inside, under Staff."),
             color = palette.textSecondary,
             fontSize = 14.sp
         )
@@ -375,7 +376,7 @@ private fun BossPanel(isLoading: Boolean, onGoogle: () -> Unit, onBack: () -> Un
             } else {
                 Icon(painterResource(R.drawable.ic_nova_lock), contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("Google se login karo", style = MaterialTheme.typography.titleMedium)
+                Text(tx("Google se login karo", "Sign in with Google"), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -397,7 +398,7 @@ private fun StaffPanel(onBack: () -> Unit, onError: (String?) -> Unit, onSuccess
     fun submit() {
         val id = StaffAccounts.loginIdAsTyped(loginId)
         if (id.isBlank() || secret.length < StaffAccounts.MIN_SECRET) {
-            onError("Login ID aur ${StaffAccounts.MIN_SECRET}-digit PIN dono daalo.")
+            onError(tx("Login ID aur ${StaffAccounts.MIN_SECRET}-digit PIN dono daalo.", "Enter both Login ID and ${StaffAccounts.MIN_SECRET}-digit PIN."))
             return
         }
         onError(null)
@@ -414,13 +415,13 @@ private fun StaffPanel(onBack: () -> Unit, onError: (String?) -> Unit, onSuccess
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        PanelBack("Wapas", onBack)
+        PanelBack(tx("Wapas", "Back"), onBack)
         NeoOverline("Staff login", color = neoInk(NeoMint))
-        Text("Malik ka diya ID aur PIN", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        Text(tx("Malik ka diya ID aur PIN", "ID and PIN from the owner"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         OutlinedTextField(
             value = loginId,
             onValueChange = { loginId = it.take(80) },
-            label = { Text("Login ID (mobile number / naam)") },
+            label = { Text(tx("Login ID (mobile number / naam)", "Login ID (mobile number / name)")) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             colors = fieldColors,
@@ -435,7 +436,7 @@ private fun StaffPanel(onBack: () -> Unit, onError: (String?) -> Unit, onSuccess
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
             trailingIcon = {
                 IconButton(onClick = { show = !show }) {
-                    Icon(if (show) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = "PIN dikhao")
+                    Icon(if (show) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = tx("PIN dikhao", "Show PIN"))
                 }
             },
             colors = fieldColors,
@@ -449,7 +450,7 @@ private fun StaffPanel(onBack: () -> Unit, onError: (String?) -> Unit, onSuccess
             if (busy) {
                 CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = NeoOnSun)
             } else {
-                Text("Login karo", style = MaterialTheme.typography.titleMedium)
+                Text(tx("Login karo", "Log in"), style = MaterialTheme.typography.titleMedium)
             }
         }
         Row(
@@ -463,7 +464,7 @@ private fun StaffPanel(onBack: () -> Unit, onError: (String?) -> Unit, onSuccess
         ) {
             Icon(Icons.Default.Badge, contentDescription = null, tint = neoInk(NeoSky), modifier = Modifier.size(20.dp))
             Text(
-                "ID aur PIN aapke malik ke phone me Staff page par banta hai. PIN bhool gaye to malik se naya login banwa lo.",
+                tx("ID aur PIN aapke malik ke phone me Staff page par banta hai. PIN bhool gaye to malik se naya login banwa lo.", "ID and PIN are made on the owner's phone in the Staff page. Forgot your PIN? Ask the owner for a new login."),
                 color = palette.textSecondary,
                 fontSize = 12.5.sp
             )
@@ -503,7 +504,7 @@ fun BossLockScreen(
         ) {
             BrandMark(size = 72.dp, glow = true)
             Text(shopName, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, textAlign = TextAlign.Center)
-            Text("Boss PIN daalo", color = palette.textSecondary, fontSize = 15.sp)
+            Text(tx("Boss PIN daalo", "Enter Boss PIN"), color = palette.textSecondary, fontSize = 15.sp)
             NeoPinPad(
                 value = pin,
                 onValueChange = { pin = it.filter(Char::isDigit).take(4) },
@@ -519,7 +520,7 @@ fun BossLockScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "PIN bhool gaye?",
+                    tx("PIN bhool gaye?", "Forgot PIN?"),
                     color = neoInk(NeoSun),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,

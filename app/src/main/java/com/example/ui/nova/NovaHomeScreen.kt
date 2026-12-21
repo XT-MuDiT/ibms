@@ -1,5 +1,6 @@
 package com.example.ui.nova
 
+import com.example.ui.util.tx
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -774,9 +775,9 @@ internal fun GoalAndAgingCard(
                 Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                NeoOverline("Aaj ka target")
+                NeoOverline(tx("Aaj ka target", "Today's target"))
                 Text(
-                    text = if (goal > 0.0) "Normal din ka ${formatCompactInr(goal)}" else "Bikri shuru hote hi dikhega",
+                    text = if (goal > 0.0) tx("Normal din ka ${formatCompactInr(goal)}", "Normal day ${formatCompactInr(goal)}") else tx("Bikri shuru hote hi dikhega", "Shows once sales start"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.textPrimary
                 )
@@ -786,7 +787,7 @@ internal fun GoalAndAgingCard(
                         Modifier.fillMaxWidth().height(8.dp)
                     )
                     Text(
-                        text = "Udhar ${formatCompactInr(owed)}" + if (aging.third > 0.5) "  \u2022  60+ din: ${formatCompactInr(aging.third)}" else "",
+                        text = tx("Udhar ${formatCompactInr(owed)}", "Credit ${formatCompactInr(owed)}") + if (aging.third > 0.5) tx("  \u2022  60+ din: ${formatCompactInr(aging.third)}", "  \u2022  60+ days: ${formatCompactInr(aging.third)}") else "",
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.textSecondary
                     )

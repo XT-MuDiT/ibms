@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -1095,7 +1096,7 @@ private fun StaffDetailPayrollScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SalaryMetricPill("KAMAYA", formatCompactInr(summary.grossEarned), FintechEmeraldBright, Modifier.weight(1f))
                                 SalaryMetricPill("DEDUCTIONS", formatCompactInr(summary.totalDeductions), WarningAmber, Modifier.weight(1f))
-                                SalaryMetricPill("DIN", "${String.format("%.1f", summary.payableDaysExact)}d", Color.White, Modifier.weight(0.9f))
+                                SalaryMetricPill(tx("DIN", "DAYS"), "${String.format("%.1f", summary.payableDaysExact)}d", Color.White, Modifier.weight(0.9f))
                             }
 
                             // 1-Tap PDF & WhatsApp Share Row

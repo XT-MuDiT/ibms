@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
@@ -255,7 +256,7 @@ fun StockExchangeScreen(
                                     color = palette.accentBlue
                                 )
                                 Text(
-                                    text = "Saman ke badle Saman ya Paisa",
+                                    text = tx("Saman ke badle Saman ya Paisa", "Goods for goods or cash"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Black,
                                     color = palette.textPrimary

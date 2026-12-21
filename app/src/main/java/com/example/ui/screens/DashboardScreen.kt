@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -362,7 +363,7 @@ fun DashboardScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        "Cash $cashSharePct% • Udhar ${100 - cashSharePct}% • ${summary.todayBillsCount} bills today",
+                                        tx("Cash $cashSharePct% • Udhar ${100 - cashSharePct}% • ${summary.todayBillsCount} bills today", "Cash $cashSharePct% • Credit ${100 - cashSharePct}% • ${summary.todayBillsCount} bills today"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White.copy(alpha = 0.82f)
                                     )
@@ -863,7 +864,7 @@ fun DashboardScreen(
                         BentoKpiTile(
                             overline = "RECEIVABLE",
                             value = formatCompactInr(summary.totalReceivable),
-                            subtitle = "Lene Baaki (Customers)",
+                            subtitle = tx("Lene Baaki (Customers)", "Receivable (Customers)"),
                             icon = Icons.AutoMirrored.Filled.TrendingUp,
                             accent = palette.accentBlue,
                             onClick = onOpenCustomers,
@@ -872,7 +873,7 @@ fun DashboardScreen(
                         BentoKpiTile(
                             overline = "PAYABLE",
                             value = formatCompactInr(summary.totalPayable),
-                            subtitle = "Dene Baaki (Suppliers)",
+                            subtitle = tx("Dene Baaki (Suppliers)", "Payable (Suppliers)"),
                             icon = Icons.Default.LocalShipping,
                             accent = palette.goldAccent,
                             onClick = onOpenSuppliers,
@@ -906,7 +907,7 @@ fun DashboardScreen(
                             BentoKpiTile(
                                 overline = "RECEIVABLE",
                                 value = formatCompactInr(summary.totalReceivable),
-                                subtitle = "Lene Baaki (Customers)",
+                                subtitle = tx("Lene Baaki (Customers)", "Receivable (Customers)"),
                                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                                 accent = palette.accentBlue,
                                 onClick = onOpenCustomers,
@@ -920,7 +921,7 @@ fun DashboardScreen(
                             BentoKpiTile(
                                 overline = "PAYABLE",
                                 value = formatCompactInr(summary.totalPayable),
-                                subtitle = "Dene Baaki (Suppliers)",
+                                subtitle = tx("Dene Baaki (Suppliers)", "Payable (Suppliers)"),
                                 icon = Icons.Default.LocalShipping,
                                 accent = palette.goldAccent,
                                 onClick = onOpenSuppliers,
@@ -1061,7 +1062,7 @@ fun DashboardScreen(
                                                 color = if (supplier.balance > 0.5) palette.accentRose else palette.mintInk
                                             )
                                             Text(
-                                                if (supplier.balance > 0.5) "Dena Baaki" else "₹0 Due",
+                                                if (supplier.balance > 0.5) tx("Dena Baaki", "Payable") else "₹0 Due",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = palette.textSecondary
                                             )
@@ -1118,7 +1119,7 @@ fun DashboardScreen(
                                                 text = if (isChq) {
                                                     "${alert.transaction.note.ifBlank { "Bill ${alert.transaction.billNumber}" }} • Clear ${formatDateShort(alert.transaction.effectiveDueDateMs())} • ${formatInr(alert.transaction.udharAmount)}"
                                                 } else {
-                                                    "Bill ${alert.transaction.billNumber} • Due ${formatDateShort(alert.transaction.dueDateMs)} • Baaki ${formatInr(alert.transaction.udharAmount)}"
+                                                    tx("Bill ${alert.transaction.billNumber} • Due ${formatDateShort(alert.transaction.dueDateMs)} • Baaki ${formatInr(alert.transaction.udharAmount)}", "Bill ${alert.transaction.billNumber} • Due ${formatDateShort(alert.transaction.dueDateMs)} • Pending ${formatInr(alert.transaction.udharAmount)}")
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = cardAccent

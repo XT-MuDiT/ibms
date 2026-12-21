@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import android.content.Intent
 import android.net.Uri
@@ -573,7 +574,7 @@ fun PartyDetailScreen(
                                 modifier = Modifier.weight(1f).height(48.dp)
                             ) {
                                 Text(
-                                    text = if (showManualForm) strings.cancel else "Jama / Udhar",
+                                    text = if (showManualForm) strings.cancel else tx("Jama / Udhar", "Payment / Credit"),
                                     color = ObsidianOnPrimary,
                                     maxLines = 1
                                 )
@@ -1359,7 +1360,7 @@ fun BillSettlementScreen(
             ) {
                 com.example.ui.neo.NeoHeroCard(Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        com.example.ui.neo.NeoOverline("Baaki raqam", color = com.example.ui.theme.NeoSun)
+                        com.example.ui.neo.NeoOverline(tx("Baaki raqam", "Amount due"), color = com.example.ui.theme.NeoSun)
                         Text(
                             text = formatInr(txn.udharAmount),
                             style = com.example.ui.theme.NeoAmountHuge,
@@ -1394,7 +1395,7 @@ fun BillSettlementScreen(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             com.example.ui.neo.NeoChip(
-                                label = "Poora",
+                                label = tx("Poora", "Full"),
                                 selected = parsedAmount.toLong() == txn.udharAmount.toLong(),
                                 onClick = { payAmountText = txn.udharAmount.toLong().toString() },
                                 accent = com.example.ui.theme.NeoMint
@@ -1407,7 +1408,7 @@ fun BillSettlementScreen(
                             )
                         }
                         Text(
-                            "PAYMENT KAISE MILA",
+                            tx("PAYMENT KAISE MILA", "HOW WAS IT PAID"),
                             style = CredOverlineStyle,
                             color = settlePalette.textSecondary
                         )
@@ -1434,7 +1435,7 @@ fun BillSettlementScreen(
                     color = com.example.ui.theme.NeoMint
                 )
                 Text(
-                    text = "Swipe nahi ho raha? Yahan tap karo",
+                    text = tx("Swipe nahi ho raha? Yahan tap karo", "Swipe not working? Tap here"),
                     style = MaterialTheme.typography.labelLarge,
                     color = settlePalette.textSecondary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

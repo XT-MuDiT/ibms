@@ -383,13 +383,13 @@ fun CompactPartySelectorCard(
                 val badgeTextColor = if (isOverdueTone) LossCrimson else palette.textPrimary
                 val balLabel = if (isSupplierMode) {
                     when {
-                        bal < 0 -> "Dena Baaki (Payable): ${formatInr(abs(bal))}"
-                        bal > 0 -> "Advance Diya Hai: ${formatInr(bal)}"
+                        bal < 0 -> tx("Dena Baaki (Payable): ${formatInr(abs(bal))}", "Payable: ${formatInr(abs(bal))}")
+                        bal > 0 -> tx("Advance Diya Hai: ${formatInr(bal)}", "Advance paid: ${formatInr(bal)}")
                         else -> "Account Clear (₹0)"
                     }
                 } else {
                     when {
-                        bal > 0 -> "Udhar Baaki (To Receive): ${formatInr(bal)}"
+                        bal > 0 -> tx("Udhar Baaki (To Receive): ${formatInr(bal)}", "To receive: ${formatInr(bal)}")
                         bal < 0 -> "Customer Advance: ${formatInr(abs(bal))}"
                         else -> "Account Clear (₹0)"
                     }
@@ -1260,13 +1260,13 @@ fun PartyPickerCard(
                 }
                 val balLabel = if (isSupplierMode) {
                     when {
-                        bal < 0 -> "Dena Baaki (Payable): ${formatInr(abs(bal))}"
-                        bal > 0 -> "Advance Diya Hai: ${formatInr(bal)}"
+                        bal < 0 -> tx("Dena Baaki (Payable): ${formatInr(abs(bal))}", "Payable: ${formatInr(abs(bal))}")
+                        bal > 0 -> tx("Advance Diya Hai: ${formatInr(bal)}", "Advance paid: ${formatInr(bal)}")
                         else -> "Account Clear (₹0)"
                     }
                 } else {
                     when {
-                        bal > 0 -> "Udhar Baaki (To Receive): ${formatInr(bal)}"
+                        bal > 0 -> tx("Udhar Baaki (To Receive): ${formatInr(bal)}", "To receive: ${formatInr(bal)}")
                         bal < 0 -> "Customer Advance: ${formatInr(abs(bal))}"
                         else -> "Account Clear (₹0)"
                     }
@@ -1577,7 +1577,7 @@ fun CredBillPaperCard(
     }
     val billModeTag = when {
         !isSale -> "PURCHASE VOUCHER"
-        paymentMode == "UDHAR" -> "UDHAR SALE"
+        paymentMode == "UDHAR" -> tx("UDHAR SALE", "CREDIT SALE")
         paymentMode == "PARTIAL" -> "SPLIT SALE"
         paymentMode == "UPI" || paymentMode == "MONEY_TRANSFER" -> "UPI SALE"
         else -> "CASH SALE"
@@ -2375,14 +2375,14 @@ fun PaymentSettlementCard(
         listOf(
             "CASH" to "Cash",
             "UPI" to "UPI / QR",
-            "UDHAR" to "Udhar",
+            "UDHAR" to tx("Udhar", "Credit"),
             "PARTIAL" to "Split"
         )
     } else {
         listOf(
             "CASH" to "Cash",
             "UPI" to "UPI / QR",
-            "UDHAR" to "Udhar",
+            "UDHAR" to tx("Udhar", "Credit"),
             "PARTIAL" to "Split",
             "CHEQUE" to "Cheque"
         )
@@ -2553,9 +2553,9 @@ fun PaymentSettlementCard(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     val splitLabels = listOf(
                         0 to "Cash + UPI",
-                        1 to "Cash + Udhar",
-                        2 to "UPI + Udhar",
-                        3 to "Cash + UPI + Udhar"
+                        1 to tx("Cash + Udhar", "Cash + Credit"),
+                        2 to tx("UPI + Udhar", "UPI + Credit"),
+                        3 to tx("Cash + UPI + Udhar", "Cash + UPI + Credit")
                     )
                     items(splitLabels) { (key, label) ->
                         FilterChip(
@@ -2612,7 +2612,7 @@ fun PaymentSettlementCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Cash ${formatInr(cashAmt)} + UPI ${formatInr(upiAmt)} + ${if (isSale) "Udhar" else "Payable"} ${formatInr(udharRem)}",
+                        text = "Cash ${formatInr(cashAmt)} + UPI ${formatInr(upiAmt)} + ${if (isSale) tx("Udhar", "Credit") else "Payable"} ${formatInr(udharRem)}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = palette.textPrimary,
@@ -2795,9 +2795,9 @@ fun PaymentSettlementCard(
                     modifier = Modifier.fillMaxWidth().testTag(if (dueOrAdvance < 0) "excess_advance_credit_banner" else "balance_due_banner")
                 ) {
                     val statusMsg = if (dueOrAdvance > 0) {
-                        if (isSale) "Customer Udhar Due: ${formatInr(dueOrAdvance)}"
+                        if (isSale) tx("Customer Udhar Due: ${formatInr(dueOrAdvance)}", "Customer credit due: ${formatInr(dueOrAdvance)}")
                         else if (paymentMode == "CHEQUE") "Cheque Pending Clearance: ${formatInr(dueOrAdvance)}"
-                        else "Supplier Dena Baaki: ${formatInr(dueOrAdvance)}"
+                        else tx("Supplier Dena Baaki: ${formatInr(dueOrAdvance)}", "Supplier payable: ${formatInr(dueOrAdvance)}")
                     } else {
                         "Extra Advance Paid / Credited to Khata: +${formatInr(abs(dueOrAdvance))}"
                     }
@@ -3061,7 +3061,7 @@ fun SaleCompletedDoneSheet(
                             }
                         } else if (txn.udharAmount > 0.5) {
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("UDHAR DUE", style = CredOverlineStyle, color = LossCrimson)
+                                Text(tx("UDHAR DUE", "CREDIT DUE"), style = CredOverlineStyle, color = LossCrimson)
                                 Text(formatInr(txn.udharAmount), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = LossCrimson)
                             }
                         } else {

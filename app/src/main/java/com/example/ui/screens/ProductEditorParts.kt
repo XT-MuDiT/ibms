@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -110,7 +111,7 @@ fun ProductLiveTag(product: Product, isEditing: Boolean, lockZeroStock: Boolean,
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        if (named) product.name else if (isEditing) "Product" else "Naya product",
+                        if (named) product.name else if (isEditing) "Product" else tx("Naya product", "New product"),
                         color = if (named) palette.textPrimary else palette.textSecondary,
                         fontFamily = NovaDisplayFamily,
                         fontWeight = FontWeight.ExtraBold,
@@ -169,7 +170,7 @@ fun ProductLiveTag(product: Product, isEditing: Boolean, lockZeroStock: Boolean,
                 Spacer(Modifier.width(4.dp))
                 Text(
                     when {
-                        lockZeroStock -> "Stock: kharid bill se"
+                        lockZeroStock -> tx("Stock: kharid bill se", "Stock: from purchase bill")
                         product.stockTotalPieces > 0 -> "Stock: ${product.formattedStockSummary(false)}"
                         else -> "Stock: 0"
                     },
@@ -221,7 +222,7 @@ private fun LadderStep(label: String, count: String, tint: Color) {
 fun ProductStepTrack(current: Int, onSelect: (Int) -> Unit, canOpen: (Int) -> Boolean, modifier: Modifier = Modifier) {
     val palette = LocalIbmsPalette.current
     val steps: List<Pair<String, ImageVector>> = listOf(
-        "Pehchaan" to Icons.Default.Label,
+        tx("Pehchaan", "Identity") to Icons.Default.Label,
         "Packing" to Icons.Default.Inventory2,
         "Rate-Stock" to Icons.Default.Sell
     )
@@ -303,11 +304,11 @@ fun MarginQuickPick(cp: Double, sp: Double, unitLabel: String, onPick: (Double) 
     val bad = if (onDark) NeoCoral else neoInk(NeoCoral)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Munafa jodo (SP apne aap)", color = textSub, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(tx("Munafa jodo (SP apne aap)", "Add margin (SP auto)"), color = textSub, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (current != null) {
                 val profit = sp - cp
                 Text(
-                    if (profit >= 0) "Har $unitLabel pe ${formatInr(profit)} (${current.roundToInt()}%)" else "Cost se ${formatInr(-profit)} kam! Ghata",
+                    if (profit >= 0) tx("Har $unitLabel pe ${formatInr(profit)} (${current.roundToInt()}%)", "${formatInr(profit)} per $unitLabel (${current.roundToInt()}%)") else tx("Cost se ${formatInr(-profit)} kam! Ghata", "${formatInr(-profit)} below cost! Loss"),
                     color = if (profit >= 0) good else bad,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -367,7 +368,7 @@ fun ProductReviewContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            if (isEditing) "Badlav ek baar dekh lo" else "Save karne se pehle dekh lo",
+            if (isEditing) tx("Badlav ek baar dekh lo", "Check the changes once") else tx("Save karne se pehle dekh lo", "Check before saving"),
             color = palette.textPrimary,
             fontFamily = NovaDisplayFamily,
             fontWeight = FontWeight.ExtraBold,
@@ -385,9 +386,9 @@ fun ProductReviewContent(
         ) {
             Row {
                 Text("Unit", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.2f))
-                Text("Kharid", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Bikri", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Munafa", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.8f))
+                Text(tx("Kharid", "Purchase"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(tx("Bikri", "Sale"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(tx("Munafa", "Profit"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.8f))
             }
             product.activeLevels().sortedByDescending { it.levelNumber }.forEach { lvl ->
                 val cp = product.effectiveCpForLevel(lvl)
@@ -416,9 +417,9 @@ fun ProductReviewContent(
             val top = product.highestLevel()
             val cpTop = product.effectiveCpForLevel(top)
             val spTop = product.effectiveSpForLevel(top)
-            if (spTop <= 0.0) add("Bikri rate nahi dala — bill me ₹0 aayega")
-            if (cpTop > 0 && spTop > 0 && spTop < cpTop) add("Bikri rate kharid se kam hai (ghata)")
-            if (product.mrp1 > 0 && product.sp1 > product.mrp1 + 0.01) add("Bikri rate MRP se zyada hai")
+            if (spTop <= 0.0) add(tx("Bikri rate nahi dala — bill me ₹0 aayega", "No sale rate — bill will show ₹0"))
+            if (cpTop > 0 && spTop > 0 && spTop < cpTop) add(tx("Bikri rate kharid se kam hai (ghata)", "Sale rate is below purchase (loss)"))
+            if (product.mrp1 > 0 && product.sp1 > product.mrp1 + 0.01) add(tx("Bikri rate MRP se zyada hai", "Sale rate is above MRP"))
         }
         Row(
             Modifier
@@ -429,9 +430,9 @@ fun ProductReviewContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(if (lockZeroStock) "Stock" else "Shuru ka stock", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(if (lockZeroStock) "Stock" else tx("Shuru ka stock", "Opening stock"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (lockZeroStock) "0 — kharid bill save hote hi judega" else product.formattedStockSummary(true).ifBlank { "0" },
+                    if (lockZeroStock) tx("0 — kharid bill save hote hi judega", "0 — added when a purchase bill is saved") else product.formattedStockSummary(true).ifBlank { "0" },
                     color = palette.textPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -439,7 +440,7 @@ fun ProductReviewContent(
             }
             if (!lockZeroStock && product.stockValuation() > 0.0) {
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("Maal ki keemat", color = palette.textSecondary, fontSize = 12.sp)
+                    Text(tx("Maal ki keemat", "Stock value"), color = palette.textSecondary, fontSize = 12.sp)
                     Text(formatInr(product.stockValuation()), color = neoInk(NeoSky), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
             }

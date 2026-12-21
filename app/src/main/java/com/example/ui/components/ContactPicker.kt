@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.util.tx
 import android.content.Intent
 import android.provider.ContactsContract
 import android.widget.Toast
@@ -50,7 +51,7 @@ fun rememberPhoneContactPicker(onPicked: (name: String, phone: String) -> Unit):
                 }
             }
         }.onFailure {
-            Toast.makeText(context, "Contact nahi padh paye, number khud likho", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tx("Contact nahi padh paye, number khud likho", "Could not read contact, type the number"), Toast.LENGTH_SHORT).show()
         }
     }
     return remember(launcher) {
@@ -58,7 +59,7 @@ fun rememberPhoneContactPicker(onPicked: (name: String, phone: String) -> Unit):
             runCatching {
                 launcher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
             }.onFailure {
-                Toast.makeText(context, "Phone me contacts app nahi mila", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, tx("Phone me contacts app nahi mila", "No contacts app on this phone"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -70,7 +71,7 @@ fun ContactPickIcon(onClick: () -> Unit, modifier: Modifier = Modifier, tint: Co
     IconButton(onClick = onClick, modifier = modifier.testTag("pick_contact_button")) {
         Icon(
             Icons.Default.Contacts,
-            contentDescription = "Contact se number lo",
+            contentDescription = tx("Contact se number lo", "Pick number from contacts"),
             tint = if (tint == Color.Unspecified) neoInk(NeoSun) else tint
         )
     }

@@ -1,5 +1,6 @@
 package com.example.data.auth
 
+import com.example.ui.util.tx
 import android.content.Context
 import android.util.Log
 import com.example.BuildConfig
@@ -101,16 +102,16 @@ object StaffAccounts {
     fun friendlyError(e: Throwable?): String {
         val code = (e as? FirebaseAuthException)?.errorCode.orEmpty()
         return when {
-            e is FirebaseNetworkException -> "Internet nahi hai. Net chalu karke dobara try karo."
+            e is FirebaseNetworkException -> tx("Internet nahi hai. Net chalu karke dobara try karo.", "No internet. Turn on data and try again.")
             code == "ERROR_OPERATION_NOT_ALLOWED" ->
-                "Staff login abhi band hai. Malik ko bolo: Firebase Console → Authentication → Sign-in method → Email/Password ON karein."
-            e is FirebaseAuthInvalidUserException -> "Ye Login ID nahi mila. Malik se sahi ID poochho."
-            e is FirebaseAuthInvalidCredentialsException -> "Login ID ya PIN galat hai."
-            e is FirebaseAuthUserCollisionException -> "Ye Login ID pehle se kisi aur ke paas hai. Doosra ID rakho."
-            code == "ERROR_TOO_MANY_REQUESTS" -> "Bahut baar galat try hua. Thodi der baad try karo."
-            code == "ERROR_WEAK_PASSWORD" -> "PIN/Password kam se kam $MIN_SECRET ka rakho."
-            code == "ERROR_INVALID_EMAIL" -> "Login ID theek nahi hai. Sirf mobile number, naam ya email likho."
-            else -> e?.localizedMessage ?: "Kuch gadbad hui. Dobara try karo."
+                tx("Staff login abhi band hai. Malik ko bolo: Firebase Console → Authentication → Sign-in method → Email/Password ON karein.", "Staff login is off. Ask the owner to turn on Email/Password in Firebase Console → Authentication → Sign-in method.")
+            e is FirebaseAuthInvalidUserException -> tx("Ye Login ID nahi mila. Malik se sahi ID poochho.", "Login ID not found. Ask the owner for the right ID.")
+            e is FirebaseAuthInvalidCredentialsException -> tx("Login ID ya PIN galat hai.", "Login ID or PIN is wrong.")
+            e is FirebaseAuthUserCollisionException -> tx("Ye Login ID pehle se kisi aur ke paas hai. Doosra ID rakho.", "This Login ID is taken. Choose another.")
+            code == "ERROR_TOO_MANY_REQUESTS" -> tx("Bahut baar galat try hua. Thodi der baad try karo.", "Too many wrong tries. Try again later.")
+            code == "ERROR_WEAK_PASSWORD" -> tx("PIN/Password kam se kam $MIN_SECRET ka rakho.", "PIN/Password must be at least $MIN_SECRET long.")
+            code == "ERROR_INVALID_EMAIL" -> tx("Login ID theek nahi hai. Sirf mobile number, naam ya email likho.", "Login ID is not valid. Use a mobile number, name or email.")
+            else -> e?.localizedMessage ?: tx("Kuch gadbad hui. Dobara try karo.", "Something went wrong. Try again.")
         }
     }
 
@@ -161,8 +162,8 @@ object StaffAccounts {
         phone: String,
         role: String
     ): Result<String> {
-        if (loginId.isBlank()) return Result.failure(IllegalArgumentException("Login ID likho (mobile number ya naam)."))
-        if (secret.length < MIN_SECRET) return Result.failure(IllegalArgumentException("PIN/Password kam se kam $MIN_SECRET ka rakho."))
+        if (loginId.isBlank()) return Result.failure(IllegalArgumentException(tx("Login ID likho (mobile number ya naam).", "Enter a Login ID (mobile number or name).")))
+        if (secret.length < MIN_SECRET) return Result.failure(IllegalArgumentException(tx("PIN/Password kam se kam $MIN_SECRET ka rakho.", "PIN/Password must be at least $MIN_SECRET long.")))
         val app = try {
             secondaryApp(context)
         } catch (e: Exception) {
@@ -181,7 +182,7 @@ object StaffAccounts {
                     throw collision
                 }
             }
-            val user = result.user ?: throw IllegalStateException("Account nahi bana")
+            val user = result.user ?: throw IllegalStateException(tx("Account nahi bana", "Account not created"))
             user.updateProfile(
                 UserProfileChangeRequest.Builder()
                     .setDisplayName("${staffName.trim().take(60)}$MARKER$ownerUid")

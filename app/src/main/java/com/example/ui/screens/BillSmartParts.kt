@@ -86,7 +86,7 @@ fun QuickPartyChips(
     }
     if (top.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (isSale) "Roz ke grahak" else "Roz ke supplier", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(if (isSale) tx("Roz ke grahak", "Regular customers") else tx("Roz ke supplier", "Regular suppliers"), color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             top.forEach { p ->
                 Row(
@@ -244,7 +244,7 @@ fun CashHelperRow(
             cashSuggestions(netTotal).forEachIndexed { i, amt ->
                 val selected = abs(paid - amt) < 0.01
                 Text(
-                    if (i == 0) "Pura ${formatInr(amt)}" else formatInr(amt),
+                    if (i == 0) tx("Pura ${formatInr(amt)}", "Full ${formatInr(amt)}") else formatInr(amt),
                     color = if (selected) NeoOnSun else palette.textPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -263,11 +263,11 @@ fun CashHelperRow(
         val diff = paid - netTotal
         val line: Pair<String, Color>? = when {
             paidText.isBlank() -> null
-            diff > 0.5 && !hasParty -> (if (isSale) "Grahak ko ${formatInr(diff)} wapas do" else "${formatInr(diff)} wapas lena hai") to NeoSky
-            diff > 0.5 -> "${formatInr(diff)} zyada: pichhle baaki me katega / advance banega" to NeoSky
-            diff < -0.5 && hasParty -> "${formatInr(-diff)} khate me baaki rahega" to NeoCoral
-            diff < -0.5 -> "${formatInr(-diff)} kam mile! Walk-in me pura paisa lo" to NeoCoral
-            else -> "Pura paisa mil gaya ✓" to NeoMint
+            diff > 0.5 && !hasParty -> (if (isSale) tx("Grahak ko ${formatInr(diff)} wapas do", "Give ${formatInr(diff)} back to customer") else tx("${formatInr(diff)} wapas lena hai", "Take ${formatInr(diff)} back")) to NeoSky
+            diff > 0.5 -> tx("${formatInr(diff)} zyada: pichhle baaki me katega / advance banega", "${formatInr(diff)} extra: goes to old dues / becomes advance") to NeoSky
+            diff < -0.5 && hasParty -> tx("${formatInr(-diff)} khate me baaki rahega", "${formatInr(-diff)} stays due in the ledger") to NeoCoral
+            diff < -0.5 -> tx("${formatInr(-diff)} kam mile! Walk-in me pura paisa lo", "${formatInr(-diff)} short! Take full payment from walk-ins") to NeoCoral
+            else -> tx("Pura paisa mil gaya ✓", "Fully paid ✓") to NeoMint
         }
         AnimatedVisibility(visible = line != null) {
             line?.let { (text, tint) ->
@@ -291,13 +291,13 @@ fun CashHelperRow(
                 Icon(Icons.Default.History, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "Pichhla ${formatCompactInr(previousOwed)} + bill ${formatCompactInr(netTotal)} − jama ${formatCompactInr(paid)} = ",
+                    tx("Pichhla ${formatCompactInr(previousOwed)} + bill ${formatCompactInr(netTotal)} − jama ${formatCompactInr(paid)} = ", "Previous ${formatCompactInr(previousOwed)} + bill ${formatCompactInr(netTotal)} − paid ${formatCompactInr(paid)} = "),
                     color = palette.textSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 Text(
-                    if (after >= -0.5) "baaki ${formatInr(after.coerceAtLeast(0.0))}" else "advance ${formatInr(-after)}",
+                    if (after >= -0.5) tx("baaki ${formatInr(after.coerceAtLeast(0.0))}", "due ${formatInr(after.coerceAtLeast(0.0))}") else "advance ${formatInr(-after)}",
                     color = neoInk(if (after > 0.5) NeoCoral else NeoMint),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -336,8 +336,8 @@ fun KhataOpenBillsCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Kaunsa bill kitna baaki", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                Text("Jama hamesha sabse purane bill me katta hai", color = palette.textSecondary, fontSize = 12.sp)
+                Text(tx("Kaunsa bill kitna baaki", "Which bill is still open"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text(tx("Jama hamesha sabse purane bill me katta hai", "Payments always clear the oldest bill first"), color = palette.textSecondary, fontSize = 12.sp)
             }
             Text(formatInr(pos.owedNow), color = neoInk(NeoCoral), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
         }
@@ -357,7 +357,7 @@ fun KhataOpenBillsCard(
                 Column(Modifier.weight(1f)) {
                     Text("${item.label} · ${fmt.format(Date(item.dateMs))}", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (paidPart > 0.5) "${formatInr(item.original)} me se ${formatInr(paidPart)} aa gaye" else "Bill ${formatInr(item.original)}",
+                        if (paidPart > 0.5) tx("${formatInr(item.original)} me se ${formatInr(paidPart)} aa gaye", "${formatInr(paidPart)} of ${formatInr(item.original)} received") else "Bill ${formatInr(item.original)}",
                         color = palette.textSecondary,
                         fontSize = 12.sp
                     )
@@ -369,10 +369,10 @@ fun KhataOpenBillsCard(
             }
         }
         if (pos.openItems.size > 8) {
-            Text("+ ${pos.openItems.size - 8} aur bill", color = palette.textSecondary, fontSize = 12.sp)
+            Text(tx("+ ${pos.openItems.size - 8} aur bill", "+ ${pos.openItems.size - 8} more bills"), color = palette.textSecondary, fontSize = 12.sp)
         }
         if (pos.clearedSinceLastZero.isNotEmpty()) {
-            Text("✓ ${pos.clearedSinceLastZero.size} bill poore chuk gaye", color = neoInk(NeoMint), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(tx("✓ ${pos.clearedSinceLastZero.size} bill poore chuk gaye", "✓ ${pos.clearedSinceLastZero.size} bills fully paid"), color = neoInk(NeoMint), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

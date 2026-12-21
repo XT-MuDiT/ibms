@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -97,12 +98,12 @@ import kotlinx.coroutines.delay
 
 private data class HubAlert(val dot: Color, val title: String, val sub: String, val onClick: () -> Unit)
 
-private val SearchHints = listOf(
-    "Search karo: product, party, bill…",
-    "‘Ramesh’ ya mobile number dhundo",
-    "‘Atta’ ya item code dhundo",
-    "‘PIN’, ‘printer’, ‘theme’ dhundo",
-    "Bill number se bill kholo"
+private fun searchHints() = listOf(
+    tx("Search karo: product, party, bill…", "Search: product, party, bill…"),
+    tx("‘Ramesh’ ya mobile number dhundo", "Find ‘Ramesh’ or a mobile number"),
+    tx("‘Atta’ ya item code dhundo", "Find ‘Atta’ or an item code"),
+    tx("‘PIN’, ‘printer’, ‘theme’ dhundo", "Find ‘PIN’, ‘printer’, ‘theme’"),
+    tx("Bill number se bill kholo", "Open a bill by its number")
 )
 
 /**
@@ -528,7 +529,7 @@ private fun HubTopBar(
     LaunchedEffect(Unit) {
         while (true) {
             delay(2600)
-            hintIndex = (hintIndex + 1) % SearchHints.size
+            hintIndex = (hintIndex + 1) % searchHints().size
         }
     }
     Box(
@@ -593,7 +594,7 @@ private fun HubTopBar(
                     label = "hub_search_hint"
                 ) { idx ->
                     Text(
-                        text = SearchHints[idx],
+                        text = searchHints()[idx],
                         color = palette.textSecondary,
                         fontSize = 14.sp,
                         maxLines = 1,

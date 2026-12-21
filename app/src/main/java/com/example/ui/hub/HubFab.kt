@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -140,7 +141,7 @@ fun HubFab(
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = if (open) "Band karo" else "Naya bill",
+                contentDescription = if (open) tx("Band karo", "Close") else tx("Naya bill", "New bill"),
                 tint = if (open) Color.White else NeoOnSun,
                 modifier = Modifier.size(30.dp).rotate(turn)
             )
@@ -150,7 +151,7 @@ fun HubFab(
                 exit = fadeOut(tween(120)) + shrinkHorizontally(tween(220))
             ) {
                 Text(
-                    text = "Naya bill",
+                    text = tx("Naya bill", "New bill"),
                     color = NeoOnSun,
                     fontFamily = NovaDisplayFamily,
                     fontWeight = FontWeight.ExtraBold,
@@ -195,13 +196,13 @@ fun HubActionSheet(
     if (veil <= 0.001f && !visible) return
 
     val big = buildList<SheetAction> {
-        if (canSale) add(SheetAction("sale", "Bikri bill", "Customer ko maal becho", Icons.AutoMirrored.Filled.ReceiptLong, NeoMint, onSale))
-        if (canPurchase) add(SheetAction("purchase", "Kharid bill", "Supplier se maal aaya", Icons.Default.LocalShipping, NeoViolet, onPurchase))
+        if (canSale) add(SheetAction("sale", tx("Bikri bill", "Sale bill"), tx("Customer ko maal becho", "Sell to a customer"), Icons.AutoMirrored.Filled.ReceiptLong, NeoMint, onSale))
+        if (canPurchase) add(SheetAction("purchase", tx("Kharid bill", "Purchase bill"), tx("Supplier se maal aaya", "Stock from supplier"), Icons.Default.LocalShipping, NeoViolet, onPurchase))
     }
     val small = buildList<SheetAction> {
-        if (canCashbook) add(SheetAction("cash", "Paisa aaya / gaya", "", Icons.Default.SwapVert, NeoSun, onCashEntry))
-        if (canStock) add(SheetAction("product", "Naya product", "", Icons.Default.AddBox, NeoSky, onAddProduct))
-        if (canParty) add(SheetAction("customer", "Naya customer", "", Icons.Default.PersonAdd, NeoMint, onAddCustomer))
+        if (canCashbook) add(SheetAction("cash", tx("Paisa aaya / gaya", "Money in / out"), "", Icons.Default.SwapVert, NeoSun, onCashEntry))
+        if (canStock) add(SheetAction("product", tx("Naya product", "New product"), "", Icons.Default.AddBox, NeoSky, onAddProduct))
+        if (canParty) add(SheetAction("customer", tx("Naya customer", "New customer"), "", Icons.Default.PersonAdd, NeoMint, onAddCustomer))
     }
 
     Box(
@@ -221,13 +222,13 @@ fun HubActionSheet(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 18.dp, end = 18.dp, bottom = 104.dp),
+                .padding(start = 18.dp, end = 18.dp, bottom = 116.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             RisingItem(visible, 0) {
                 Column {
-                    Text("Kya banana hai?", style = NeoSerifTagline.copy(fontSize = 26.sp), color = Color.White)
-                    Text("Ek tap me shuru karo", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                    Text(tx("Kya banana hai?", "What do you want to make?"), style = NeoSerifTagline.copy(fontSize = 26.sp), color = Color.White)
+                    Text(tx("Ek tap me shuru karo", "Start in one tap"), color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

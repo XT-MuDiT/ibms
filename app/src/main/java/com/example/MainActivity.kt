@@ -499,14 +499,14 @@ private fun MainWorkspaceScreen(
     // Gate 0: a staff phone signed in with a boss-made login opens that boss's shop.
     if (staffOwnerUid != null && (workspaceOwnerUid != staffOwnerUid || activeStaffId != currentUserId)) {
         LaunchedEffect(staffOwnerUid) { viewModel.enterStaffWorkspace(staffOwnerUid) }
-        BrandLoadingScreen(subtitle = "Malik ki dukaan khul rahi hai…")
+        BrandLoadingScreen(subtitle = tx("Malik ki dukaan khul rahi hai…", "Opening the owner's shop…"))
         return
     }
 
     // Gate 1: the boss goes straight in; only a 4-digit Boss PIN (if set) locks the app.
     if (activeStaffId.isBlank()) {
         if (profileState is UiState.Loading) {
-            BrandLoadingScreen(subtitle = "Aapki dukaan khul rahi hai…")
+            BrandLoadingScreen(subtitle = tx("Aapki dukaan khul rahi hai…", "Opening your shop…"))
             return
         }
         val hasPinLock = profile != null && profile.bossPin.isNotBlank()
@@ -516,14 +516,14 @@ private fun MainWorkspaceScreen(
                     viewModel.autoEnterOwnerWorkspace()
                 }
             }
-            BrandLoadingScreen(subtitle = "Sab kuch taiyaar ho raha hai…")
+            BrandLoadingScreen(subtitle = tx("Sab kuch taiyaar ho raha hai…", "Getting everything ready…"))
             return
         }
         var lockForgotOpen by remember { mutableStateOf(false) }
         var lockForgotEmail by remember { mutableStateOf(userEmail) }
         var lockForgotPin by remember { mutableStateOf("") }
         BossLockScreen(
-            shopName = profile?.businessName?.ifBlank { null } ?: "Meri dukaan",
+            shopName = profile?.businessName?.ifBlank { null } ?: tx("Meri dukaan", "My shop"),
             errorMessage = operatorAuthError,
             isBusy = isOperatorBusy,
             onUnlock = { pin -> viewModel.enterAsBoss(pin) {} },
@@ -537,7 +537,7 @@ private fun MainWorkspaceScreen(
                 title = { Text(strings.forgotPin, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Apna Google email likho aur naya 4-digit PIN rakho.", color = palette.textSecondary)
+                        Text(tx("Apna Google email likho aur naya 4-digit PIN rakho.", "Enter your Google email and set a new 4-digit PIN."), color = palette.textSecondary)
                         OutlinedTextField(
                             value = lockForgotEmail,
                             onValueChange = { lockForgotEmail = it },
@@ -549,7 +549,7 @@ private fun MainWorkspaceScreen(
                         OutlinedTextField(
                             value = lockForgotPin,
                             onValueChange = { lockForgotPin = it.filter(Char::isDigit).take(4) },
-                            label = { Text("Naya 4-digit PIN") },
+                            label = { Text(tx("Naya 4-digit PIN", "New 4-digit PIN")) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             visualTransformation = PasswordVisualTransformation(),
@@ -578,7 +578,7 @@ private fun MainWorkspaceScreen(
 
     // Animated Vault Loader while initial workspace data or staff role resolves
     if ((profileState is UiState.Loading && productsState is UiState.Loading) || (!isBoss && staffState is UiState.Loading)) {
-        BrandLoadingScreen(subtitle = "Stock, bills aur khata aa rahe hain…")
+        com.example.ui.brand.SkeletonHomeLoading(caption = tx("Stock, bills aur khata aa rahe hain…", "Loading stock, bills and ledger…"))
         return
     }
 
@@ -910,6 +910,7 @@ private fun MainWorkspaceScreen(
     var showPrinterSetup by remember { mutableStateOf(false) }
     var printPreviewTxn by remember { mutableStateOf<BusinessTransaction?>(null) }
     var fullReportPartyId by remember { mutableStateOf<String?>(null) }
+    var showHubMore by remember { mutableStateOf(false) }
     var printBusy by remember { mutableStateOf(false) }
     val printerAddress by viewModel.printerAddress.collectAsStateWithLifecycle()
     val printerPaperMm by viewModel.printerPaperMm.collectAsStateWithLifecycle()
@@ -942,7 +943,7 @@ private fun MainWorkspaceScreen(
             cashInHand = summary.cashInHand,
             chequeDueCount = summary.todayDueAlerts.count { it.isCheque }
         )
-        scope.launch { snackbarHostState.showSnackbar(if (sent) "Aaj ka alert phone par bhej diya" else "Alert nahi gaya") }
+        scope.launch { snackbarHostState.showSnackbar(if (sent) tx("Aaj ka alert phone par bhej diya", "Today's alert sent to phone") else tx("Alert nahi gaya", "Alert not sent")) }
     }
     val notifPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) sendDailyAlertNow()
@@ -958,73 +959,73 @@ private fun MainWorkspaceScreen(
     }
 
     val billingTiles = buildList<HubTile> {
-        if (allowed(ScreenPermission.SALES)) add(HubTile("SALE", ns.fSales, Icons.AutoMirrored.Filled.ReceiptLong, NeoMint, openSale, hint = "Customer ka naya bill", keywords = "bikri sale bill invoice becho"))
-        if (allowed(ScreenPermission.PURCHASE)) add(HubTile("PURCHASE", ns.fPurchase, Icons.Default.LocalShipping, NeoViolet, openPurchase, hint = "Supplier se aaya maal", keywords = "kharid purchase maal aaya"))
-        add(HubTile("BILLS", ns.fHistory, Icons.Default.History, NeoSky, { push(SubRoute.BillHistory("ALL")) }, hint = "Purane bill dekho, edit, share", keywords = "bill history purane invoice"))
-        add(HubTile("RETURNS", ns.fReturns, Icons.AutoMirrored.Filled.Undo, NeoCoral, { push(SubRoute.ReturnNotes) }, hint = "Maal wapas, credit / debit note", keywords = "return wapas credit debit note"))
-        add(HubTile("UPI", ns.fUpi, Icons.Default.QrCode2, NeoSun, { push(SubRoute.PaymentCollections) }, hint = "Kisi bhi amount ka QR", keywords = "upi qr payment gpay phonepe paytm"))
-        add(HubTile("COUPONS", ns.fCoupons, Icons.Default.ConfirmationNumber, NeoViolet, { push(SubRoute.CouponCounter) }, hint = "Company coupon ginti", keywords = "coupon scheme ginti"))
-        add(HubTile("CALC", "Calculator", Icons.Default.Calculate, NeoSky, { showQuickCalculator = true }, hint = "Jaldi ka hisaab", keywords = "calculator hisaab jod"))
+        if (allowed(ScreenPermission.SALES)) add(HubTile("SALE", ns.fSales, Icons.AutoMirrored.Filled.ReceiptLong, NeoMint, openSale, hint = tx("Customer ka naya bill", "New bill for a customer"), keywords = "bikri sale bill invoice becho"))
+        if (allowed(ScreenPermission.PURCHASE)) add(HubTile("PURCHASE", ns.fPurchase, Icons.Default.LocalShipping, NeoViolet, openPurchase, hint = tx("Supplier se aaya maal", "Stock bought from supplier"), keywords = "kharid purchase maal aaya"))
+        add(HubTile("BILLS", ns.fHistory, Icons.Default.History, NeoSky, { push(SubRoute.BillHistory("ALL")) }, hint = tx("Purane bill dekho, edit, share", "View, edit, share old bills"), keywords = "bill history purane invoice"))
+        add(HubTile("RETURNS", ns.fReturns, Icons.AutoMirrored.Filled.Undo, NeoCoral, { push(SubRoute.ReturnNotes) }, hint = tx("Maal wapas, credit / debit note", "Returns, credit / debit note"), keywords = "return wapas credit debit note"))
+        add(HubTile("UPI", ns.fUpi, Icons.Default.QrCode2, NeoSun, { push(SubRoute.PaymentCollections) }, hint = tx("Kisi bhi amount ka QR", "QR for any amount"), keywords = "upi qr payment gpay phonepe paytm"))
+        add(HubTile("COUPONS", ns.fCoupons, Icons.Default.ConfirmationNumber, NeoViolet, { push(SubRoute.CouponCounter) }, hint = tx("Company coupon ginti", "Count company coupons"), keywords = "coupon scheme ginti"))
+        add(HubTile("CALC", "Calculator", Icons.Default.Calculate, NeoSky, { showQuickCalculator = true }, hint = tx("Jaldi ka hisaab", "Quick maths"), keywords = "calculator hisaab jod"))
     }
     val khataTiles = buildList<HubTile> {
-        if (allowed(ScreenPermission.CUSTOMERS)) add(HubTile("CUSTOMERS", ns.fCustomers, Icons.Default.Groups, NeoMint, { push(SubRoute.Customers) }, hint = "Lena hai / udhar khata", keywords = "customer grahak udhar khata lena", badge = hubMoneyBadge(summary.totalReceivable), badgeColor = NeoMint))
-        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("SUPPLIERS", ns.fSuppliers, Icons.Default.Storefront, NeoCoral, { push(SubRoute.Suppliers) }, hint = "Dena hai / supplier khata", keywords = "supplier vyapari dena company", badge = hubMoneyBadge(summary.totalPayable), badgeColor = NeoCoral))
-        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASHBOOK", ns.fCashbook, Icons.Default.AccountBalanceWallet, NeoSun, { push(SubRoute.Cashbook) }, hint = "Galla: paisa aaya, paisa gaya", keywords = "galla cash cashbook rokad"))
-        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASH_ENTRY", "Paisa aaya / gaya", Icons.Default.SwapVert, NeoSky, { push(SubRoute.AddCashEntry) }, hint = "Galla me nayi entry", keywords = "entry kharcha expense jama"))
-        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("ROUTE", "Supplier route", Icons.Default.CalendarMonth, NeoViolet, { push(SubRoute.Suppliers) }, hint = "Kis din kaun aata hai", keywords = "route din schedule", badge = if (summary.todayRouteSuppliers.isNotEmpty()) "${summary.todayRouteSuppliers.size}" else null, badgeColor = NeoViolet))
-        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("DUE_TODAY", "Aaj ka payment", Icons.Default.EventAvailable, NeoCoral, { push(SubRoute.Suppliers) }, hint = "Aaj dene wale bill", keywords = "due payment aaj cheque", badge = if (summary.todayDueAlerts.isNotEmpty()) "${summary.todayDueAlerts.size}" else null))
+        if (allowed(ScreenPermission.CUSTOMERS)) add(HubTile("CUSTOMERS", ns.fCustomers, Icons.Default.Groups, NeoMint, { push(SubRoute.Customers) }, hint = tx("Lena hai / udhar khata", "To collect / credit ledger"), keywords = "customer grahak udhar khata lena", badge = hubMoneyBadge(summary.totalReceivable), badgeColor = NeoMint))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("SUPPLIERS", ns.fSuppliers, Icons.Default.Storefront, NeoCoral, { push(SubRoute.Suppliers) }, hint = tx("Dena hai / supplier khata", "To pay / supplier ledger"), keywords = "supplier vyapari dena company", badge = hubMoneyBadge(summary.totalPayable), badgeColor = NeoCoral))
+        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASHBOOK", ns.fCashbook, Icons.Default.AccountBalanceWallet, NeoSun, { push(SubRoute.Cashbook) }, hint = tx("Galla: paisa aaya, paisa gaya", "Cash: money in, money out"), keywords = "galla cash cashbook rokad"))
+        if (allowed(ScreenPermission.CASHBOOK)) add(HubTile("CASH_ENTRY", tx("Paisa aaya / gaya", "Money in / out"), Icons.Default.SwapVert, NeoSky, { push(SubRoute.AddCashEntry) }, hint = tx("Galla me nayi entry", "New cash entry"), keywords = "entry kharcha expense jama"))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("ROUTE", "Supplier route", Icons.Default.CalendarMonth, NeoViolet, { push(SubRoute.Suppliers) }, hint = tx("Kis din kaun aata hai", "Which supplier comes which day"), keywords = "route din schedule", badge = if (summary.todayRouteSuppliers.isNotEmpty()) "${summary.todayRouteSuppliers.size}" else null, badgeColor = NeoViolet))
+        if (allowed(ScreenPermission.SUPPLIERS)) add(HubTile("DUE_TODAY", tx("Aaj ka payment", "Today's payments"), Icons.Default.EventAvailable, NeoCoral, { push(SubRoute.Suppliers) }, hint = tx("Aaj dene wale bill", "Bills due today"), keywords = "due payment aaj cheque", badge = if (summary.todayDueAlerts.isNotEmpty()) "${summary.todayDueAlerts.size}" else null))
     }
     val stockTiles = buildList<HubTile> {
-        if (allowed(ScreenPermission.STOCK)) add(HubTile("STOCK", ns.fStock, Icons.Default.Inventory2, NeoSky, { push(SubRoute.StockManager) }, hint = "Saara maal aur uski keemat", keywords = "stock maal inventory product item", badge = if (summary.lowStockCount > 0) "${summary.lowStockCount} kam" else null))
-        if (allowed(ScreenPermission.STOCK)) add(HubTile("ADD_PRODUCT", "Naya product", Icons.Default.AddBox, NeoSun, { push(SubRoute.ProductEditor(null)) }, hint = "Item, rate aur stock jodo", keywords = "add product naya item"))
-        if (allowed(ScreenPermission.STOCK)) add(HubTile("BULK_ADD", "Bulk stock", Icons.Default.Layers, NeoViolet, { push(SubRoute.BulkStockEntry) }, hint = "Ek saath bahut saara stock", keywords = "bulk ek saath stock entry"))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("STOCK", ns.fStock, Icons.Default.Inventory2, NeoSky, { push(SubRoute.StockManager) }, hint = tx("Saara maal aur uski keemat", "All stock and its value"), keywords = "stock maal inventory product item", badge = if (summary.lowStockCount > 0) tx("${summary.lowStockCount} kam", "${summary.lowStockCount} low") else null))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("ADD_PRODUCT", tx("Naya product", "New product"), Icons.Default.AddBox, NeoSun, { push(SubRoute.ProductEditor(null)) }, hint = tx("Item, rate aur stock jodo", "Add item, rate and stock"), keywords = "add product naya item"))
+        if (allowed(ScreenPermission.STOCK)) add(HubTile("BULK_ADD", "Bulk stock", Icons.Default.Layers, NeoViolet, { push(SubRoute.BulkStockEntry) }, hint = tx("Ek saath bahut saara stock", "Lots of stock in one go"), keywords = "bulk ek saath stock entry"))
         if (allowed(ScreenPermission.STOCK)) add(HubTile("UNITS", ns.fTemplates, Icons.Default.Straighten, NeoMint, { push(SubRoute.UnitTemplates()) }, hint = "Piece, dozen, carton presets", keywords = "unit dozen carton peti"))
-        add(HubTile("EXCHANGE", ns.fExchange, Icons.Default.SwapHoriz, NeoViolet, { push(SubRoute.StockExchange) }, hint = "Dukaan se dukaan maal udhar", keywords = "exchange b2b udhar maal"))
-        if (isBoss) add(HubTile("LAB", "Improvize lab", Icons.Default.Science, NeoSky, { push(SubRoute.ImprovizeStockLab) }, hint = "Weight aur 3-level tester", keywords = "improvize weight lab"))
+        add(HubTile("EXCHANGE", ns.fExchange, Icons.Default.SwapHoriz, NeoViolet, { push(SubRoute.StockExchange) }, hint = tx("Dukaan se dukaan maal udhar", "Shop-to-shop stock credit"), keywords = "exchange b2b udhar maal"))
+        if (isBoss) add(HubTile("LAB", "Improvize lab", Icons.Default.Science, NeoSky, { push(SubRoute.ImprovizeStockLab) }, hint = tx("Weight aur 3-level tester", "Weight and 3-level tester"), keywords = "improvize weight lab"))
     }
     val businessTiles = buildList<HubTile> {
         add(HubTile("INSIGHTS", ns.fInsights, Icons.Default.Insights, NeoSun, { push(SubRoute.Insights) }, hint = "Charts, trend, AI forecast", keywords = "insights chart graph trend"))
-        if (allowed(ScreenPermission.REPORTS)) add(HubTile("REPORTS", ns.fReports, Icons.Default.BarChart, NeoMint, { push(SubRoute.Reports) }, hint = "Munafa aur PDF report", keywords = "report pdf munafa profit"))
-        if (isBoss) add(HubTile("STAFF", ns.fStaff, Icons.Default.Badge, NeoViolet, { push(SubRoute.Staff) }, hint = "Staff login, salary, hazri", keywords = "staff naukar salary hazri attendance login", badge = if (summary.pendingStaffCount > 0) "${summary.pendingStaffCount}" else null))
-        add(HubTile("AI", ns.fAi, Icons.Default.AutoAwesome, NeoSky, { push(SubRoute.AiAssistant) }, hint = "Business salahkar se poochho", keywords = "ai gemini salah advisor"))
-        if (isWorkspaceOwnerBoss) add(HubTile("VAULT", ns.fVault, Icons.Default.Lock, NeoCoral, { push(SubRoute.FinanceVault) }, hint = "Bank A/C aur cards, PIN se band", keywords = "bank card vault account"))
-        if (isWorkspaceOwnerBoss) add(HubTile("DOCS", ns.fDocuments, Icons.Default.Description, NeoSun, { push(SubRoute.ShopDocuments) }, hint = "GST, licence, rent ke papers", keywords = "documents papers gst licence"))
-        if (isWorkspaceOwnerBoss) add(HubTile("DESKTOP", ns.fConsole, Icons.Default.Computer, NeoSky, exportDesktopConsole, hint = "Computer par chalne wali file", keywords = "desktop computer pc html"))
-        add(HubTile("DAILY_ALERT", "Daily alert", Icons.Default.NotificationsActive, NeoMint, sendDailyAlert, hint = "Aaj ka summary notification", keywords = "notification alert summary"))
+        if (allowed(ScreenPermission.REPORTS)) add(HubTile("REPORTS", ns.fReports, Icons.Default.BarChart, NeoMint, { push(SubRoute.Reports) }, hint = tx("Munafa aur PDF report", "Profit and PDF reports"), keywords = "report pdf munafa profit"))
+        if (isBoss) add(HubTile("STAFF", ns.fStaff, Icons.Default.Badge, NeoViolet, { push(SubRoute.Staff) }, hint = tx("Staff login, salary, hazri", "Staff login, salary, attendance"), keywords = "staff naukar salary hazri attendance login", badge = if (summary.pendingStaffCount > 0) "${summary.pendingStaffCount}" else null))
+        add(HubTile("AI", ns.fAi, Icons.Default.AutoAwesome, NeoSky, { push(SubRoute.AiAssistant) }, hint = tx("Business salahkar se poochho", "Ask the business advisor"), keywords = "ai gemini salah advisor"))
+        if (isWorkspaceOwnerBoss) add(HubTile("VAULT", ns.fVault, Icons.Default.Lock, NeoCoral, { push(SubRoute.FinanceVault) }, hint = tx("Bank A/C aur cards, PIN se band", "Bank A/C and cards, PIN locked"), keywords = "bank card vault account"))
+        if (isWorkspaceOwnerBoss) add(HubTile("DOCS", ns.fDocuments, Icons.Default.Description, NeoSun, { push(SubRoute.ShopDocuments) }, hint = tx("GST, licence, rent ke papers", "GST, licence, rent papers"), keywords = "documents papers gst licence"))
+        if (isWorkspaceOwnerBoss) add(HubTile("DESKTOP", ns.fConsole, Icons.Default.Computer, NeoSky, exportDesktopConsole, hint = tx("Computer par chalne wali file", "A file that runs on a computer"), keywords = "desktop computer pc html"))
+        add(HubTile("DAILY_ALERT", "Daily alert", Icons.Default.NotificationsActive, NeoMint, sendDailyAlert, hint = tx("Aaj ka summary notification", "Today's summary notification"), keywords = "notification alert summary"))
     }
     val settingsTiles = buildList<HubTile> {
-        if (allowed(ScreenPermission.PROFILE)) add(HubTile("PROFILE", "Dukaan profile", Icons.Default.Store, NeoSun, { push(SubRoute.Profile) }, hint = "Naam, UPI, GST, signature", keywords = "profile shop naam upi gst signature address"))
-        add(HubTile("THEME", if (darkModeEnabled) "Light mode" else "Dark mode", if (darkModeEnabled) Icons.Default.LightMode else Icons.Default.DarkMode, NeoViolet, { viewModel.setDarkMode(!darkModeEnabled) }, hint = "App ka rang badlo", keywords = "theme dark light raat din rang"))
-        add(HubTile("LANGUAGE", "Bhasha", Icons.Default.Translate, NeoSky, { showLanguageDialog = true }, hint = "English, हिन्दी, Hinglish", keywords = "language bhasha hindi english"))
-        add(HubTile("PRINTER", "Printer", Icons.Default.Print, NeoMint, { showPrinterSetup = true }, hint = if (printerAddress.isBlank()) "Wi-Fi printer jodo" else "Juda: $printerAddress", keywords = "printer print thermal wifi lan bill receipt", badge = if (printerAddress.isBlank()) null else "ON", badgeColor = NeoMint))
-        add(HubTile("SHORTCUTS", "Shortcuts", Icons.Default.Dashboard, NeoMint, { showShortcutEditor = true }, hint = "Home ke shortcuts chuno", keywords = "shortcut home pin favourite"))
-        add(HubTile("TRAINING", "Training tips", Icons.Default.School, NeoMint, { viewModel.setTrainingMode(!trainingMode) }, hint = if (trainingMode) "Abhi ON hai" else "Abhi OFF hai", keywords = "training help seekho tips", badge = if (trainingMode) "ON" else null, badgeColor = NeoMint))
+        if (allowed(ScreenPermission.PROFILE)) add(HubTile("PROFILE", tx("Dukaan profile", "Shop profile"), Icons.Default.Store, NeoSun, { push(SubRoute.Profile) }, hint = tx("Naam, UPI, GST, signature", "Name, UPI, GST, signature"), keywords = "profile shop naam upi gst signature address"))
+        add(HubTile("THEME", if (darkModeEnabled) "Light mode" else "Dark mode", if (darkModeEnabled) Icons.Default.LightMode else Icons.Default.DarkMode, NeoViolet, { viewModel.setDarkMode(!darkModeEnabled) }, hint = tx("App ka rang badlo", "Change app colours"), keywords = "theme dark light raat din rang"))
+        add(HubTile("LANGUAGE", tx("Bhasha", "Language"), Icons.Default.Translate, NeoSky, { showLanguageDialog = true }, hint = "English, हिन्दी, Hinglish", keywords = "language bhasha hindi english"))
+        add(HubTile("PRINTER", "Printer", Icons.Default.Print, NeoMint, { showPrinterSetup = true }, hint = if (printerAddress.isBlank()) tx("Wi-Fi printer jodo", "Connect Wi-Fi printer") else tx("Juda: $printerAddress", "Connected: $printerAddress"), keywords = "printer print thermal wifi lan bill receipt", badge = if (printerAddress.isBlank()) null else "ON", badgeColor = NeoMint))
+        add(HubTile("SHORTCUTS", "Shortcuts", Icons.Default.Dashboard, NeoMint, { showShortcutEditor = true }, hint = tx("Home ke shortcuts chuno", "Choose home shortcuts"), keywords = "shortcut home pin favourite"))
+        add(HubTile("TRAINING", "Training tips", Icons.Default.School, NeoMint, { viewModel.setTrainingMode(!trainingMode) }, hint = if (trainingMode) tx("Abhi ON hai", "Currently ON") else tx("Abhi OFF hai", "Currently OFF"), keywords = "training help seekho tips", badge = if (trainingMode) "ON" else null, badgeColor = NeoMint))
         if (isWorkspaceOwnerBoss) add(HubTile("BOSS_PIN", "Boss PIN", Icons.Default.Key, NeoCoral, {
             changeOldPin = ""
             changeNewPin = ""
             showChangePinDialog = true
-        }, hint = if (profile?.bossPin.isNullOrBlank()) "App par PIN lock lagao" else "PIN badlo", keywords = "pin lock password suraksha"))
-        if (isWorkspaceOwnerBoss && !profile?.bossPin.isNullOrBlank()) add(HubTile("FORGOT_PIN", "PIN bhool gaye", Icons.Default.LockReset, NeoCoral, {
+        }, hint = if (profile?.bossPin.isNullOrBlank()) tx("App par PIN lock lagao", "Lock the app with a PIN") else tx("PIN badlo", "Change PIN"), keywords = "pin lock password suraksha"))
+        if (isWorkspaceOwnerBoss && !profile?.bossPin.isNullOrBlank()) add(HubTile("FORGOT_PIN", tx("PIN bhool gaye", "Forgot PIN"), Icons.Default.LockReset, NeoCoral, {
             forgotVerifyEmail = profile?.bossEmail?.ifBlank { userEmail } ?: userEmail
             forgotNewPin = ""
             showForgotPinDialog = true
-        }, hint = "Email se naya PIN", keywords = "forgot pin reset"))
-        if (isWorkspaceOwnerBoss) add(HubTile("RESET_DATA", "Test data saaf", Icons.Default.RestartAlt, NeoCoral, {
+        }, hint = tx("Email se naya PIN", "New PIN by email"), keywords = "forgot pin reset"))
+        if (isWorkspaceOwnerBoss) add(HubTile("RESET_DATA", tx("Test data saaf", "Clear test data"), Icons.Default.RestartAlt, NeoCoral, {
             resetDataConfirmPin = ""
             showResetDataDialog = true
-        }, hint = "Profile bachega, bills/products hatenge", keywords = "reset clear test data"))
+        }, hint = tx("Profile bachega, bills/products hatenge", "Profile stays, bills/products are removed"), keywords = "reset clear test data"))
         if (isWorkspaceOwnerBoss) add(HubTile("DELETE_ACCOUNT", "Account delete", Icons.Default.DeleteForever, NeoCoral, {
             deleteConfirmPin = ""
             showDeleteAccountDialog = true
-        }, hint = "Saara data hamesha ke liye", keywords = "delete account hatao"))
-        add(HubTile("LOGOUT", "Logout", Icons.AutoMirrored.Filled.Logout, NeoCoral, signOutGoogle, hint = "Is phone se bahar niklo", keywords = "logout sign out bahar"))
+        }, hint = tx("Saara data hamesha ke liye", "All data, permanently"), keywords = "delete account hatao"))
+        add(HubTile("LOGOUT", "Logout", Icons.AutoMirrored.Filled.Logout, NeoCoral, signOutGoogle, hint = tx("Is phone se bahar niklo", "Sign out of this phone"), keywords = "logout sign out bahar"))
     }
     val hubSections = listOf(
-        HubSection("billing", "Bikri-Kharid", "bill banao, wapas lo", NeoMint, billingTiles),
-        HubSection("khata", "Lena-Dena", "udhar, galla, supplier", NeoSun, khataTiles),
-        HubSection("stock", "Maal", "stock, product, units", NeoSky, stockTiles),
-        HubSection("business", "Hisaab-Kitaab", "insights, staff, papers", NeoViolet, businessTiles),
-        HubSection("settings", "Setting & app", "look, PIN, logout", NeoCoral, settingsTiles)
+        HubSection("billing", tx("Bikri-Kharid", "Sales & Purchase"), tx("bill banao, wapas lo", "make bills, returns"), NeoMint, billingTiles),
+        HubSection("khata", tx("Lena-Dena", "Ledger"), tx("udhar, galla, supplier", "credit, cash, suppliers"), NeoSun, khataTiles),
+        HubSection("stock", tx("Maal", "Stock"), "stock, product, units", NeoSky, stockTiles),
+        HubSection("business", tx("Hisaab-Kitaab", "Business"), "insights, staff, papers", NeoViolet, businessTiles),
+        HubSection("settings", tx("Setting & app", "Settings & app"), "look, PIN, logout", NeoCoral, settingsTiles)
     ).filter { it.tiles.isNotEmpty() }
     val settingsPageSections = hubSections.filter { it.key == "settings" } + listOf(
         HubSection("tools", "Tools", "units, desktop, alerts", NeoSky, (stockTiles + businessTiles).filter { it.key in setOf("UNITS", "LAB", "DESKTOP", "DAILY_ALERT", "VAULT", "DOCS") })
@@ -1047,7 +1048,7 @@ private fun MainWorkspaceScreen(
         visible = showPrinterSetup,
         address = printerAddress,
         paperMm = printerPaperMm,
-        shopName = profile?.businessName.orEmpty().ifBlank { "Meri Dukaan" },
+        shopName = profile?.businessName.orEmpty().ifBlank { tx("Meri Dukaan", "My Shop") },
         onSave = { addr, mm -> viewModel.setPrinter(addr, mm) },
         onDismiss = { showPrinterSetup = false }
     )
@@ -2035,7 +2036,7 @@ private fun MainWorkspaceScreen(
                 is SubRoute.StockExchange -> {
                     SubScreenScaffold(
                         title = "B2B Stock Exchange",
-                        subtitle = "SAMAN KE BADLE SAMAN / CASH",
+                        subtitle = tx("SAMAN KE BADLE SAMAN / CASH", "GOODS FOR GOODS / CASH"),
                         onBack = popSubRoute
                     ) { innerModifier ->
                         StockExchangeScreen(
@@ -2351,14 +2352,24 @@ private fun MainWorkspaceScreen(
                         onAddProduct = { subRouteStack.add(SubRoute.ProductEditor(null)) },
                         onAddCustomer = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) }
                     )
-                    HubFab(
-                        expanded = homeScroll.value < 60,
-                        open = isPlusMenuOpen,
-                        onClick = { isPlusMenuOpen = !isPlusMenuOpen },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .navigationBarsPadding()
-                            .padding(end = 18.dp, bottom = 18.dp)
+                    com.example.ui.hub.HubDock(
+                        selected = com.example.ui.hub.DockTab.HOME,
+                        plusOpen = isPlusMenuOpen,
+                        onHome = { isPlusMenuOpen = false; scope.launch { homeScroll.animateScrollTo(0) } },
+                        onKhata = {
+                            isPlusMenuOpen = false
+                            if (allowed(ScreenPermission.CUSTOMERS)) subRouteStack.add(SubRoute.Customers)
+                            else if (allowed(ScreenPermission.SUPPLIERS)) subRouteStack.add(SubRoute.Suppliers)
+                        },
+                        onPlus = { isPlusMenuOpen = !isPlusMenuOpen },
+                        onStock = { isPlusMenuOpen = false; if (allowed(ScreenPermission.STOCK)) subRouteStack.add(SubRoute.StockManager) },
+                        onMore = { isPlusMenuOpen = false; showHubMore = true },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
+                    com.example.ui.hub.HubMoreScreen(
+                        visible = showHubMore,
+                        sections = hubSections,
+                        onDismiss = { showHubMore = false }
                     )
                 }
             }

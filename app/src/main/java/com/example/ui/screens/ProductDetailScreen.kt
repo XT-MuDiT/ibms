@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -189,7 +190,7 @@ fun ProductDetailScreen(
                     Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                NeoOverline("Abhi stock me", color = NeoSun)
+                                NeoOverline(tx("Abhi stock me", "In stock now"), color = NeoSun)
                                 Text(
                                     text = product.formattedStockSummary(improvizedMode),
                                     style = MaterialTheme.typography.headlineSmall,
@@ -222,9 +223,9 @@ fun ProductDetailScreen(
                         val soldTxt = if (product.isWeightProduct()) "-${Product.formatGramsReadable(totalSoldPieces)}" else "-$totalSoldPieces ${product.unit1Name}"
 
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            StockMovementTile("Shuru me", openingTxt, NeoSky, Modifier.weight(1f))
+                            StockMovementTile(tx("Shuru me", "Opening"), openingTxt, NeoSky, Modifier.weight(1f))
                             StockMovementTile("Kharida", purchasedTxt, NeoViolet, Modifier.weight(1f))
-                            StockMovementTile("Becha", soldTxt, NeoMint, Modifier.weight(1f))
+                            StockMovementTile(tx("Becha", "Sold"), soldTxt, NeoMint, Modifier.weight(1f))
                         }
                     }
                 }
@@ -242,7 +243,7 @@ fun ProductDetailScreen(
                     ) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             NeoPill(
-                                text = if (product.isLowStock) "Stock kam hai" else "Stock theek hai",
+                                text = if (product.isLowStock) tx("Stock kam hai", "Stock is low") else tx("Stock theek hai", "Stock is fine"),
                                 color = if (product.isLowStock) NeoCoral else NeoMint
                             )
                             Text(
@@ -253,7 +254,7 @@ fun ProductDetailScreen(
                         }
                         if (isBoss) {
                             Column(horizontalAlignment = Alignment.End) {
-                                NeoOverline("Ab tak munafa")
+                                NeoOverline(tx("Ab tak munafa", "Profit so far"))
                                 Text(formatCompactInr(product.totalProfit), style = NeoAmountLarge, color = neoInk(NeoMint), maxLines = 1)
                             }
                         }
@@ -305,8 +306,8 @@ fun ProductDetailScreen(
             // 4. Buy & sell history
             item {
                 NeoSectionHeader(
-                    "Kharid-bikri ka record",
-                    subtitle = "${historyRows.size} bill me ye item aaya",
+                    tx("Kharid-bikri ka record", "Purchase-sale record"),
+                    subtitle = tx("${historyRows.size} bill me ye item aaya", "This item is in ${historyRows.size} bills"),
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -315,7 +316,7 @@ fun ProductDetailScreen(
                 item {
                     NeoCard(Modifier.fillMaxWidth()) {
                         Text(
-                            text = "${product.name} ka abhi koi kharid ya bikri bill nahi hai.",
+                            text = tx("${product.name} ka abhi koi kharid ya bikri bill nahi hai.", "${product.name} has no purchase or sale bills yet."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.textSecondary,
                             modifier = Modifier.padding(18.dp)
@@ -335,7 +336,7 @@ fun ProductDetailScreen(
                             NeoIconTile(R.drawable.ic_nova_file, if (isSale) NeoMint else NeoViolet, size = 42.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    NeoPill(text = if (isSale) "BECHA" else "KHARIDA", color = if (isSale) NeoMint else NeoViolet)
+                                    NeoPill(text = if (isSale) tx("BECHA", "SOLD") else tx("KHARIDA", "BOUGHT"), color = if (isSale) NeoMint else NeoViolet)
                                     Text(
                                         text = txn.billNumber.ifBlank { txn.id.take(6) },
                                         style = MaterialTheme.typography.titleSmall,

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,9 +88,9 @@ import com.example.ui.util.formatInr
 import com.example.ui.viewmodel.UiState
 
 private enum class NeoStockSort(val label: String) {
-    HIGH_TO_LOW("Zyada keemat"),
-    LOW_TO_HIGH("Kam keemat"),
-    LOW_STOCK("Kam stock"),
+    HIGH_TO_LOW(tx("Zyada keemat", "Highest value")),
+    LOW_TO_HIGH(tx("Kam keemat", "Lowest value")),
+    LOW_STOCK(tx("Kam stock", "Low stock")),
     NAME("A-Z")
 }
 
@@ -207,7 +208,7 @@ fun NeoStockScreen(
                     NeoSearchField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = "Naam, #code, category...",
+                        placeholder = tx("Naam, #code, category...", "Name, #code, category..."),
                         modifier = Modifier.weight(1f).testTag("stock_search_input")
                     )
                     KeyTile(
@@ -235,7 +236,7 @@ fun NeoStockScreen(
                     }
                     items(categories) { cat ->
                         NeoChip(
-                            label = if (cat == "ALL") "Sab category" else cat,
+                            label = if (cat == "ALL") tx("Sab category", "All categories") else cat,
                             selected = selectedCategory == cat,
                             onClick = { selectedCategory = cat },
                             accent = NeoSky
@@ -264,7 +265,7 @@ fun NeoStockScreen(
                             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        NeoOverline("Stock ki keemat", color = NeoSun)
+                                        NeoOverline(tx("Stock ki keemat", "Stock value"), color = NeoSun)
                                         Text(
                                             text = formatInr(shownTotal),
                                             style = NeoAmountHuge,
@@ -337,7 +338,7 @@ fun NeoStockScreen(
                                     com.example.ui.neo.NeoIconTile(R.drawable.ic_nova_bell, NeoCoral, size = 44.dp)
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            "$lowCount item ka stock kam hai",
+                                            tx("$lowCount item ka stock kam hai", "$lowCount items low on stock"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = palette.textPrimary
@@ -370,10 +371,10 @@ fun NeoStockScreen(
                 if (filtered.isEmpty()) {
                     item {
                         NeoEmptyState(
-                            title = if (searchQuery.isBlank()) "Abhi koi product nahi" else "Kuch nahi mila",
-                            subtitle = if (searchQuery.isBlank()) "+ dabake apna pehla product jodo." else "\"$searchQuery\" $selectedCategory me nahi hai.",
+                            title = if (searchQuery.isBlank()) tx("Abhi koi product nahi", "No products yet") else tx("Kuch nahi mila", "Nothing found"),
+                            subtitle = if (searchQuery.isBlank()) tx("+ dabake apna pehla product jodo.", "Tap + to add your first product.") else tx("\"$searchQuery\" $selectedCategory me nahi hai.", "\"$searchQuery\" is not in $selectedCategory."),
                             icon = R.drawable.ic_nova_box,
-                            actionLabel = if (searchQuery.isBlank()) "Product jodo" else null,
+                            actionLabel = if (searchQuery.isBlank()) tx("Product jodo", "Add product") else null,
                             onAction = if (searchQuery.isBlank()) onOpenAddProduct else null
                         )
                     }
@@ -601,8 +602,8 @@ private fun NeoStockRow(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         when {
-                            product.stockTotalPieces <= 0L -> NeoPill("Khatam", NeoCoral)
-                            product.isLowStock -> NeoPill("Kam", NeoSun)
+                            product.stockTotalPieces <= 0L -> NeoPill(tx("Khatam", "Out"), NeoCoral)
+                            product.isLowStock -> NeoPill(tx("Kam", "Low"), NeoSun)
                         }
                         if (isBoss && marginPct > 0) NeoPill("+$marginPct%", NeoMint)
                     }
@@ -621,17 +622,17 @@ private fun NeoStockRow(
                             .testTag("stock_row_menu_${product.id}"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Aur", tint = palette.textSecondary)
+                        Icon(Icons.Default.MoreVert, contentDescription = tx("Aur", "More"), tint = palette.textSecondary)
                     }
                     androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Badlo (edit)") },
+                            text = { Text(tx("Badlo (edit)", "Edit")) },
                             leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                             onClick = { menuOpen = false; onEdit() }
                         )
                         if (isBoss) {
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text("Hatao", color = neoInk(NeoCoral)) },
+                                text = { Text(tx("Hatao", "Remove"), color = neoInk(NeoCoral)) },
                                 leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = neoInk(NeoCoral)) },
                                 onClick = { menuOpen = false; onDelete() }
                             )
@@ -703,6 +704,6 @@ private fun shareRestockList(context: android.content.Context, items: List<Produ
         putExtra(Intent.EXTRA_TEXT, body)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(send, "Restock list bhejo").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, tx("Restock list bhejo", "Send restock list")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

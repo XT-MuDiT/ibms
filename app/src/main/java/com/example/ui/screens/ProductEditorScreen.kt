@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -985,7 +986,7 @@ fun ProductEditorScreen(
                         item {
                             TrainingTipBanner(
                                 visible = true,
-                                text = "Step 1: Item Name, Category aur Code set karein. Next tap karke Packaging aur Rates chunein."
+                                text = tx("Step 1: Item Name, Category aur Code set karein. Next tap karke Packaging aur Rates chunein.", "Step 1: Set item name, category and code. Tap Next to choose packing and rates.")
                             )
                         }
                     }
@@ -2615,7 +2616,7 @@ fun ProductEditorScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Peeche", fontWeight = FontWeight.Bold)
+                            Text(tx("Peeche", "Back"), fontWeight = FontWeight.Bold)
                         }
                     }
                     if (currentStep < 2) {
@@ -2634,7 +2635,7 @@ fun ProductEditorScreen(
                                 .testTag("product_wizard_next_btn")
                         ) {
                             Text(
-                                text = if (currentStep == 0) "Aage: Packing" else "Aage: Rate aur stock",
+                                text = if (currentStep == 0) tx("Aage: Packing", "Next: Packing") else tx("Aage: Rate aur stock", "Next: Rate and stock"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -2662,7 +2663,7 @@ fun ProductEditorScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text("Save ho raha hai...", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(tx("Save ho raha hai...", "Saving..."), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(Icons.Default.Check, contentDescription = null, tint = NeoOnSun)
                                 Spacer(Modifier.width(8.dp))

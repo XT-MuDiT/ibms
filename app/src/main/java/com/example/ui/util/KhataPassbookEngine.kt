@@ -147,9 +147,9 @@ object KhataPassbookEngine {
                 else -> 0.0
             }
             val friendlyTitle = when (entry.entryType) {
-                "PAYMENT_RECEIVED" -> "Jama Received"
+                "PAYMENT_RECEIVED" -> tx("Jama Received", "Payment received")
                 "PAYMENT_PAID" -> "Payment Paid"
-                "UDHAR_GIVEN" -> "Udhar / Debit Entry"
+                "UDHAR_GIVEN" -> tx("Udhar / Debit Entry", "Credit / debit entry")
                 "CREDIT_TAKEN" -> "Credit Entry"
                 else -> entry.entryType
             }

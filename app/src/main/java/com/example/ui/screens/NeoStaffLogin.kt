@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -72,12 +73,12 @@ data class StaffLoginTicket(val staffName: String, val loginId: String, val pin:
 
 /** Hinglish labels for the screens a staff member may open. */
 fun ScreenPermission.hinglishLabel(): String = when (name) {
-    "SALES" -> "Bikri"
-    "PURCHASE" -> "Kharid"
+    "SALES" -> tx("Bikri", "Sales")
+    "PURCHASE" -> tx("Kharid", "Purchase")
     "STOCK" -> "Stock"
     "CUSTOMERS" -> "Customers"
     "SUPPLIERS" -> "Suppliers"
-    "CASHBOOK" -> "Galla"
+    "CASHBOOK" -> tx("Galla", "Cashbook")
     "REPORTS" -> "Reports"
     "PROFILE" -> "Profile"
     "DASHBOARD" -> "Dashboard"
@@ -125,15 +126,15 @@ fun NeoStaffCreateCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    NeoOverline("Naya staff", color = neoInk(NeoSun))
-                    Text("Staff jodo + app login do", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    NeoOverline(tx("Naya staff", "New staff"), color = neoInk(NeoSun))
+                    Text(tx("Staff jodo + app login do", "Add staff + give app login"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
-                TextButton(onClick = onCancel) { Text("Band", color = palette.textSecondary) }
+                TextButton(onClick = onCancel) { Text(tx("Band", "Close"), color = palette.textSecondary) }
             }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Staff ka naam *") },
+                label = { Text(tx("Staff ka naam *", "Staff name *")) },
                 singleLine = true,
                 colors = neoFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("new_staff_name_input")
@@ -156,7 +157,7 @@ fun NeoStaffCreateCard(
                 OutlinedTextField(
                     value = salary,
                     onValueChange = { salary = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Salary ₹/mahina") },
+                    label = { Text(tx("Salary ₹/mahina", "Salary ₹/month")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     colors = neoFieldColors(),
@@ -174,8 +175,8 @@ fun NeoStaffCreateCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Apne phone me app chalayega", color = palette.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    Text("Login ID + PIN yahin ban jayega", color = palette.textSecondary, fontSize = 12.sp)
+                    Text(tx("Apne phone me app chalayega", "Will use the app on their phone"), color = palette.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(tx("Login ID + PIN yahin ban jayega", "Login ID + PIN will be created here"), color = palette.textSecondary, fontSize = 12.sp)
                 }
                 Switch(
                     checked = withLogin,
@@ -192,7 +193,7 @@ fun NeoStaffCreateCard(
                             loginTouched = true
                             loginRaw = it
                         },
-                        label = { Text("Login ID (mobile, naam ya email)") },
+                        label = { Text(tx("Login ID (mobile, naam ya email)", "Login ID (mobile, name or email)")) },
                         singleLine = true,
                         colors = neoFieldColors(),
                         modifier = Modifier.fillMaxWidth().testTag("new_staff_login_id_input")
@@ -200,17 +201,17 @@ fun NeoStaffCreateCard(
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.trim().take(20) },
-                        label = { Text("PIN / Password (kam se kam 6)") },
+                        label = { Text(tx("PIN / Password (kam se kam 6)", "PIN / Password (at least 6)")) },
                         singleLine = true,
                         visualTransformation = if (showPin) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         trailingIcon = {
                             Row {
                                 IconButton(onClick = { showPin = !showPin }) {
-                                    Icon(if (showPin) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = "PIN dikhao")
+                                    Icon(if (showPin) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = tx("PIN dikhao", "Show PIN"))
                                 }
                                 IconButton(onClick = { pin = StaffAccounts.suggestPin() }, modifier = Modifier.testTag("new_staff_pin_refresh")) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "Naya PIN")
+                                    Icon(Icons.Default.Refresh, contentDescription = tx("Naya PIN", "New PIN"))
                                 }
                             }
                         },
@@ -230,7 +231,7 @@ fun NeoStaffCreateCard(
                         ) {
                             Icon(Icons.Default.Badge, contentDescription = null, tint = neoInk(NeoMint), modifier = Modifier.size(20.dp))
                             Column {
-                                Text("Staff login screen par likhega", color = palette.textSecondary, fontSize = 12.sp)
+                                Text(tx("Staff login screen par likhega", "Staff types this on the login screen"), color = palette.textSecondary, fontSize = 12.sp)
                                 Text(finalLoginId, color = palette.textPrimary, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             }
                         }
@@ -238,13 +239,13 @@ fun NeoStaffCreateCard(
                 }
             }
 
-            NeoOverline("Kaam")
+            NeoOverline(tx("Kaam", "Role"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("CASHIER" to "Cashier", "MANAGER" to "Manager", "WAREHOUSE" to "Godown").forEach { (key, label) ->
+                listOf("CASHIER" to "Cashier", "MANAGER" to "Manager", "WAREHOUSE" to tx("Godown", "Warehouse")).forEach { (key, label) ->
                     NeoChip(label = label, selected = role == key, onClick = { role = key })
                 }
             }
-            NeoOverline("Kya kya khol sakta hai")
+            NeoOverline(tx("Kya kya khol sakta hai", "What they can open"))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ScreenPermission.entries.filter { it != ScreenPermission.PROFILE }.chunked(3).forEach { rowPerms ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,7 +272,7 @@ fun NeoStaffCreateCard(
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth().height(54.dp).testTag("create_staff_submit_btn")
             ) {
-                Text(if (withLogin) "Staff + login banao" else "Staff jodo", fontWeight = FontWeight.ExtraBold)
+                Text(if (withLogin) tx("Staff + login banao", "Create staff + login") else tx("Staff jodo", "Add staff"), fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -286,18 +287,18 @@ fun StaffLoginTicketDialog(ticket: StaffLoginTicket, onDismiss: () -> Unit) {
     val message = buildString {
         append("*${ticket.shopName}* — IBMS app login\n")
         append("Namaste ${ticket.staffName} 🙏\n\n")
-        append("1. IBMS app kholo → *Main Staff hu*\n")
+        append(tx("1. IBMS app kholo → *Main Staff hu*\n", "1. Open IBMS app → *I am staff*\n"))
         append("2. Login ID: *${ticket.loginId}*\n")
         append("3. PIN: *${ticket.pin}*\n\n")
-        append("Ye PIN kisi ko mat batana.")
+        append(tx("Ye PIN kisi ko mat batana.", "Do not share this PIN with anyone."))
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.card,
-        title = { Text("Login ban gaya!", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
+        title = { Text(tx("Login ban gaya!", "Login created!"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("${ticket.staffName} ko ye do. Wo apne phone me \"Main Staff hu\" chunke login karega.", color = palette.textSecondary, fontSize = 13.sp)
+                Text(tx("${ticket.staffName} ko ye do. Wo apne phone me \"Main Staff hu\" chunke login karega.", "Give this to ${ticket.staffName}. They pick \"I am staff\" on their phone and log in."), color = palette.textSecondary, fontSize = 13.sp)
                 NeoHeroCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         NeoOverline("Login ID", color = NeoSun)
@@ -314,7 +315,7 @@ fun StaffLoginTicketDialog(ticket: StaffLoginTicket, onDismiss: () -> Unit) {
                             .background(palette.cardMuted)
                             .neoPressable(scaleTo = 0.95f) {
                                 clipboard.setText(AnnotatedString("Login ID: ${ticket.loginId}\nPIN: ${ticket.pin}"))
-                                Toast.makeText(context, "Copy ho gaya", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tx("Copy ho gaya", "Copied"), Toast.LENGTH_SHORT).show()
                             }
                             .padding(vertical = 11.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -334,7 +335,7 @@ fun StaffLoginTicketDialog(ticket: StaffLoginTicket, onDismiss: () -> Unit) {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, message)
                                 }
-                                runCatching { context.startActivity(Intent.createChooser(send, "Login bhejo")) }
+                                runCatching { context.startActivity(Intent.createChooser(send, tx("Login bhejo", "Send login"))) }
                             }
                             .padding(vertical = 11.dp)
                             .testTag("staff_ticket_share"),
@@ -343,13 +344,13 @@ fun StaffLoginTicketDialog(ticket: StaffLoginTicket, onDismiss: () -> Unit) {
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, tint = NeoOnSun, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Bhejo", color = NeoOnSun, fontWeight = FontWeight.Bold)
+                        Text(tx("Bhejo", "Send"), color = NeoOnSun, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("staff_ticket_done")) { Text("Ho gaya", color = palette.textPrimary, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("staff_ticket_done")) { Text(tx("Ho gaya", "Done"), color = palette.textPrimary, fontWeight = FontWeight.Bold) }
         }
     )
 }

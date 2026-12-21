@@ -577,7 +577,7 @@ fun SubScreenScaffold(
                             Text(
                                 text = subtitle.uppercase(),
                                 style = CredOverlineStyle,
-                                color = palette.accentPurple,
+                                color = palette.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -595,7 +595,7 @@ fun SubScreenScaffold(
                     Box(modifier = Modifier.padding(start = 12.dp, end = 4.dp)) {
                         Surface(
                             onClick = onBack,
-                            color = palette.cardMuted,
+                            color = Color.Transparent,
                             shape = CircleShape,
                             border = BorderStroke(1.dp, palette.border),
                             modifier = Modifier

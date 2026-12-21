@@ -1,5 +1,6 @@
 package com.example.ui.viewmodel
 
+import com.example.ui.util.tx
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -1302,7 +1303,7 @@ class VyaparViewModel(
         val now = homeShortcuts.value
         val next = if (key in now) now - key else (now + key).takeLast(8)
         viewModelScope.launch { preferences.setHomeShortcuts(next) }
-        _actionFeedback.value = if (key in now) "Shortcut hata diya" else "Shortcut me jod diya"
+        _actionFeedback.value = if (key in now) tx("Shortcut hata diya", "Shortcut removed") else tx("Shortcut me jod diya", "Added to shortcuts")
     }
 
     fun setPartyTagsJson(json: String) {
@@ -1341,14 +1342,14 @@ class VyaparViewModel(
     ) {
         val ownerUid = workspaceOwnerUid.value
         if (ownerUid != currentUserId) {
-            _actionFeedback.value = "Sirf dukaan ka malik staff login bana sakta hai."
+            _actionFeedback.value = tx("Sirf dukaan ka malik staff login bana sakta hai.", "Only the shop owner can create staff logins.")
             return
         }
         if (_isCreatingStaffLogin.value) return
         val shopName = (profileState.value as? UiState.Success)?.data?.businessName.orEmpty()
         viewModelScope.launch {
             _isCreatingStaffLogin.value = true
-            _actionFeedback.value = "$name ka login ban raha hai…"
+            _actionFeedback.value = tx("$name ka login ban raha hai…", "Creating login for $name…")
             val created = StaffAccounts.createLogin(
                 context = appContext,
                 databaseId = databaseId,
@@ -1378,12 +1379,12 @@ class VyaparViewModel(
                 repository.saveStaffMember(staff, targetOwnerUid = ownerUid).onSuccess { savedId ->
                     repository.ensureLinkedCustomerForStaff(staff.copy(id = savedId), targetOwnerUid = ownerUid)
                     _staffLoginTicket.value = StaffLoginTicketData(name.trim(), loginId, pin, shopName.ifBlank { "Shop" })
-                    _actionFeedback.value = "${name.trim()} ka login taiyaar!"
+                    _actionFeedback.value = tx("${name.trim()} ka login taiyaar!", "Login ready for ${name.trim()}!")
                 }.onFailure { err ->
                     handleMutationFailure("Approving Staff Login", err)
                 }
             }.onFailure { err ->
-                _actionFeedback.value = err.message ?: "Staff login nahi bana"
+                _actionFeedback.value = err.message ?: tx("Staff login nahi bana", "Staff login not created")
             }
             _isCreatingStaffLogin.value = false
         }
@@ -2415,9 +2416,9 @@ class VyaparViewModel(
                 _actionFeedback.value = "Ledger & Cashbook updated"
                 _successCelebration.value = SuccessCelebrationState(
                     title = when (entryType) {
-                        "PAYMENT_RECEIVED" -> "Jama Recorded (FIFO)"
+                        "PAYMENT_RECEIVED" -> tx("Jama Recorded (FIFO)", "Payment recorded (FIFO)")
                         "PAYMENT_PAID" -> "Supplier Payment (FIFO)"
-                        "UDHAR_GIVEN" -> "Udhar Entry Logged"
+                        "UDHAR_GIVEN" -> tx("Udhar Entry Logged", "Credit entry saved")
                         else -> "Credit Entry Logged"
                     },
                     subtitle = "${party.name}${if (note.isNotBlank()) " • $note" else ""}",

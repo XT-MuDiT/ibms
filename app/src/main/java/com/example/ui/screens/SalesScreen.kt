@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -1670,7 +1671,7 @@ fun SalesScreen(
                                     submitLabel = when {
                                         hasOverStockError -> com.example.ui.util.tx("Stock se zyada maal", "Stock limit exceeded")
                                         billNumberTaken -> com.example.ui.util.tx("Bill number badlo (pehle se hai)", "Change bill number (already used)")
-                                        needsCustomer -> "${strings.selectCustomer} (Udhar)"
+                                        needsCustomer -> tx("${strings.selectCustomer} (Udhar)", "${strings.selectCustomer} (Credit)")
                                         else -> strings.saveSaleBill
                                     },
                                     onSubmit = { showSaveConfirm = true },

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.border
 import com.example.ui.neo.neoPressable
 import com.example.ui.neo.NeoSegmented
@@ -378,7 +379,7 @@ fun SettingsHubScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 8.dp)) {
                             listOf(
                                 "58/80mm Bluetooth Thermal Print",
-                                "WhatsApp Daily Udhar Broadcast",
+                                tx("WhatsApp Daily Udhar Broadcast", "WhatsApp daily credit broadcast"),
                                 "GSTR-1 & Tally Excel Export",
                                 "Van Route Loading Pick-List"
                             ).forEach { title ->
@@ -556,7 +557,7 @@ fun SettingsHubScreen(
                         )
                         ThemeStudioPreviewCard(
                             title = "Dark",
-                            subtitle = "Raat ka kaala + peela",
+                            subtitle = tx("Raat ka kaala + peela", "Night black + yellow"),
                             selected = darkModeEnabled,
                             isDarkPreview = true,
                             onClick = { onToggleDarkMode(true) },

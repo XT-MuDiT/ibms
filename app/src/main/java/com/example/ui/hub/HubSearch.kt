@@ -1,5 +1,6 @@
 package com.example.ui.hub
 
+import com.example.ui.util.tx
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -156,12 +157,12 @@ private fun HubSearchContent(
                     .testTag("hub_search_back"),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Wapas", tint = palette.textPrimary, modifier = Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx("Wapas", "Back"), tint = palette.textPrimary, modifier = Modifier.size(20.dp))
             }
             NeoSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Product, party, bill, setting…",
+                placeholder = tx("Product, party, bill, setting…", "Product, party, bill, setting…"),
                 modifier = Modifier.weight(1f).focusRequester(focus).testTag("hub_search_input")
             )
         }
@@ -172,11 +173,11 @@ private fun HubSearchContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (q.isEmpty()) {
-                item { SearchHeader("Jaldi kholo") }
+                item { SearchHeader(tx("Jaldi kholo", "Quick open")) }
                 item { HubTileGrid(tiles.take(12)) }
                 item {
                     Text(
-                        "Tip: naam, mobile number, item code ya bill number — kuch bhi likho.",
+                        tx("Tip: naam, mobile number, item code ya bill number — kuch bhi likho.", "Tip: type a name, mobile number, item code or bill number."),
                         color = palette.textSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(top = 10.dp)
@@ -186,8 +187,8 @@ private fun HubSearchContent(
             if (nothing) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Kuch nahi mila", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text("‘$query’ se milta-julta koi naam, bill ya setting nahi hai.", color = palette.textSecondary, fontSize = 14.sp)
+                        Text(tx("Kuch nahi mila", "Nothing found"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Text(tx("‘$query’ se milta-julta koi naam, bill ya setting nahi hai.", "No name, bill or setting matches ‘$query’."), color = palette.textSecondary, fontSize = 14.sp)
                     }
                 }
             }
@@ -199,7 +200,7 @@ private fun HubSearchContent(
                             icon = tile.icon,
                             tint = tile.tint,
                             title = tile.label,
-                            sub = tile.hint.ifBlank { "Kholne ke liye tap karo" },
+                            sub = tile.hint.ifBlank { tx("Kholne ke liye tap karo", "Tap to open") },
                             trailing = tile.badge.orEmpty(),
                             trailingColor = palette.textSecondary
                         ) {
@@ -260,7 +261,7 @@ private fun HubSearchContent(
                             tint = if (product.isLowStock) NeoCoral else NeoSky,
                             title = product.name,
                             sub = (if (product.itemCode > 0) "#${product.itemCode} · " else "") + product.formattedStockBreakdown(),
-                            trailing = if (product.isLowStock) "Kam" else "",
+                            trailing = if (product.isLowStock) tx("Kam", "Low") else "",
                             trailingColor = neoInk(NeoCoral)
                         ) {
                             onDismiss()
@@ -277,7 +278,7 @@ private fun HubSearchContent(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,
                             tint = if (txn.type == "SALE") NeoMint else NeoViolet,
                             title = "${txn.billNumber.ifBlank { txn.id.take(6) }} · ${txn.partyName.ifBlank { "Walk-in" }}",
-                            sub = formatDateShort(txn.effectiveBillDateMs()) + if (txn.isPending()) " · Baaki ${formatInr(txn.udharAmount)}" else " · Paid",
+                            sub = formatDateShort(txn.effectiveBillDateMs()) + if (txn.isPending()) tx(" · Baaki ${formatInr(txn.udharAmount)}", " · Due ${formatInr(txn.udharAmount)}") else " · Paid",
                             trailing = formatCompactInr(txn.totalAmount),
                             trailingColor = palette.textPrimary
                         ) {

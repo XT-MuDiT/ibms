@@ -1,5 +1,6 @@
 package com.example.ui.celebrate
 
+import com.example.ui.util.tx
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.animation.AnimatedVisibility
@@ -271,12 +272,12 @@ internal fun StockOrPurchaseCard(
                 )
             }
             val title = when {
-                stock && state.title.contains("Updated", ignoreCase = true) -> "Product update ho gaya"
-                stock && state.title.contains("Bulk", ignoreCase = true) -> "Saara maal godown me!"
-                stock && state.title.contains("Replaced", ignoreCase = true) -> "Purana hata, naya aa gaya"
-                stock -> "Maal godown me pahunch gaya!"
-                state.title.contains("Added to Purchase", ignoreCase = true) -> "Kharid bill me jud gaya"
-                else -> "Kharid bill save, stock badh gaya!"
+                stock && state.title.contains("Updated", ignoreCase = true) -> tx("Product update ho gaya", "Product updated")
+                stock && state.title.contains("Bulk", ignoreCase = true) -> tx("Saara maal godown me!", "All stock is in the godown!")
+                stock && state.title.contains("Replaced", ignoreCase = true) -> tx("Purana hata, naya aa gaya", "Old out, new in")
+                stock -> tx("Maal godown me pahunch gaya!", "Stock reached the godown!")
+                state.title.contains("Added to Purchase", ignoreCase = true) -> tx("Kharid bill me jud gaya", "Added to the purchase bill")
+                else -> tx("Kharid bill save, stock badh gaya!", "Purchase saved, stock increased!")
             }
             Text(
                 title,
@@ -325,14 +326,14 @@ internal fun StockOrPurchaseCard(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val txId = state.transactionId
                 when {
-                    onAddAnother != null -> BigButton("Ek aur product", Modifier.weight(1f), Icons.Default.Add, primary = false, tag = "celebrate_add_another") {
+                    onAddAnother != null -> BigButton(tx("Ek aur product", "One more product"), Modifier.weight(1f), Icons.Default.Add, primary = false, tag = "celebrate_add_another") {
                         onDismiss(); onAddAnother()
                     }
-                    !txId.isNullOrBlank() && onOpenInvoice != null -> BigButton("Bill dekho", Modifier.weight(1f), Icons.AutoMirrored.Filled.ReceiptLong, primary = false, tag = "celebrate_open_bill") {
+                    !txId.isNullOrBlank() && onOpenInvoice != null -> BigButton(tx("Bill dekho", "View bill"), Modifier.weight(1f), Icons.AutoMirrored.Filled.ReceiptLong, primary = false, tag = "celebrate_open_bill") {
                         onDismiss(); onOpenInvoice(txId)
                     }
                 }
-                BigButton("Ho gaya", Modifier.weight(1f), Icons.Default.Check, tag = "celebrate_done", onClick = onDismiss)
+                BigButton(tx("Ho gaya", "Done"), Modifier.weight(1f), Icons.Default.Check, tag = "celebrate_done", onClick = onDismiss)
             }
         }
     }
@@ -390,7 +391,7 @@ fun NeoSaleDoneScreen(
     val story = remember(txn, party, partyTransactions, partyEntries) {
         if (party != null) KhataLedger.billStory(txn, party, partyTransactions, partyEntries) else null
     }
-    val partyName = txn.partyName.ifBlank { party?.name.orEmpty() }.ifBlank { "Walk-in grahak" }
+    val partyName = txn.partyName.ifBlank { party?.name.orEmpty() }.ifBlank { tx("Walk-in grahak", "Walk-in customer") }
     val whenText = remember(txn) { SimpleDateFormat("dd MMM yyyy, h:mm a", Locale("en", "IN")).format(Date(txn.effectiveBillDateMs())) }
     var burst by remember { mutableStateOf(0) }
     LaunchedEffect(txn.id) { kotlinx.coroutines.delay(1500); burst++ }
@@ -413,7 +414,7 @@ fun NeoSaleDoneScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             NeoScene(NeoScenes.SaleDone, aspect = 360f / 280f, modifier = Modifier.widthIn(max = 300.dp).testTag("scene_sale_done"))
-            Text("Bikri ho gayi!", color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
+            Text(tx("Bikri ho gayi!", "Sale done!"), color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
             val shownTotal = rememberCountUp(txn.totalAmount)
             Text(
                 formatInr(shownTotal),
@@ -435,9 +436,9 @@ fun NeoSaleDoneScreen(
             Text(whenText, color = palette.textSecondary, fontSize = 13.sp)
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val paidFull = txn.udharAmount <= 0.5
-                StatusChip(if (paidFull) "Pura paid" else "Udhar ${formatInr(txn.udharAmount)}", if (paidFull) NeoMint else NeoCoral)
+                StatusChip(if (paidFull) tx("Pura paid", "Fully paid") else tx("Udhar ${formatInr(txn.udharAmount)}", "Credit ${formatInr(txn.udharAmount)}"), if (paidFull) NeoMint else NeoCoral)
                 StatusChip(txn.paymentMode.lowercase().replaceFirstChar { it.uppercase() }, NeoSky)
-                if (isBoss && txn.totalProfit > 0.5) StatusChip("Munafa ${formatInr(txn.totalProfit)}", NeoSun)
+                if (isBoss && txn.totalProfit > 0.5) StatusChip(tx("Munafa ${formatInr(txn.totalProfit)}", "Profit ${formatInr(txn.totalProfit)}"), NeoSun)
             }
 
             Spacer(Modifier.height(18.dp))
@@ -460,7 +461,7 @@ fun NeoSaleDoneScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    (profile?.businessName?.ifBlank { null } ?: "Meri dukaan").uppercase(),
+                    (profile?.businessName?.ifBlank { null } ?: tx("Meri dukaan", "My shop")).uppercase(),
                     color = palette.textPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.sp,
@@ -482,23 +483,23 @@ fun NeoSaleDoneScreen(
                     }
                 }
                 if (lines.size > shownLines.size) {
-                    Text("+ ${lines.size - shownLines.size} aur item", color = palette.textSecondary, fontSize = 12.sp)
+                    Text(tx("+ ${lines.size - shownLines.size} aur item", "+ ${lines.size - shownLines.size} more items"), color = palette.textSecondary, fontSize = 12.sp)
                 }
                 DashedLine()
                 if (txn.couponAmount > 0.009) ReceiptRow("Coupon", "− ${formatInr(txn.couponAmount)}", palette.textSecondary)
-                ReceiptRow("Is bill ka total", formatInr(txn.totalAmount), palette.textPrimary, bold = true)
+                ReceiptRow(tx("Is bill ka total", "This bill's total"), formatInr(txn.totalAmount), palette.textPrimary, bold = true)
                 if (story != null && abs(story.before) > 0.5) {
-                    if (story.before > 0) ReceiptRow("Pichhla baaki", "+ ${formatInr(story.before)}", neoInk(NeoCoral))
-                    else ReceiptRow("Pehle ka advance", "− ${formatInr(-story.before)}", neoInk(NeoSky))
+                    if (story.before > 0) ReceiptRow(tx("Pichhla baaki", "Previous due"), "+ ${formatInr(story.before)}", neoInk(NeoCoral))
+                    else ReceiptRow(tx("Pehle ka advance", "Earlier advance"), "− ${formatInr(-story.before)}", neoInk(NeoSky))
                     ReceiptRow("Kul", formatInr(story.before + story.billTotal), palette.textPrimary)
                 }
-                if (txn.paidAmount > 0.009) ReceiptRow("Jama (${txn.paymentMode.lowercase()})", "− ${formatInr(txn.paidAmount)}", neoInk(NeoMint))
+                if (txn.paidAmount > 0.009) ReceiptRow(tx("Jama (${txn.paymentMode.lowercase()})", "Paid (${txn.paymentMode.lowercase()})"), "− ${formatInr(txn.paidAmount)}", neoInk(NeoMint))
                 DashedLine()
                 val after = story?.after ?: (txn.totalAmount - txn.paidAmount)
                 when {
-                    after > 0.5 -> ReceiptRow(if (story != null) "Ab total baaki" else "Baaki", formatInr(after), neoInk(NeoCoral), bold = true, big = true)
-                    after < -0.5 -> ReceiptRow("Advance bacha", formatInr(-after), neoInk(NeoSky), bold = true, big = true)
-                    else -> ReceiptRow("Hisaab saaf", "₹0 ✓", neoInk(NeoMint), bold = true, big = true)
+                    after > 0.5 -> ReceiptRow(if (story != null) tx("Ab total baaki", "Total due now") else "Baaki", formatInr(after), neoInk(NeoCoral), bold = true, big = true)
+                    after < -0.5 -> ReceiptRow(tx("Advance bacha", "Advance left"), formatInr(-after), neoInk(NeoSky), bold = true, big = true)
+                    else -> ReceiptRow(tx("Hisaab saaf", "All settled"), "₹0 ✓", neoInk(NeoMint), bold = true, big = true)
                 }
             }
 
@@ -512,7 +513,7 @@ fun NeoSaleDoneScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            BigButton("Agla bill banao", Modifier.fillMaxWidth(), Icons.Default.Add, tag = "sale_done_next_bill", onClick = onNextBill)
+            BigButton(tx("Agla bill banao", "Make next bill"), Modifier.fillMaxWidth(), Icons.Default.Add, tag = "sale_done_next_bill", onClick = onNextBill)
         }
     }
 }

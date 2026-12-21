@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -438,8 +439,8 @@ fun BulkStockEntryScreen(
                     if (anyCp) {
                         com.example.ui.neo.NeoCard(modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Sabka bikri rate = kharid + munafa", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
-                                Text("Chip dabao: jin rows me kharid rate hai, unka bikri rate apne aap bhar jayega.", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                                Text(tx("Sabka bikri rate = kharid + munafa", "Every sale rate = purchase + margin"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
+                                Text(tx("Chip dabao: jin rows me kharid rate hai, unka bikri rate apne aap bhar jayega.", "Tap a chip: rows with a purchase rate get their sale rate filled in."), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(listOf(5.0, 8.0, 10.0, 12.0, 15.0, 20.0)) { m ->
                                         com.example.ui.neo.NeoChip(
@@ -547,11 +548,11 @@ fun BulkStockEntryScreen(
                                 if (dup || dupInBatch || m != null) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         if (m != null) com.example.ui.neo.NeoPill(
-                                            if (m >= 0) "Munafa +${m.toInt()}%" else "Ghata ${m.toInt()}%",
+                                            if (m >= 0) tx("Munafa +${m.toInt()}%", "Profit +${m.toInt()}%") else tx("Ghata ${m.toInt()}%", "Loss ${m.toInt()}%"),
                                             if (m >= 0) com.example.ui.theme.NeoMint else com.example.ui.theme.NeoCoral
                                         )
-                                        if (dup) com.example.ui.neo.NeoPill("Ye naam stock me pehle se hai", com.example.ui.theme.NeoCoral)
-                                        else if (dupInBatch) com.example.ui.neo.NeoPill("Is list me do baar", com.example.ui.theme.NeoSun)
+                                        if (dup) com.example.ui.neo.NeoPill(tx("Ye naam stock me pehle se hai", "This name is already in stock"), com.example.ui.theme.NeoCoral)
+                                        else if (dupInBatch) com.example.ui.neo.NeoPill(tx("Is list me do baar", "Twice in this list"), com.example.ui.theme.NeoSun)
                                     }
                                 }
                             }
@@ -601,7 +602,7 @@ fun BulkStockEntryScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = palette.accentPurple)
                         Spacer(Modifier.width(6.dp))
-                        Text("Ek aur product jodo", fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
+                        Text(tx("Ek aur product jodo", "Add one more product"), fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
                     }
                 }
             }
@@ -618,7 +619,7 @@ fun BulkStockEntryScreen(
                 ) {
                     Column {
                         Text(
-                            text = "${builtProducts.size} TAIYAAR · MAAL KI KEEMAT",
+                            text = tx("${builtProducts.size} TAIYAAR · MAAL KI KEEMAT", "${builtProducts.size} READY · STOCK VALUE"),
                             style = CredOverlineStyle,
                             color = palette.textSecondary
                         )
@@ -644,7 +645,7 @@ fun BulkStockEntryScreen(
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (isSaving) "Save ho raha hai..." else "${builtProducts.size} product save karo",
+                            text = if (isSaving) tx("Save ho raha hai...", "Saving...") else tx("${builtProducts.size} product save karo", "Save ${builtProducts.size} products"),
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

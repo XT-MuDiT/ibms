@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -175,7 +176,7 @@ fun CashbookScreen(
         var amtText by remember(target.id) { mutableStateOf(dueAmt.toLong().toString()) }
         var mode by remember(target.id) { mutableStateOf("CASH") }
         var noteText by remember(target.id) {
-            mutableStateOf(if (isSupplier) "Supplier Payment from Cashbook" else "Udhar Recovery in Cashbook")
+            mutableStateOf(if (isSupplier) "Supplier Payment from Cashbook" else tx("Udhar Recovery in Cashbook", "Credit recovery in cashbook"))
         }
         val parsedAmt = amtText.toDoubleOrNull() ?: 0.0
 
@@ -184,7 +185,7 @@ fun CashbookScreen(
             containerColor = palette.card,
             title = {
                 Text(
-                    text = if (isSupplier) "Pay Supplier: ${target.name}" else "Collect Udhar: ${target.name}",
+                    text = if (isSupplier) "Pay Supplier: ${target.name}" else tx("Collect Udhar: ${target.name}", "Collect credit: ${target.name}"),
                     fontWeight = FontWeight.ExtraBold,
                     color = palette.textPrimary
                 )
@@ -192,7 +193,7 @@ fun CashbookScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = (if (isSupplier) "Current Payable Due: " else "Customer Udhar Due: ") + formatInr(dueAmt),
+                        text = (if (isSupplier) "Current Payable Due: " else tx("Customer Udhar Due: ", "Customer credit due: ")) + formatInr(dueAmt),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = if (isSupplier) LossCrimson else AuroraEmerald
@@ -296,7 +297,7 @@ fun CashbookScreen(
                 item {
                     TrainingTipBanner(
                         visible = true,
-                        text = "Tip: Har Sale, Purchase, Settlement aur Cashbook se 1-tap Pay/Collect directly aapke Galla aur Party Khata dono update karta hai."
+                        text = tx("Tip: Har Sale, Purchase, Settlement aur Cashbook se 1-tap Pay/Collect directly aapke Galla aur Party Khata dono update karta hai.", "Tip: Every sale, purchase, settlement and 1-tap Pay/Collect updates both your cashbook and party ledger.")
                     )
                 }
             }
@@ -383,7 +384,7 @@ fun CashbookScreen(
                                     Icon(Icons.Default.Payments, contentDescription = null, tint = palette.accentPurple, modifier = Modifier.size(20.dp))
                                     Column {
                                         Text(
-                                            text = "PAYABLES & UDHAR ADJUSTMENT",
+                                            text = tx("PAYABLES & UDHAR ADJUSTMENT", "PAYABLES & CREDIT ADJUSTMENT"),
                                             style = CredOverlineStyle,
                                             color = palette.accentPurple
                                         )
@@ -435,7 +436,7 @@ fun CashbookScreen(
                                             onClick = { duesTab = "CUSTOMERS" },
                                             label = {
                                                 Text(
-                                                    text = "Customers Udhar (${customersUdhar.size})",
+                                                    text = tx("Customers Udhar (${customersUdhar.size})", "Customer credit (${customersUdhar.size})"),
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
@@ -546,7 +547,7 @@ fun CashbookScreen(
                                     } else {
                                         if (customersUdhar.isEmpty()) {
                                             Text(
-                                                text = "No customer Udhar pending recovery.",
+                                                text = tx("No customer Udhar pending recovery.", "No customer credit pending."),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = palette.textSecondary
                                             )
@@ -575,7 +576,7 @@ fun CashbookScreen(
                                                                 overflow = TextOverflow.Ellipsis
                                                             )
                                                             Text(
-                                                                text = "Udhar: ${formatInr(cust.balance)}" +
+                                                                text = tx("Udhar: ${formatInr(cust.balance)}", "Credit: ${formatInr(cust.balance)}") +
                                                                     if (cust.phone.isNotBlank()) " • ${cust.phone}" else "",
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 fontWeight = FontWeight.Bold,
@@ -1023,9 +1024,9 @@ fun PartyBookScreen(
                         TrainingTipBanner(
                             visible = true,
                             text = if (isSupplierBook) {
-                                "Tip: Har Supplier par tap karke uske Pending/Paid Purchase Bills dekhein aur 1-tap me Paid mark karein."
+                                tx("Tip: Har Supplier par tap karke uske Pending/Paid Purchase Bills dekhein aur 1-tap me Paid mark karein.", "Tip: Tap a supplier to see pending/paid purchase bills and mark paid in 1 tap.")
                             } else {
-                                "Tip: Customer par tap karke uske saare Bills, item detail aur WhatsApp/Text Udhar Reminder bhejein."
+                                tx("Tip: Customer par tap karke uske saare Bills, item detail aur WhatsApp/Text Udhar Reminder bhejein.", "Tip: Tap a customer to see all bills, item details and send WhatsApp/text reminders.")
                             }
                         )
                     }
@@ -1321,8 +1322,8 @@ fun AddPartyScreen(
                         trailingIcon = { com.example.ui.components.ContactPickIcon(onClick = pickContact) },
                         supportingText = {
                             Text(
-                                if (waReady) "✓ WhatsApp ke liye taiyaar: +91 ${com.example.ui.util.PhoneUtil.pretty(phone)}"
-                                else "Contact button se seedha number lo. +91 aur space apne aap hat jayenge."
+                                if (waReady) tx("✓ WhatsApp ke liye taiyaar: +91 ${com.example.ui.util.PhoneUtil.pretty(phone)}", "✓ Ready for WhatsApp: +91 ${com.example.ui.util.PhoneUtil.pretty(phone)}")
+                                else tx("Contact button se seedha number lo. +91 aur space apne aap hat jayenge.", "Use the contact button to pick a number. +91 and spaces are removed automatically.")
                             )
                         },
                         modifier = Modifier.fillMaxWidth().testTag("party_phone_input")
@@ -1391,7 +1392,7 @@ fun AddPartyScreen(
                             label = {
                                 Text(
                                     if (isSupplier) "Opening Payable Balance ₹ (Optional)"
-                                    else "Opening Udhar Receivable ₹ (Optional)"
+                                    else tx("Opening Udhar Receivable ₹ (Optional)", "Opening receivable ₹ (Optional)")
                                 )
                             },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

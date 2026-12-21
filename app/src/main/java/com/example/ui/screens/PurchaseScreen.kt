@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -502,7 +503,7 @@ fun PurchaseScreen(
                             item {
                                 TrainingTipBanner(
                                     visible = true,
-                                    text = "Step 1: Supplier chunein (tap karke search karein) aur Bill No./Date check karke Next dabayein."
+                                    text = tx("Step 1: Supplier chunein (tap karke search karein) aur Bill No./Date check karke Next dabayein.", "Step 1: Choose a supplier (tap to search), check bill no./date and tap Next.")
                                 )
                             }
                         }

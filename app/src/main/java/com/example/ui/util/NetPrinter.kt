@@ -43,7 +43,7 @@ object NetPrinter {
 
     /** Sends the picture, retrying a few times if another phone is printing at that moment. */
     suspend fun printBitmap(address: String, bitmap: Bitmap, copies: Int = 1): Result<Unit> = withContext(Dispatchers.IO) {
-        val (host, port) = parseAddress(address) ?: return@withContext Result.failure(IllegalArgumentException("Printer ka IP sahi nahi (jaise 192.168.1.50)"))
+        val (host, port) = parseAddress(address) ?: return@withContext Result.failure(IllegalArgumentException(tx("Printer ka IP sahi nahi (jaise 192.168.1.50)", "Printer IP is not valid (e.g. 192.168.1.50)")))
         val payload = escPosRaster(bitmap, copies.coerceIn(1, 3))
         var last: Throwable? = null
         repeat(4) { attempt ->
@@ -64,7 +64,7 @@ object NetPrinter {
         }
         Result.failure(
             IllegalStateException(
-                "Printer se connect nahi hua ($host:$port). Phone aur printer ek hi Wi-Fi pe hain? " +
+                tx("Printer se connect nahi hua ($host:$port). Phone aur printer ek hi Wi-Fi pe hain? ", "Could not connect to printer ($host:$port). Are the phone and printer on the same Wi-Fi? ") +
                     (last?.localizedMessage ?: "")
             )
         )
@@ -205,7 +205,7 @@ object ReceiptPainter {
     ): Bitmap {
         val pen = Pen(NetPrinter.dotsFor(paperMm))
         val b = pen.base
-        val shop = profile?.businessName?.ifBlank { null } ?: "Meri Dukaan"
+        val shop = profile?.businessName?.ifBlank { null } ?: tx("Meri Dukaan", "My Shop")
         pen.center(shop.uppercase(), b * 1.45f, bold = true)
         profile?.businessAddress?.takeIf { it.isNotBlank() }?.let { pen.center(it, b * 0.85f) }
         val contact = listOfNotNull(
@@ -215,8 +215,8 @@ object ReceiptPainter {
         if (contact.isNotBlank()) pen.center(contact, b * 0.8f)
         pen.rule(dashed = false)
         val sale = txn.type != "PURCHASE"
-        pen.row(if (sale) "Bill ${txn.billNumber}" else "Kharid ${txn.billNumber}", SimpleDateFormat("dd/MM/yy hh:mm a", Locale("en", "IN")).format(Date(txn.effectiveBillDateMs())), b * 0.9f, bold = true)
-        pen.text((if (sale) "Grahak: " else "Supplier: ") + txn.partyName.ifBlank { party?.name ?: "Walk-in" }, b * 0.9f)
+        pen.row(if (sale) "Bill ${txn.billNumber}" else tx("Kharid ${txn.billNumber}", "Purchase ${txn.billNumber}"), SimpleDateFormat("dd/MM/yy hh:mm a", Locale("en", "IN")).format(Date(txn.effectiveBillDateMs())), b * 0.9f, bold = true)
+        pen.text((if (sale) tx("Grahak: ", "Customer: ") else "Supplier: ") + txn.partyName.ifBlank { party?.name ?: "Walk-in" }, b * 0.9f)
         pen.rule()
         val lines = txn.parseLineItems()
         if (lines.isEmpty() && txn.itemsSummary.isNotBlank()) pen.text(txn.itemsSummary, b * 0.9f)
@@ -226,24 +226,24 @@ object ReceiptPainter {
         }
         pen.rule()
         if (txn.couponAmount > 0.009) pen.row("Coupon", "- ${money(txn.couponAmount)}", b * 0.9f)
-        pen.row("Is bill ka total", money(txn.totalAmount), b, bold = true)
+        pen.row(tx("Is bill ka total", "This bill's total"), money(txn.totalAmount), b, bold = true)
         val story = party?.let { KhataLedger.billStory(txn, it, partyTransactions.ifEmpty { listOf(txn) }, partyEntries) }
         if (story != null && abs(story.before) > 0.5) {
-            if (story.before > 0) pen.row("Pichhla baaki", "+ ${money(story.before)}", b * 0.9f)
-            else pen.row("Pehle ka advance", "- ${money(-story.before)}", b * 0.9f)
-            pen.row("Kul", money(story.before + story.billTotal), b * 0.9f)
+            if (story.before > 0) pen.row(tx("Pichhla baaki", "Previous due"), "+ ${money(story.before)}", b * 0.9f)
+            else pen.row(tx("Pehle ka advance", "Earlier advance"), "- ${money(-story.before)}", b * 0.9f)
+            pen.row(tx("Kul", "Total"), money(story.before + story.billTotal), b * 0.9f)
         }
-        if (txn.paidAmount > 0.009) pen.row("Jama (${txn.paymentMode.lowercase()})", "- ${money(txn.paidAmount)}", b * 0.9f)
+        if (txn.paidAmount > 0.009) pen.row(tx("Jama (${txn.paymentMode.lowercase()})", "Paid (${txn.paymentMode.lowercase()})"), "- ${money(txn.paidAmount)}", b * 0.9f)
         pen.rule(dashed = false)
         val after = story?.after ?: (txn.totalAmount - txn.paidAmount)
         when {
-            after > 0.5 -> pen.row(if (story != null) "AB TOTAL BAAKI" else "BAAKI", money(after), b * 1.2f, bold = true)
+            after > 0.5 -> pen.row(if (story != null) tx("AB TOTAL BAAKI", "TOTAL DUE NOW") else tx("BAAKI", "DUE"), money(after), b * 1.2f, bold = true)
             after < -0.5 -> pen.row("ADVANCE", money(-after), b * 1.2f, bold = true)
-            else -> pen.row("HISAAB SAAF", money(0.0), b * 1.2f, bold = true)
+            else -> pen.row(tx("HISAAB SAAF", "ALL SETTLED"), money(0.0), b * 1.2f, bold = true)
         }
         pen.rule(dashed = false)
         profile?.upiId?.takeIf { it.isNotBlank() }?.let { pen.center("UPI: $it", b * 0.85f) }
-        pen.center("Dhanyawad! Phir padharein", b * 0.95f, bold = true)
+        pen.center(tx("Dhanyawad! Phir padharein", "Thank you! Visit again"), b * 0.95f, bold = true)
         pen.center("IBMS app", b * 0.7f)
         pen.space(1f)
         return pen.render()
@@ -257,9 +257,9 @@ object ReceiptPainter {
         pen.rule()
         pen.row("Hindi", "नमस्ते ₹1,234", b)
         pen.row("Paper", "$paperMm mm", b)
-        pen.row("Samay", SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale("en", "IN")).format(Date()), b * 0.9f)
+        pen.row(tx("Samay", "Time"), SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale("en", "IN")).format(Date()), b * 0.9f)
         pen.rule()
-        pen.center("Ye page dikha to printer taiyaar hai ✓", b * 0.9f)
+        pen.center(tx("Ye page dikha to printer taiyaar hai ✓", "If you see this page, the printer is ready ✓"), b * 0.9f)
         pen.space(1f)
         return pen.render()
     }

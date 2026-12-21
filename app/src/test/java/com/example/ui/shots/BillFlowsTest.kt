@@ -1,6 +1,7 @@
 package com.example.ui.shots
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
@@ -78,4 +79,66 @@ class BillFlowsTest {
 
     @Test fun slipLight() = slip(false, "receipt_preview_light", "192.168.0.31")
     @Test fun slipDarkNoPrinter() = slip(true, "receipt_preview_dark", "")
+
+    private val ledgerEntries = listOf(
+        com.example.data.model.KhataEntry(id = "e1", partyId = "c1", entryType = "PAYMENT_RECEIVED", amount = 8_000.0, entryDateMs = now - 2 * D, note = "UPI"),
+        com.example.data.model.KhataEntry(id = "e2", partyId = "c1", entryType = "UDHAR_GIVEN", amount = 1_250.0, entryDateMs = now - D)
+    )
+    private val ledgerBills = bills.filter { it.partyId == "c1" }.mapIndexed { i, b ->
+        b.copy(paymentMode = "UDHAR", paymentStatus = "PENDING", udharAmount = 5_000.0, paidAmount = 0.0, partyName = "Rahul Provision Store")
+    }
+    private val rahulOwes = people[0].copy(balance = 30_000.0 - 8_000.0 + 1_250.0)
+
+    private fun ledger(dark: Boolean, name: String) = rule.shoot(name, dark = dark, settleMillis = 1500) {
+        com.example.ui.screens.NeoPartyLedgerScreen(
+            language = com.example.data.model.AppLanguage.HINGLISH, party = rahulOwes, profile = null,
+            partyTransactions = ledgerBills, partyEntries = ledgerEntries, onOpenBillDetail = {}, onRecordEntry = { _, _, _, _ -> },
+            onNewBill = {}, onEditParty = {}, onOpenFullReport = {}, onBack = {}
+        )
+    }
+    @Test fun ledgerLight() = ledger(false, "party_ledger_light")
+    @Test fun ledgerDark() = ledger(true, "party_ledger_dark")
+
+    @Test fun jamaSheet() = rule.shoot("quick_jama_light", dark = false, settleMillis = 800) {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
+            com.example.ui.screens.QuickJamaContent(
+                party = rahulOwes, entryType = "PAYMENT_RECEIVED", owedNow = 23_250.0, oldestOpen = 5_000.0, onSave = { _, _, _ -> }, onDismiss = {}
+            )
+        }
+    }
+
+    private fun tiles(): List<com.example.ui.hub.HubSection> {
+        val I = androidx.compose.material.icons.Icons.Default
+        fun t(k: String, l: String, i: androidx.compose.ui.graphics.vector.ImageVector, badge: String? = null) =
+            com.example.ui.hub.HubTile(k, l, i, com.example.ui.theme.NeoMint, {}, badge = badge)
+        return listOf(
+            com.example.ui.hub.HubSection("billing", "Bikri-Kharid", "", com.example.ui.theme.NeoMint, listOf(
+                t("SALE", "Bikri bill", I.ShoppingCart), t("PURCHASE", "Kharid bill", I.LocalShipping), t("BILLS", "Purane bill", I.History), t("RETURNS", "Maal wapas", I.Replay), t("UPI", "UPI QR", I.QrCode2))),
+            com.example.ui.hub.HubSection("khata", "Lena-Dena", "", com.example.ui.theme.NeoSun, listOf(
+                t("CUSTOMERS", "Customers", I.Groups, "₹48k"), t("SUPPLIERS", "Suppliers", I.Storefront), t("CASHBOOK", "Galla", I.AccountBalanceWallet), t("ROUTE", "Supplier route", I.CalendarMonth))),
+            com.example.ui.hub.HubSection("stock", "Maal", "", com.example.ui.theme.NeoSky, listOf(
+                t("STOCK", "Stock", I.Inventory2, "3 kam"), t("ADD", "Naya product", I.AddBox), t("BULK", "Bulk stock", I.PlaylistAdd)))
+        )
+    }
+
+    @Test fun moreLight() = rule.shoot("hub_more_light", dark = false, settleMillis = 800) { com.example.ui.hub.HubMoreContent(sections = tiles(), onDismiss = {}) }
+    @Test fun moreDark() = rule.shoot("hub_more_dark", dark = true, settleMillis = 800) { com.example.ui.hub.HubMoreContent(sections = tiles(), onDismiss = {}) }
+
+    private fun dock(dark: Boolean, name: String) = rule.shoot(name, dark = dark, settleMillis = 800) {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+            com.example.ui.hub.HubDock(
+                selected = com.example.ui.hub.DockTab.HOME, plusOpen = false, onHome = {}, onKhata = {}, onPlus = {}, onStock = {}, onMore = {},
+                modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+            )
+        }
+    }
+    @Test fun dockLight() = dock(false, "hub_dock_light")
+    @Test fun dockDark() = dock(true, "hub_dock_dark")
+
+    @Test fun skeleton() = rule.shoot("skeleton_light", dark = false, settleMillis = 600) {
+        com.example.ui.brand.SkeletonHomeLoading(caption = "Stock, bills aur khata aa rahe hain…")
+    }
+    @Test fun skeletonDark() = rule.shoot("skeleton_dark", dark = true, settleMillis = 600) {
+        com.example.ui.brand.SkeletonHomeLoading(caption = "Loading stock, bills and ledger…")
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +51,7 @@ fun NeoAttendanceStrip(staffId: String, attendance: List<StaffAttendanceRecord>,
         (13 downTo 0).map { back -> byDay[fmt.format(Date(today - back * DAY_MS_STAFF))]?.status }
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        NeoOverline("Pichhle 14 din")
+        NeoOverline(tx("Pichhle 14 din", "Last 14 days"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             statuses.forEach { st ->
                 val color = when (st) {
@@ -90,7 +91,7 @@ fun NeoStaffLeaderboard(staff: List<StaffMember>, transactions: List<BusinessTra
     val colors = listOf(NeoSun, NeoMint, NeoSky, NeoCoral, NeoMint)
     NeoCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            NeoSectionHeader("Is mahine ke star", subtitle = "Pichhle 30 din mein sabse zyada bikri")
+            NeoSectionHeader(tx("Is mahine ke star", "Stars of the month"), subtitle = tx("Pichhle 30 din mein sabse zyada bikri", "Most sales in the last 30 days"))
             rows.forEachIndexed { i, (name, count, total) ->
                 NeoRankRow(i + 1, "$name  \u2022  $count bill", formatCompactInr(total), (total / maxV).toFloat(), colors[i % colors.size])
             }

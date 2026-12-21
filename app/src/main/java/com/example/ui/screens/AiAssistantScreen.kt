@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.tx
 import com.example.ui.theme.NeoOnAccent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -104,19 +105,19 @@ fun AiAssistantScreen(
     val starterPrompts = remember(selectedRole) {
         when (selectedRole) {
             AiAssistantRole.BUSINESS_ADVISOR -> listOf(
-                "Aaj ka profit aur cashflow kaise badhayein?",
-                "Udhar recovery follow-up plan banao",
+                tx("Aaj ka profit aur cashflow kaise badhayein?", "How to raise today's profit and cash flow?"),
+                tx("Udhar recovery follow-up plan banao", "Make a credit recovery follow-up plan"),
                 "Top 5 action points for this week"
             )
             AiAssistantRole.PRICING_MARGIN -> listOf(
-                "Pc vs Pkt vs Carton wholesale slab margin suggest karo",
+                tx("Pc vs Pkt vs Carton wholesale slab margin suggest karo", "Suggest Pc vs Pkt vs Carton wholesale slab margins"),
                 "Low-margin items par profit kaise improve karein?",
-                "Credit customer discount rule kya hona chahiye?"
+                tx("Credit customer discount rule kya hona chahiye?", "What should the credit customer discount rule be?")
             )
             AiAssistantRole.STOCK_RESTOCK -> listOf(
-                "Low stock items ka priority reorder list banao",
-                "Dead stock clear karne ke 3 wholesale ideas",
-                "Festival demand ke liye kitna buffer stock rakhein?"
+                tx("Low stock items ka priority reorder list banao", "Make a priority reorder list of low stock items"),
+                tx("Dead stock clear karne ke 3 wholesale ideas", "3 wholesale ideas to clear dead stock"),
+                tx("Festival demand ke liye kitna buffer stock rakhein?", "How much buffer stock for festival demand?")
             )
         }
     }

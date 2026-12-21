@@ -345,7 +345,7 @@ class NeoScreensTest {
     @Test fun partyDetailLight() = rule.shoot("partydetail_light", dark = false) { PartyDetail() }
     @Test fun salesDark() = rule.shoot("sales_dark", dark = true) { Sales() }
     @Test fun salesLight() = rule.shoot("sales_light", dark = false) { Sales() }
-    @Test fun salesItemsDark() = rule.shoot("sales_items_dark", dark = true, actions = { rule.onNodeWithText("2. Items (2)").performClick() }) { Sales() }
+    @Test fun salesItemsDark() = rule.shoot("sales_items_dark", dark = true, actions = { rule.onNodeWithText("2. Maal (2)").performClick() }) { Sales() }
     @Test fun salesPayLight() = rule.shoot("sales_pay_light", dark = false, actions = { rule.onNodeWithText("3. Payment").performClick() }) { Sales() }
 
     @Composable

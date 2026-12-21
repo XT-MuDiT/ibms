@@ -110,6 +110,14 @@ class BillFlowsTest {
     }
     @Test fun ledgerLight() = ledger(false, "party_ledger_light")
     @Test fun ledgerDark() = ledger(true, "party_ledger_dark")
+    @Test fun ledgerEnglish() {
+        com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.EN
+        try { ledger(false, "party_ledger_english") } finally { com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.HINGLISH }
+    }
+    @Test fun pickerEnglish() {
+        com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.EN
+        try { picker(false, "party_picker_english") } finally { com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.HINGLISH }
+    }
 
     @Test fun jamaSheet() = rule.shoot("quick_jama_light", dark = false, settleMillis = 800) {
         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {

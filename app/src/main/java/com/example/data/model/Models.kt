@@ -288,6 +288,28 @@ data class Product(
         }
     }
 
+    /**
+     * The unit a sale starts with: loose items in kg; packed items in the middle unit
+     * (Pkt of Pc-Pkt-Ctn, Box of Pc-Box), because most buyers are wholesale.
+     */
+    fun saleDefaultLevel(): UnitLevel {
+        if (isWeightProduct()) return preferredDisplayUnit(true)
+        return when (normalizedLevels) {
+            1 -> UnitLevel.LEVEL_1
+            2, 3 -> UnitLevel.LEVEL_2
+            else -> UnitLevel.LEVEL_3
+        }
+    }
+
+    /** [saleDefaultLevel], stepping down to a smaller unit when the remaining stock is less than one. */
+    fun saleDefaultLevelFitting(remainingPieces: Long): UnitLevel {
+        var lvl = saleDefaultLevel()
+        while (lvl.levelNumber > 1 && piecesInLevel(lvl) > remainingPieces) {
+            lvl = UnitLevel.fromNumber(lvl.levelNumber - 1)
+        }
+        return lvl
+    }
+
     fun preferredDisplayUnit(improvizedMode: Boolean): UnitLevel {
         if (improvizedMode && isWeightProduct()) {
             return if (normalizedLevels >= 3) UnitLevel.LEVEL_3 else highestLevel()
@@ -602,6 +624,25 @@ data class BillLineSnapshot(
             unitName = unitName,
             piecesPerUnit = piecesPerUnit
         )
+
+    private fun gramsPerUnit(): Long = when {
+        unitName.equals("g", ignoreCase = true) || unitName.equals("gm", ignoreCase = true) -> 1L
+        unitName.equals("100g", ignoreCase = true) -> 100L
+        unitName.equals("Kg", ignoreCase = true) -> piecesPerUnit.coerceAtLeast(1000L)
+        unitLevel == 2 -> piecesPerUnit.coerceAtLeast(1L)
+        unitLevel >= 3 -> piecesPerUnit.coerceAtLeast(1000L)
+        else -> 1L
+    }
+
+    /** The rate printed on bills: loose (weight) items always per kg, never per gram; others per their unit. */
+    fun displayRate(): Double = if (isWeightLine()) rate / gramsPerUnit() * 1000.0 else rate
+
+    fun displayRateUnit(): String = if (isWeightLine()) "kg" else unitName
+
+    /** "500 g × ₹60/kg" or "2 Ctn × ₹4,550". */
+    fun qtyRateText(money: (Double) -> String): String =
+        if (isWeightLine()) "${formattedQtyDisplay()} × ${money(displayRate())}/kg"
+        else "$quantity $unitName × ${money(rate)}"
 }
 
 @Keep
@@ -1029,6 +1070,17 @@ data class CartLineItem(
             unitName = unitName,
             piecesPerUnit = product.piecesInLevel(unitLevel)
         )
+
+    /** Price per kg for loose items (never per gram), else the unit price. */
+    fun displayRate(isSale: Boolean): Double {
+        val r = if (isSale) unitPrice else unitCost
+        return if (product.isWeightProduct()) r / product.piecesInLevel(unitLevel).coerceAtLeast(1L) * 1000.0 else r
+    }
+
+    /** "₹60/kg" for loose items, "Ctn × ₹4,550" for packed ones. */
+    fun rateCaption(isSale: Boolean, money: (Double) -> String): String =
+        if (product.isWeightProduct()) "${formattedQtyDisplay()} · ${money(displayRate(isSale))}/kg"
+        else "$unitName × ${money(if (isSale) unitPrice else unitCost)}"
 }
 
 data class DraftCartLine(

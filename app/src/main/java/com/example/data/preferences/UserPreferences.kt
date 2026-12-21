@@ -168,6 +168,6 @@ class UserPreferences(private val context: Context) {
 
     companion object {
         val DEFAULT_HOME_SHORTCUTS = listOf("SALE", "PURCHASE", "CUSTOMERS", "STOCK", "CASHBOOK", "BILLS", "INSIGHTS", "ADD_PRODUCT")
-        val DEFAULT_PARTY_CATEGORIES = listOf("Hamesha udhar", "Regular", "Wholesale", "Hotel / Dhaba")
+        val DEFAULT_PARTY_CATEGORIES: List<String> = emptyList()
     }
 }

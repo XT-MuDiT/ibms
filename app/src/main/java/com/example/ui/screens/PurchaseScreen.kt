@@ -137,7 +137,11 @@ fun PurchaseScreen(
         couponAmount: Double,
         couponNote: String,
         activeDraftId: String?
-    ) -> Unit
+    ) -> Unit,
+    partyTags: Map<String, List<String>> = emptyMap(),
+    partyCategories: List<String> = emptyList(),
+    onSetPartyTags: (String, List<String>) -> Unit = { _, _ -> },
+    onSetPartyCategories: (List<String>) -> Unit = {}
 ) {
     val palette = LocalIbmsPalette.current
     val products = (productsState as? UiState.Success)?.data ?: emptyList()
@@ -324,13 +328,16 @@ fun PurchaseScreen(
     }
 
     if (showPartyPicker) {
-        PartyPickerModalDialog(
-            title = strings.selectSupplier,
-            createButtonLabel = strings.createSupplier,
+        NeoPartyPickerDialog(
+            isSupplierMode = true,
             allowWalkIn = false,
             parties = suppliers,
+            transactions = allTxns,
             selectedParty = selectedSupplier,
-            isSupplierMode = true,
+            partyTags = partyTags,
+            categories = partyCategories,
+            onSetPartyTags = onSetPartyTags,
+            onSetCategories = onSetPartyCategories,
             onSelectParty = { onSelectSupplierId(it?.id) },
             onCreateNewParty = onOpenCreateSupplier,
             onDismiss = { showPartyPicker = false }
@@ -509,7 +516,10 @@ fun PurchaseScreen(
                                 billNumber = billNumber,
                                 onBillNumberChange = { billNumber = it },
                                 billDateMs = billDateMs,
-                                onAdjustDateDays = { delta -> billDateMs += delta * 24L * 60 * 60 * 1000L },
+                                onAdjustDateDays = { delta ->
+                                    billDateMs = (billDateMs + delta * 24L * 60 * 60 * 1000L).coerceAtMost(System.currentTimeMillis())
+                                },
+                                onPickDate = { picked -> billDateMs = picked.coerceAtMost(System.currentTimeMillis()) },
                                 onOpenBillHistory = onOpenBillHistory
                             )
                         }
@@ -828,7 +838,7 @@ fun PurchaseScreen(
                                                             }
                                                         }
                                                         Text(
-                                                            text = "${line.unitName} × ${formatInr(line.unitCost)}",
+                                                            text = line.rateCaption(false) { formatInr(it) },
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = palette.textSecondary
                                                         )

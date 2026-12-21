@@ -1612,7 +1612,7 @@ fun InvoiceDetailScreen(
                                                     modifier = Modifier.weight(0.8f)
                                                 )
                                                 Text(
-                                                    text = "₹${line.rate.toInt()}",
+                                                    text = formatInr(line.displayRate()) + if (line.isWeightLine()) "/kg" else "",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     modifier = Modifier.weight(0.7f)
                                                 )

@@ -162,7 +162,11 @@ fun SalesScreen(
         couponAmount: Double,
         couponNote: String,
         activeDraftId: String?
-    ) -> Unit
+    ) -> Unit,
+    partyTags: Map<String, List<String>> = emptyMap(),
+    partyCategories: List<String> = emptyList(),
+    onSetPartyTags: (String, List<String>) -> Unit = { _, _ -> },
+    onSetPartyCategories: (List<String>) -> Unit = {}
 ) {
     val palette = LocalIbmsPalette.current
     val products = (productsState as? UiState.Success)?.data ?: emptyList()
@@ -192,10 +196,18 @@ fun SalesScreen(
 
     var currentStep by remember { mutableIntStateOf(0) }
     var billNumber by remember { mutableStateOf(nextSuggestedNo) }
+    var billNumberTyped by remember { mutableStateOf(false) }
+    val usedBillNumbers = remember(saleTxns) { saleTxns.map { it.billNumber.trim().lowercase() }.toHashSet() }
+    val billNumberTaken = billNumber.trim().lowercase() in usedBillNumbers
     LaunchedEffect(nextSuggestedNo, cart.isEmpty()) {
         if (cart.isEmpty()) {
             billNumber = nextSuggestedNo
+            billNumberTyped = false
         }
+    }
+    // A number that got used meanwhile (e.g. by a staff phone) is replaced, unless the user typed it.
+    LaunchedEffect(billNumberTaken, nextSuggestedNo) {
+        if (billNumberTaken && !billNumberTyped) billNumber = nextSuggestedNo
     }
 
     var billDateMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -302,12 +314,8 @@ fun SalesScreen(
     }
 
     fun addSingleUnitFromFastPos(prod: Product, sourceLabel: String) {
-        val targetLvl = if (improvizedMode && prod.isWeightProduct()) {
-            prod.preferredDisplayUnit(improvizedMode = true)
-        } else {
-            UnitLevel.LEVEL_1
-        }
         val inCart = cartPiecesByProduct[prod.id] ?: 0L
+        val targetLvl = prod.saleDefaultLevelFitting(prod.stockTotalPieces - inCart)
         val perUnit = prod.piecesInLevel(targetLvl).coerceAtLeast(1L)
         if (inCart + perUnit <= prod.stockTotalPieces) {
             onAddToCart(prod, targetLvl, 1L)
@@ -345,12 +353,8 @@ fun SalesScreen(
                     it.itemCode.toString() == scannedCode
             }
             if (match != null) {
-                val targetLvl = if (latestImprovized && match.isWeightProduct()) {
-                    match.preferredDisplayUnit(improvizedMode = true)
-                } else {
-                    UnitLevel.LEVEL_1
-                }
                 val inCart = latestCartPieces[match.id] ?: 0L
+                val targetLvl = match.saleDefaultLevelFitting(match.stockTotalPieces - inCart)
                 val perUnit = match.piecesInLevel(targetLvl).coerceAtLeast(1L)
                 if (inCart + perUnit <= match.stockTotalPieces) {
                     onAddToCart(match, targetLvl, 1L)
@@ -459,13 +463,16 @@ fun SalesScreen(
     }
 
     if (showPartyPicker) {
-        PartyPickerModalDialog(
-            title = strings.selectCustomer,
-            createButtonLabel = strings.createCustomer,
+        NeoPartyPickerDialog(
+            isSupplierMode = false,
             allowWalkIn = true,
             parties = customers,
+            transactions = allTxns,
             selectedParty = selectedCustomer,
-            isSupplierMode = false,
+            partyTags = partyTags,
+            categories = partyCategories,
+            onSetPartyTags = onSetPartyTags,
+            onSetCategories = onSetPartyCategories,
             onSelectParty = { onSelectCustomerId(it?.id) },
             onCreateNewParty = onOpenCreateCustomer,
             onDismiss = { showPartyPicker = false }
@@ -746,9 +753,14 @@ fun SalesScreen(
                                 totalBillsCount = saleBillsCount,
                                 todayBillsCount = todayBillsCount,
                                 billNumber = billNumber,
-                                onBillNumberChange = { billNumber = it },
+                                onBillNumberChange = { billNumber = it; billNumberTyped = true },
                                 billDateMs = billDateMs,
-                                onAdjustDateDays = { delta -> billDateMs += delta * 24L * 60 * 60 * 1000L },
+                                onAdjustDateDays = { delta ->
+                                    billDateMs = (billDateMs + delta * 24L * 60 * 60 * 1000L).coerceAtMost(System.currentTimeMillis())
+                                },
+                                billNumberError = if (billNumberTaken) com.example.ui.util.tx("Ye bill number pehle use ho chuka hai", "This bill number is already used") else null,
+                                onUseSuggestedNumber = { billNumber = nextSuggestedNo; billNumberTyped = false },
+                                onPickDate = { picked -> billDateMs = picked.coerceAtMost(System.currentTimeMillis()) },
                                 onOpenBillHistory = onOpenBillHistory
                             )
                         }
@@ -1113,7 +1125,7 @@ fun SalesScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
                                                 rowItems.forEach { prod ->
-                                                    val lvl = if (improvizedMode && prod.isWeightProduct()) prod.preferredDisplayUnit(true) else UnitLevel.LEVEL_1
+                                                    val lvl = prod.saleDefaultLevel()
                                                     val rate = prod.effectiveSpForLevel(lvl)
                                                     val inCart = cartPiecesByProduct[prod.id] ?: 0L
                                                     val remaining = (prod.stockTotalPieces - inCart).coerceAtLeast(0L)
@@ -1318,7 +1330,7 @@ fun SalesScreen(
                                                                     overflow = TextOverflow.Ellipsis
                                                                 )
                                                                 Text(
-                                                                    text = "${line.unitName} × ${formatInr(line.unitPrice)}",
+                                                                    text = line.rateCaption(true) { formatInr(it) },
                                                                     style = MaterialTheme.typography.labelSmall,
                                                                     color = palette.textSecondary
                                                                 )
@@ -1654,9 +1666,10 @@ fun SalesScreen(
                                     onNoteChange = { noteText = it },
                                     billDateMs = billDateMs,
                                     isSaving = isSaving,
-                                    canSubmit = cart.isNotEmpty() && !needsCustomer && !hasOverStockError,
+                                    canSubmit = cart.isNotEmpty() && !needsCustomer && !hasOverStockError && !billNumberTaken,
                                     submitLabel = when {
-                                        hasOverStockError -> "Stock Limit Exceeded"
+                                        hasOverStockError -> com.example.ui.util.tx("Stock se zyada maal", "Stock limit exceeded")
+                                        billNumberTaken -> com.example.ui.util.tx("Bill number badlo (pehle se hai)", "Change bill number (already used)")
                                         needsCustomer -> "${strings.selectCustomer} (Udhar)"
                                         else -> strings.saveSaleBill
                                     },

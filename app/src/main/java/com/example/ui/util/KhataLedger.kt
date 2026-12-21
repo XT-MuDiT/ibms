@@ -341,8 +341,8 @@ object KhataMessages {
             append(LINE).append("\n")
             if (lines.isNotEmpty()) {
                 lines.forEachIndexed { i, l ->
-                    append(i + 1).append(". ").append(l.productName).append(" — ").append(l.quantity).append(" ").append(l.unitName)
-                        .append(" × ₹").append(clean(l.rate)).append(" = ").append(inr(l.lineTotal)).append("\n")
+                    append(i + 1).append(". ").append(l.productName).append(" — ").append(l.qtyRateText { "₹" + clean(it) })
+                        .append(" = ").append(inr(l.lineTotal)).append("\n")
                 }
             } else if (txn.itemsSummary.isNotBlank()) {
                 append("• ").append(txn.itemsSummary).append("\n")

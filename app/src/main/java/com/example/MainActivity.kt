@@ -262,6 +262,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val preferences = remember(applicationContext) { UserPreferences(applicationContext) }
             val darkModeEnabled by preferences.darkModeFlow.collectAsStateWithLifecycle(initialValue = false)
+            val appLanguage by preferences.languageFlow.collectAsStateWithLifecycle(initialValue = AppLanguage.HINGLISH)
+            SideEffect { com.example.ui.util.AppLang.current = appLanguage }
             IbmsTheme(darkTheme = darkModeEnabled) {
                 AppNavigation(preferences = preferences)
             }
@@ -1051,6 +1053,26 @@ private fun MainWorkspaceScreen(
         onDismiss = { showLanguageDialog = false }
     )
 
+    // System back: go to the previous screen (screens with their own back step handle it first);
+    // on the home screen, press back twice to leave the app.
+    BackHandler(enabled = subRouteStack.isNotEmpty()) {
+        if (subRouteStack.isNotEmpty()) subRouteStack.removeAt(subRouteStack.lastIndex)
+    }
+    var exitArmedAt by remember { mutableStateOf(0L) }
+    BackHandler(enabled = subRouteStack.isEmpty()) {
+        val now = System.currentTimeMillis()
+        if (now - exitArmedAt < 2200L) {
+            (context as? android.app.Activity)?.finish()
+        } else {
+            exitArmedAt = now
+            android.widget.Toast.makeText(
+                context,
+                com.example.ui.util.tx("Bahar jaane ke liye back dobara dabao", "Press back again to exit"),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1175,7 +1197,14 @@ private fun MainWorkspaceScreen(
                                         )
                                         popSubRoute()
                                     }
-                                }
+                                },
+                                partyTags = partyTagMap,
+                                partyCategories = partyCategories,
+                                onSetPartyTags = { id, tags ->
+                                    val next = partyTagMap.toMutableMap().apply { if (tags.isEmpty()) remove(id) else put(id, tags.distinct()) }
+                                    viewModel.setPartyTagsJson(PartyTags.toJson(next))
+                                },
+                                onSetPartyCategories = { viewModel.setPartyCategories(it) }
                             )
                         }
                     }
@@ -1344,7 +1373,14 @@ private fun MainWorkspaceScreen(
                                             udharAmount = netUdhar
                                         )
                                     }
-                                }
+                                },
+                                partyTags = partyTagMap,
+                                partyCategories = partyCategories,
+                                onSetPartyTags = { id, tags ->
+                                    val next = partyTagMap.toMutableMap().apply { if (tags.isEmpty()) remove(id) else put(id, tags.distinct()) }
+                                    viewModel.setPartyTagsJson(PartyTags.toJson(next))
+                                },
+                                onSetPartyCategories = { viewModel.setPartyCategories(it) }
                             )
                         }
                     }

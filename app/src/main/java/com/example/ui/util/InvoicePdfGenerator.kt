@@ -418,11 +418,12 @@ object InvoicePdfGenerator {
                 textPaint.typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
                 textPaint.textSize = 7.4f
                 textPaint.textAlign = Paint.Align.RIGHT
-                val rateDisplay = if (line.rate > 0.0 && line.rate < 1.0) {
-                    String.format(java.util.Locale.US, "%.3f", line.rate).trimEnd('0').trimEnd('.')
+                val shownRate = line.displayRate()
+                val rateDisplay = (if (shownRate > 0.0 && shownRate < 1.0) {
+                    String.format(java.util.Locale.US, "%.3f", shownRate).trimEnd('0').trimEnd('.')
                 } else {
-                    String.format(java.util.Locale.US, "%.2f", line.rate)
-                }
+                    String.format(java.util.Locale.US, "%.2f", shownRate)
+                }) + if (line.isWeightLine()) "/kg" else ""
                 canvas.drawText(line.formattedQtyDisplay().take(8), w - pad - 82f, y, textPaint)
                 canvas.drawText(rateDisplay, w - pad - 42f, y, textPaint)
                 canvas.drawText(String.format(java.util.Locale.US, "%.2f", line.lineTotal), w - pad, y, textPaint)
@@ -743,7 +744,7 @@ object InvoicePdfGenerator {
                 textPaint.color = mutedInk
                 canvas.drawText(if (line.mrp > 0.0) "₹${formatClean(line.mrp)}" else "-", 374f, y + 16f, textPaint)
                 textPaint.color = navy
-                canvas.drawText("₹${formatClean(line.rate)}", 434f, y + 16f, textPaint)
+                canvas.drawText("₹${formatClean(line.displayRate())}" + if (line.isWeightLine()) "/kg" else "", 434f, y + 16f, textPaint)
 
                 textPaint.textAlign = Paint.Align.RIGHT
                 textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)

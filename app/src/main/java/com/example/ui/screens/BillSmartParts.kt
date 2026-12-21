@@ -53,6 +53,7 @@ import com.example.ui.theme.neoInk
 import com.example.ui.util.KhataLedger
 import com.example.ui.util.formatCompactInr
 import com.example.ui.util.formatInr
+import com.example.ui.util.tx
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -141,70 +142,53 @@ fun PartyKhataSnapshot(
         owed < -0.5 -> NeoSky
         else -> NeoMint
     }
-    Column(
+    Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(palette.card)
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = if (palette.isDark) 0.18f else 0.12f), Color.Transparent)))
-            .border(1.dp, tint.copy(alpha = 0.4f), RoundedCornerShape(22.dp))
-            .padding(14.dp)
-            .animateContentSize()
+            .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
             .testTag("party_khata_snapshot"),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    when {
-                        owed > 0.5 -> if (isSale) "Pichhla baaki (lena)" else "Pichhla baaki (dena)"
-                        owed < -0.5 -> "Advance pada hai"
-                        else -> "Khata saaf hai"
-                    },
-                    color = palette.textSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    if (abs(owed) > 0.5) formatInr(abs(owed)) else "₹0 ✓",
-                    color = neoInk(tint),
-                    fontFamily = NovaDisplayFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 24.sp
-                )
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (pos.openItems.isNotEmpty() && owed > 0.5) {
-                    val oldest = pos.openItems.first()
-                    val days = ((System.currentTimeMillis() - oldest.dateMs) / DAY_MS).toInt()
-                    SmallTag("${pos.openItems.size} bill baaki", tint)
-                    SmallTag("Sabse purana ${days}d", if (days > 30) NeoCoral else NeoSun)
+        Box(Modifier.size(8.dp).clip(CircleShape).background(tint))
+        Column(Modifier.weight(1f)) {
+            Text(
+                when {
+                    owed > 0.5 -> (if (isSale) tx("Pichhla baaki ", "Previous due ") else tx("Pichhla dena ", "Previous payable ")) + formatInr(owed)
+                    owed < -0.5 -> tx("Advance ", "Advance ") + formatInr(-owed)
+                    else -> tx("Khata saaf hai", "No dues")
+                },
+                color = if (abs(owed) > 0.5) neoInk(tint) else palette.textPrimary,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp,
+                maxLines = 1
+            )
+            val bits = buildList {
+                if (owed > 0.5 && pos.openItems.isNotEmpty()) {
+                    val days = ((System.currentTimeMillis() - pos.openItems.first().dateMs) / DAY_MS).toInt()
+                    add(tx("${pos.openItems.size} bill baaki", "${pos.openItems.size} bills open"))
+                    add(tx("sabse purana ${days}d", "oldest ${days}d"))
                 }
-                pos.lastPaymentMs?.let { SmallTag("Jama ${formatCompactInr(pos.lastPaymentAmount)} · ${fmt.format(Date(it))}", NeoMint) }
+                pos.lastPaymentMs?.let { add(tx("jama ", "paid ") + formatCompactInr(pos.lastPaymentAmount) + " · " + fmt.format(Date(it))) }
             }
+            if (bits.isNotEmpty()) Text(bits.joinToString(" · "), color = palette.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (last != null && onRepeatLastBill != null && repeatLines.isNotEmpty()) {
-            val summary = last.parseLineItems().take(3).joinToString(", ") { "${it.productName.take(14)} ${it.quantity} ${it.unitName}" } +
-                if (last.parseLineItems().size > 3) " +${last.parseLineItems().size - 3}" else ""
             Row(
                 Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(palette.cardMuted)
-                    .neoPressable(scaleTo = 0.97f) { onRepeatLastBill(repeatLines) }
-                    .padding(10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .border(1.dp, palette.border, RoundedCornerShape(50))
+                    .neoPressable(scaleTo = 0.94f) { onRepeatLastBill(repeatLines) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
                     .testTag("repeat_last_bill"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(NeoSun), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Replay, contentDescription = null, tint = NeoOnSun, modifier = Modifier.size(20.dp))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("Pichhla bill dohrao (${fmt.format(Date(last.effectiveBillDateMs()))})", color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text(summary, color = palette.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Text(formatCompactInr(last.totalAmount), color = palette.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                Icon(Icons.Default.Replay, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(tx("Pichhla bill", "Repeat last"), color = palette.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

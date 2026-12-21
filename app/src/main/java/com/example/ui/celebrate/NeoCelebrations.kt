@@ -476,7 +476,7 @@ fun NeoSaleDoneScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Text(l.productName, color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${l.quantity} ${l.unitName} × ${formatInr(l.rate)}", color = palette.textSecondary, fontSize = 12.sp)
+                            Text(l.qtyRateText { formatInr(it) }, color = palette.textSecondary, fontSize = 12.sp)
                         }
                         Text(formatInr(l.lineTotal), color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }

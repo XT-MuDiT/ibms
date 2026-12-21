@@ -222,7 +222,7 @@ object ReceiptPainter {
         if (lines.isEmpty() && txn.itemsSummary.isNotBlank()) pen.text(txn.itemsSummary, b * 0.9f)
         lines.forEach { l ->
             pen.text(l.productName, b * 0.95f, bold = true)
-            pen.row("  ${l.quantity} ${l.unitName} x ${money(l.rate)}", money(l.lineTotal), b * 0.9f)
+            pen.row("  " + l.qtyRateText { money(it) }, money(l.lineTotal), b * 0.9f)
         }
         pen.rule()
         if (txn.couponAmount > 0.009) pen.row("Coupon", "- ${money(txn.couponAmount)}", b * 0.9f)

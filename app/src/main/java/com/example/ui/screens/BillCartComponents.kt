@@ -122,6 +122,8 @@ import com.example.ui.theme.SkyBrightOnDark
 import com.example.ui.theme.SkyPositive
 import com.example.ui.theme.SkyPositiveBg
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -611,8 +613,7 @@ fun QuickAddProductDialog(
     val palette = LocalIbmsPalette.current
     val defaultLevel = remember(product, isSale, improvizedMode) {
         if (!isSale) product.highestLevel()
-        else if (improvizedMode && product.isWeightProduct()) product.preferredDisplayUnit(true)
-        else UnitLevel.LEVEL_1
+        else product.saleDefaultLevelFitting(product.stockTotalPieces - alreadyInCartPieces)
     }
     var selectedLevel by remember(product) { mutableStateOf(defaultLevel) }
     var qtyText by remember(product) { mutableStateOf("1") }
@@ -938,6 +939,7 @@ fun QuickAddProductDialog(
     )
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun BillMetaCard(
     strings: Strings,
@@ -948,134 +950,171 @@ fun BillMetaCard(
     onBillNumberChange: (String) -> Unit,
     billDateMs: Long,
     onAdjustDateDays: (Int) -> Unit,
-    onOpenBillHistory: (() -> Unit)? = null
+    onOpenBillHistory: (() -> Unit)? = null,
+    billNumberError: String? = null,
+    onUseSuggestedNumber: (() -> Unit)? = null,
+    onPickDate: ((Long) -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
-    CredElevatedCard(elevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    val dayMs = 24L * 60 * 60 * 1000
+    val todayStart = remember {
+        java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+    val isToday = billDateMs >= todayStart && billDateMs < todayStart + dayMs
+    com.example.ui.neo.NeoCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Text(
+                    text = if (isSale) com.example.ui.util.tx("BIKRI BILL", "SALE BILL") else com.example.ui.util.tx("KHARID BILL", "PURCHASE BILL"),
+                    style = CredOverlineStyle,
+                    color = palette.textSecondary,
                     modifier = Modifier.weight(1f)
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .border(1.dp, palette.border, RoundedCornerShape(50))
+                        .clickable(enabled = onOpenBillHistory != null) { onOpenBillHistory?.invoke() }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .testTag("bill_history_badge"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    CredCircleBadge(
-                        icon = Icons.AutoMirrored.Filled.ReceiptLong,
-                        tint = if (isSale) palette.accentEmerald else CoralSecondary,
-                        containerColor = palette.cardMuted,
-                        size = 34.dp
+                    Icon(Icons.Default.History, contentDescription = strings.billHistory, tint = palette.textPrimary, modifier = Modifier.size(15.dp))
+                    Text(
+                        text = com.example.ui.util.tx("Aaj $todayBillsCount · Kul $totalBillsCount", "Today $todayBillsCount · All $totalBillsCount"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary
                     )
-                    Column {
-                        Text(
-                            text = if (isSale) "TAX INVOICE ENTRY" else "PURCHASE VOUCHER ENTRY",
-                            style = CredOverlineStyle,
-                            color = ChampagneGold
-                        )
-                        Text(
-                            text = if (isSale) strings.navSales else strings.navPurchase,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = palette.textPrimary
-                        )
-                    }
-                }
-                Surface(
-                    onClick = { onOpenBillHistory?.invoke() },
-                    enabled = onOpenBillHistory != null,
-                    color = palette.accentPurple,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.testTag("bill_history_badge")
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.History,
-                            contentDescription = strings.billHistory,
-                            tint = Color.White,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = "${strings.todayBills}: $todayBillsCount / $totalBillsCount",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = billNumber,
-                    onValueChange = onBillNumberChange,
-                    label = { Text(strings.billNumber) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("bill_number_input")
-                )
-                Surface(
-                    color = palette.cardMuted,
-                    border = BorderStroke(1.dp, palette.border),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1.1f)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                        Text(
-                            text = strings.billDate.uppercase(),
-                            style = CredOverlineStyle,
-                            color = palette.textSecondary
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            IconButton(
-                                onClick = { onAdjustDateDays(-1) },
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(Icons.Default.Remove, contentDescription = "Prev day", tint = palette.textPrimary, modifier = Modifier.size(16.dp))
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.CalendarToday,
-                                    contentDescription = null,
-                                    tint = palette.accentPurple,
-                                    modifier = Modifier.size(14.dp)
-                                )
+            OutlinedTextField(
+                value = billNumber,
+                onValueChange = onBillNumberChange,
+                label = { Text(strings.billNumber) },
+                singleLine = true,
+                isError = billNumberError != null,
+                supportingText = billNumberError?.let { err ->
+                    {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(err, modifier = Modifier.weight(1f))
+                            if (onUseSuggestedNumber != null) {
                                 Text(
-                                    text = formatDateOnly(billDateMs),
-                                    style = MaterialTheme.typography.labelLarge,
+                                    com.example.ui.util.tx("Agla number lo", "Use next number"),
                                     fontWeight = FontWeight.Bold,
-                                    color = palette.textPrimary
+                                    color = palette.textPrimary,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { onUseSuggestedNumber() }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        .testTag("bill_number_use_next")
                                 )
-                            }
-                            IconButton(
-                                onClick = { onAdjustDateDays(1) },
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = "Next day", tint = palette.textPrimary, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
+                },
+                modifier = Modifier.fillMaxWidth().testTag("bill_number_input")
+            )
+
+            // Date: − [tap to open calendar] +
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(16.dp)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { onAdjustDateDays(-1) }, modifier = Modifier.testTag("bill_date_prev")) {
+                    Icon(Icons.Default.Remove, contentDescription = com.example.ui.util.tx("Ek din pehle", "Previous day"), tint = palette.textPrimary)
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showDatePicker = true }
+                        .padding(vertical = 10.dp)
+                        .testTag("bill_date_open_calendar"),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.CalendarToday, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = formatDateOnly(billDateMs),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = palette.textPrimary
+                        )
+                        Text(
+                            text = if (isToday) com.example.ui.util.tx("Aaj · badalne ke liye dabao", "Today · tap to change")
+                            else com.example.ui.util.tx("Purani tareekh · dabake badlo", "Back-dated · tap to change"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = { onAdjustDateDays(1) },
+                    enabled = !isToday,
+                    modifier = Modifier.testTag("bill_date_next")
+                ) {
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = com.example.ui.util.tx("Ek din baad", "Next day"),
+                        tint = if (isToday) palette.textSecondary.copy(alpha = 0.4f) else palette.textPrimary
+                    )
                 }
             }
+        }
+    }
+
+    if (showDatePicker) {
+        val zone = java.util.TimeZone.getDefault()
+        val initialUtc = billDateMs + zone.getOffset(billDateMs)
+        val todayEndUtc = todayStart + dayMs + zone.getOffset(todayStart)
+        val pickerState = androidx.compose.material3.rememberDatePickerState(
+            initialSelectedDateMillis = initialUtc - (initialUtc % dayMs),
+            selectableDates = object : androidx.compose.material3.SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis < todayEndUtc
+            }
+        )
+        androidx.compose.material3.DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { utcMidnight ->
+                            // keep the bill's time of day, move only the date
+                            val cal = java.util.Calendar.getInstance().apply { timeInMillis = billDateMs }
+                            val picked = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMidnight }
+                            cal.set(picked.get(java.util.Calendar.YEAR), picked.get(java.util.Calendar.MONTH), picked.get(java.util.Calendar.DAY_OF_MONTH))
+                            val chosen = cal.timeInMillis
+                            if (onPickDate != null) onPickDate(chosen)
+                            else onAdjustDateDays(((chosen - billDateMs) / dayMs).toInt())
+                        }
+                        showDatePicker = false
+                    },
+                    modifier = Modifier.testTag("bill_date_confirm")
+                ) { Text(com.example.ui.util.tx("Theek hai", "OK"), fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text(com.example.ui.util.tx("Rehne do", "Cancel")) }
+            }
+        ) {
+            androidx.compose.material3.DatePicker(state = pickerState)
         }
     }
 }
@@ -1316,7 +1355,7 @@ fun ItemLookupBar(
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             matchingProducts.take(8).forEach { prod ->
-                                val lvl = if (isSale) UnitLevel.LEVEL_1 else prod.highestLevel()
+                                val lvl = if (isSale) prod.saleDefaultLevel() else prod.highestLevel()
                                 val rate = if (isSale) prod.effectiveSpForLevel(lvl) else prod.effectiveCpForLevel(lvl)
                                 val inCart = cartPiecesByProduct[prod.id] ?: 0L
                                 val remaining = (prod.stockTotalPieces - inCart).coerceAtLeast(0L)
@@ -1793,8 +1832,10 @@ fun CredBillPaperCard(
                                     maxLines = 1,
                                     modifier = Modifier.weight(0.85f)
                                 )
+                                val shownRate = line.displayRate(isSale)
                                 Text(
-                                    text = if (activeRate > 0.0 && activeRate < 1.0) formatRateChipLabel(activeRate) else formatThermalAmt(activeRate),
+                                    text = (if (shownRate > 0.0 && shownRate < 1.0) formatRateChipLabel(shownRate) else formatThermalAmt(shownRate)) +
+                                        if (line.product.isWeightProduct()) "/kg" else "",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.SemiBold,

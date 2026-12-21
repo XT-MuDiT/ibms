@@ -2,6 +2,18 @@ package com.example.ui.shots
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.AddBox
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.example.data.model.BusinessProfile
 import com.example.data.model.BusinessTransaction
@@ -117,7 +129,7 @@ class BillFlowsTest {
             com.example.ui.hub.HubSection("khata", "Lena-Dena", "", com.example.ui.theme.NeoSun, listOf(
                 t("CUSTOMERS", "Customers", I.Groups, "₹48k"), t("SUPPLIERS", "Suppliers", I.Storefront), t("CASHBOOK", "Galla", I.AccountBalanceWallet), t("ROUTE", "Supplier route", I.CalendarMonth))),
             com.example.ui.hub.HubSection("stock", "Maal", "", com.example.ui.theme.NeoSky, listOf(
-                t("STOCK", "Stock", I.Inventory2, "3 kam"), t("ADD", "Naya product", I.AddBox), t("BULK", "Bulk stock", I.PlaylistAdd)))
+                t("STOCK", "Stock", I.Inventory2, "3 kam"), t("ADD", "Naya product", I.AddBox), t("BULK", "Bulk stock", I.Star)))
         )
     }
 

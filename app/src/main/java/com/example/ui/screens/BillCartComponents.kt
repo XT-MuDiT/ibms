@@ -193,9 +193,9 @@ fun BillStepIndicator(
 ) {
     val palette = LocalIbmsPalette.current
     val steps = listOf(
-        "1. Bill & Party",
-        if (itemCount > 0) "2. Items ($itemCount)" else "2. Items",
-        "3. Payment"
+        tx("1. Bill & Party", "1. Bill & Party"),
+        if (itemCount > 0) tx("2. Maal ($itemCount)", "2. Items ($itemCount)") else tx("2. Maal", "2. Items"),
+        tx("3. Payment", "3. Payment")
     )
     Surface(
         color = palette.card,
@@ -328,7 +328,7 @@ fun CompactPartySelectorCard(
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = selectedParty?.name ?: if (allowWalkIn) "Walk-in Cash Customer" else "Tap to Choose Supplier",
+                            text = selectedParty?.name ?: if (allowWalkIn) tx("Walk-in grahak (nakad)", "Walk-in Cash Customer") else tx("Supplier chunne ke liye dabao", "Tap to Choose Supplier"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = palette.textPrimary,
@@ -342,10 +342,10 @@ fun CompactPartySelectorCard(
                                     if (isNotEmpty()) append(" • ")
                                     append("Route ${RouteDay.fromCode(selectedParty.routeDay).code}")
                                 }
-                                if (isEmpty()) append("Tap to switch party")
+                                if (isEmpty()) append(tx("Party badalne ke liye dabao", "Tap to switch party"))
                             }
-                            allowWalkIn -> "Tap to pick from $partyCount saved customers"
-                            else -> "Required • Search from $partyCount suppliers"
+                            allowWalkIn -> tx("$partyCount customers me se chuno", "Tap to pick from $partyCount saved customers")
+                            else -> tx("Zaroori • $partyCount suppliers me dhundo", "Required • Search from $partyCount suppliers")
                         }
                         Text(
                             text = sub,
@@ -385,13 +385,13 @@ fun CompactPartySelectorCard(
                     when {
                         bal < 0 -> tx("Dena Baaki (Payable): ${formatInr(abs(bal))}", "Payable: ${formatInr(abs(bal))}")
                         bal > 0 -> tx("Advance Diya Hai: ${formatInr(bal)}", "Advance paid: ${formatInr(bal)}")
-                        else -> "Account Clear (₹0)"
+                        else -> tx("Hisaab saaf (₹0)", "Account Clear (₹0)")
                     }
                 } else {
                     when {
                         bal > 0 -> tx("Udhar Baaki (To Receive): ${formatInr(bal)}", "To receive: ${formatInr(bal)}")
-                        bal < 0 -> "Customer Advance: ${formatInr(abs(bal))}"
-                        else -> "Account Clear (₹0)"
+                        bal < 0 -> tx("Customer ka advance: ${formatInr(abs(bal))}", "Customer Advance: ${formatInr(abs(bal))}")
+                        else -> tx("Hisaab saaf (₹0)", "Account Clear (₹0)")
                     }
                 }
                 Surface(
@@ -509,7 +509,7 @@ fun PartyPickerModalDialog(
                                 ) {
                                     Column {
                                         Text(
-                                            text = "Walk-in Cash Customer",
+                                            text = tx("Walk-in grahak (nakad)", "Walk-in Cash Customer"),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = if (selected) NeoOnAccent else palette.textPrimary
@@ -744,7 +744,7 @@ fun QuickAddProductDialog(
                                 selectLevelAndQty(UnitLevel.LEVEL_1, grams)
                             }
                         },
-                        label = { Text("Exact Weight in Kg (e.g. 0.650 / 5.565)") },
+                        label = { Text(tx("Sahi wazan Kg me (jaise 0.650 / 5.565)", "Exact Weight in Kg (e.g. 0.650 / 5.565)")) },
                         placeholder = { Text("0.500 = 500g") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
@@ -765,7 +765,7 @@ fun QuickAddProductDialog(
                             OutlinedTextField(
                                 value = rupeeSellInput,
                                 onValueChange = { rupeeSellInput = filterBillDecimal(it) },
-                                label = { Text("Sell by ₹ (e.g. 30)") },
+                                label = { Text(tx("₹ se becho (jaise 30)", "Sell by ₹ (e.g. 30)")) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("sell_by_rupee_input")
@@ -911,7 +911,7 @@ fun QuickAddProductDialog(
                             "$requestedPieces ${product.unit1Name} total"
                         }
                         Text(
-                            text = if (exceedsStock) "Exceeds Stock ($remainingStockPieces ${product.unit1Name} left)" else qtyPreview,
+                            text = if (exceedsStock) tx("Stock se zyada (sirf $remainingStockPieces ${product.unit1Name} bacha)", "Exceeds Stock ($remainingStockPieces ${product.unit1Name} left)") else qtyPreview,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (exceedsStock) LossCrimson else palette.textSecondary,
@@ -944,7 +944,7 @@ fun QuickAddProductDialog(
                 ),
                 modifier = Modifier.testTag("quick_add_confirm_button")
             ) {
-                Text("Add to Bill", fontWeight = FontWeight.Bold)
+                Text(tx("Bill me jodo", "Add to Bill"), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -1262,13 +1262,13 @@ fun PartyPickerCard(
                     when {
                         bal < 0 -> tx("Dena Baaki (Payable): ${formatInr(abs(bal))}", "Payable: ${formatInr(abs(bal))}")
                         bal > 0 -> tx("Advance Diya Hai: ${formatInr(bal)}", "Advance paid: ${formatInr(bal)}")
-                        else -> "Account Clear (₹0)"
+                        else -> tx("Hisaab saaf (₹0)", "Account Clear (₹0)")
                     }
                 } else {
                     when {
                         bal > 0 -> tx("Udhar Baaki (To Receive): ${formatInr(bal)}", "To receive: ${formatInr(bal)}")
-                        bal < 0 -> "Customer Advance: ${formatInr(abs(bal))}"
-                        else -> "Account Clear (₹0)"
+                        bal < 0 -> tx("Customer ka advance: ${formatInr(abs(bal))}", "Customer Advance: ${formatInr(abs(bal))}")
+                        else -> tx("Hisaab saaf (₹0)", "Account Clear (₹0)")
                     }
                 }
                 Surface(color = badgeBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1355,7 +1355,7 @@ fun ItemLookupBar(
 
             if (query.isBlank()) {
                 Text(
-                    text = "Type #Code, product name, or scan barcode to pick items.",
+                    text = tx("#Code, naam likho ya barcode scan karo.", "Type #Code, product name, or scan barcode to pick items."),
                     style = MaterialTheme.typography.bodySmall,
                     color = InkSecondary
                 )
@@ -1416,7 +1416,7 @@ fun ItemLookupBar(
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
-                                                text = if (canPick) "+ ADD" else "OUT",
+                                                text = if (canPick) tx("+ JODO", "+ ADD") else "OUT",
                                                 style = CredOverlineStyle,
                                                 color = if (canPick) GoldBrightOnDark else LossCrimson,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -2235,7 +2235,7 @@ private fun ThermalLineEditDialog(
                 ) {
                     Icon(Icons.Default.Close, contentDescription = null, tint = LossCrimson, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Remove from Bill", color = LossCrimson, fontWeight = FontWeight.Bold)
+                    Text(tx("Bill se hatao", "Remove from Bill"), color = LossCrimson, fontWeight = FontWeight.Bold)
                 }
             }
         },
@@ -2405,7 +2405,7 @@ fun PaymentSettlementCard(
             ) {
                 Column {
                     Text(
-                        text = "PAYMENT & SETTLEMENT",
+                        text = tx("PAYMENT", "PAYMENT & SETTLEMENT"),
                         style = CredOverlineStyle,
                         color = ChampagneGold
                     )
@@ -2728,7 +2728,7 @@ fun PaymentSettlementCard(
                     OutlinedTextField(
                         value = paidNowText,
                         onValueChange = { onPaidNowChange(filterBillDecimal(it)) },
-                        label = { Text(if (isSale) "Received ₹ (can exceed net)" else "Paid ₹ (can exceed net)") },
+                        label = { Text(if (isSale) tx("Mila ₹ (bill se zyada bhi chalega)", "Received ₹ (can exceed net)") else tx("Diya ₹ (bill se zyada bhi chalega)", "Paid ₹ (can exceed net)")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bill_paid_now_input")

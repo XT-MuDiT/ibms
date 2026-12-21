@@ -324,7 +324,7 @@ fun SalesScreen(
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             scanBannerMessage = "Added +1 ${prod.unitName(targetLvl)} ${prod.name} ($sourceLabel)"
         } else {
-            scanBannerMessage = "Stock limit reached for ${prod.name}"
+            scanBannerMessage = tx("${prod.name} ka stock khatam", "Stock limit reached for ${prod.name}")
         }
     }
 
@@ -363,7 +363,7 @@ fun SalesScreen(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     scanBannerMessage = "Scanner +1 ${match.unitName(targetLvl)} ${match.name}"
                 } else {
-                    scanBannerMessage = "Stock limit reached for ${match.name}"
+                    scanBannerMessage = tx("${match.name} ka stock khatam", "Stock limit reached for ${match.name}")
                 }
                 if (currentStep == 0) currentStep = 1
             } else {
@@ -599,7 +599,7 @@ fun SalesScreen(
         PremiumBillConfirmDialog(
             isSale = true,
             billNumber = billNumber.ifBlank { nextSuggestedNo },
-            partyName = selectedCustomer?.name ?: "Walk-in Cash",
+            partyName = selectedCustomer?.name ?: tx("Walk-in (nakad)", "Walk-in Cash"),
             itemCount = cart.size,
             paymentMode = paymentMode,
             totalAmount = netTotal,
@@ -712,7 +712,7 @@ fun SalesScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Default.Calculate,
-                        contentDescription = "Open Calculator",
+                        contentDescription = tx("Calculator kholo", "Open Calculator"),
                         tint = palette.accentPurple,
                         modifier = Modifier.size(21.dp)
                     )
@@ -827,7 +827,7 @@ fun SalesScreen(
                                 ) {
                                     Icon(Icons.Default.Drafts, contentDescription = "Open Drafts", tint = palette.accentPurple, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Saved Drafts (${drafts.size}) • Resume Bill", fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
+                                    Text(tx("Rakhe hue bill (${drafts.size}) • Wapas kholo", "Saved Drafts (${drafts.size}) • Resume Bill"), fontWeight = FontWeight.ExtraBold, color = palette.accentPurple)
                                 }
                             }
                         }
@@ -842,7 +842,7 @@ fun SalesScreen(
                                 ) {
                                     Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = palette.accentPurple, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("View Today's UPI Collections", fontWeight = FontWeight.Bold, color = palette.accentPurple)
+                                    Text(tx("Aaj ke UPI payment dekho", "View Today's UPI Collections"), fontWeight = FontWeight.Bold, color = palette.accentPurple)
                                 }
                             }
                         }
@@ -861,7 +861,7 @@ fun SalesScreen(
                                     .testTag("sales_next_to_items")
                             ) {
                                 Text(
-                                    text = "Next: Add Items",
+                                    text = tx("Aage: Maal jodo", "Next: Add Items"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold
                                 )
@@ -910,7 +910,7 @@ fun SalesScreen(
                                     ) {
                                         Icon(Icons.Default.Search, contentDescription = null, tint = palette.accentPurple, modifier = Modifier.size(18.dp))
                                         Text(
-                                            text = if (itemQuery.isBlank()) "Search ${products.size} products..." else itemQuery,
+                                            text = if (itemQuery.isBlank()) tx("${products.size} products me dhundo...", "Search ${products.size} products...") else itemQuery,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = if (itemQuery.isBlank()) palette.textSecondary else palette.textPrimary,
                                             fontWeight = if (itemQuery.isBlank()) FontWeight.Medium else FontWeight.Bold,
@@ -964,7 +964,7 @@ fun SalesScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
-                                        text = "Catalog (${matchingProducts.size})",
+                                        text = tx("Maal (${matchingProducts.size})", "Catalog (${matchingProducts.size})"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (step1SubView == 0) NeoOnAccent else palette.textPrimary,
@@ -988,7 +988,7 @@ fun SalesScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
-                                        text = "Bill Cart (${cart.size})",
+                                        text = tx("Bill (${cart.size})", "Bill Cart (${cart.size})"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (step1SubView == 1) NeoOnAccent else if (cart.isNotEmpty()) palette.mintInk else palette.textPrimary,
@@ -1020,7 +1020,7 @@ fun SalesScreen(
                                             OutlinedTextField(
                                                 value = quickCodeInput,
                                                 onValueChange = { quickCodeInput = it },
-                                                placeholder = { Text("Enter #Code or scan machine", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                placeholder = { Text(tx("#Code likho ya scan karo", "Enter #Code or scan machine"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                                 singleLine = true,
                                                 keyboardOptions = KeyboardOptions(
                                                     keyboardType = KeyboardType.Number,
@@ -1104,7 +1104,7 @@ fun SalesScreen(
                                                     color = palette.accentPurple
                                                 )
                                                 TextButton(onClick = { itemQuery = "" }) {
-                                                    Text("Clear Filter", fontWeight = FontWeight.Bold)
+                                                    Text(tx("Filter hatao", "Clear Filter"), fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         }
@@ -1113,7 +1113,7 @@ fun SalesScreen(
                                     if (matchingProducts.isEmpty()) {
                                         item(key = "no_matches") {
                                             Text(
-                                                text = "No matching items for \"$itemQuery\".",
+                                                text = tx("\"$itemQuery\" jaisa koi maal nahi.", "No matching items for \"$itemQuery\"."),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = LossCrimson,
                                                 fontWeight = FontWeight.Medium
@@ -1221,7 +1221,7 @@ fun SalesScreen(
                                                                     ) {
                                                                         Icon(
                                                                             Icons.Default.Tune,
-                                                                            contentDescription = "Choose Unit or Qty",
+                                                                            contentDescription = tx("Unit ya qty chuno", "Choose Unit or Qty"),
                                                                             tint = palette.textPrimary,
                                                                             modifier = Modifier.padding(6.dp).size(14.dp)
                                                                         )
@@ -1248,13 +1248,13 @@ fun SalesScreen(
                                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                                             ) {
                                                 Text(
-                                                    text = "Bill Cart is Empty",
+                                                    text = tx("Bill khaali hai", "Bill Cart is Empty"),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.ExtraBold,
                                                     color = palette.textPrimary
                                                 )
                                                 Text(
-                                                    text = "Switch to Catalog or scan an item to add lines to this invoice.",
+                                                    text = tx("Maal tab se ya scan karke bill me item jodo.", "Switch to Catalog or scan an item to add lines to this invoice."),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = palette.textSecondary
                                                 )
@@ -1263,7 +1263,7 @@ fun SalesScreen(
                                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accentPurple, contentColor = Color.White),
                                                     modifier = Modifier.height(48.dp)
                                                 ) {
-                                                    Text("Browse Catalog", fontWeight = FontWeight.Bold)
+                                                    Text(tx("Maal dekho", "Browse Catalog"), fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         }
@@ -1338,7 +1338,7 @@ fun SalesScreen(
                                                             }
                                                         }
                                                         IconButton(onClick = { onRemoveCartItem(idx) }, modifier = Modifier.size(36.dp)) {
-                                                            Icon(Icons.Default.Close, contentDescription = "Remove", tint = LossCrimson, modifier = Modifier.size(16.dp))
+                                                            Icon(Icons.Default.Close, contentDescription = tx("Hatao", "Remove"), tint = LossCrimson, modifier = Modifier.size(16.dp))
                                                         }
                                                     }
                                                     val otherCartPieces = (cartPiecesByProduct[line.product.id] ?: line.totalPieces) - line.totalPieces
@@ -1488,7 +1488,7 @@ fun SalesScreen(
                                             modifier = Modifier.height(48.dp).testTag("sales_step1_toggle_cart_bar")
                                         ) {
                                             Text(
-                                                if (step1SubView == 0) "View Cart (${cart.size})" else "Catalog",
+                                                if (step1SubView == 0) tx("Bill dekho (${cart.size})", "View Cart (${cart.size})") else tx("Maal", "Catalog"),
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = palette.mintInk
                                             )
@@ -1499,7 +1499,7 @@ fun SalesScreen(
                                             shape = RoundedCornerShape(12.dp),
                                             modifier = Modifier.height(48.dp)
                                         ) {
-                                            Text("Back", fontWeight = FontWeight.Bold)
+                                            Text(tx("Peeche", "Back"), fontWeight = FontWeight.Bold)
                                         }
                                     }
                                     Button(
@@ -1512,7 +1512,7 @@ fun SalesScreen(
                                         shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.height(48.dp).testTag("sales_next_to_payment")
                                     ) {
-                                        Text("Pay", fontWeight = FontWeight.ExtraBold)
+                                        Text(tx("Payment", "Pay"), fontWeight = FontWeight.ExtraBold)
                                         Spacer(Modifier.width(4.dp))
                                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                                     }
@@ -1542,7 +1542,7 @@ fun SalesScreen(
                                             color = palette.textSecondary
                                         )
                                         OutlinedButton(onClick = { currentStep = 1 }) {
-                                            Text("Back to Add Items", fontWeight = FontWeight.Bold)
+                                            Text(tx("Wapas maal jodo", "Back to Add Items"), fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -1604,9 +1604,9 @@ fun SalesScreen(
                                             Icon(Icons.Default.Warning, contentDescription = null, tint = LossCrimson)
                                             Text(
                                                 text = when {
-                                                    hasBelowCostItems && hasOverMrpItems -> "Price Warning: Some items are below Cost Price or above MRP. You can still proceed to save."
-                                                    hasBelowCostItems -> "Loss Warning: One or more items are priced below Cost Price. You can still save if intentional."
-                                                    else -> "Over-MRP Warning: One or more items exceed MRP. You can still save if intentional."
+                                                    hasBelowCostItems && hasOverMrpItems -> tx("Dhyan do: kuch item kharid se sasta ya MRP se mehenga hai. Phir bhi save kar sakte ho.", "Price Warning: Some items are below Cost Price or above MRP. You can still proceed to save.")
+                                                    hasBelowCostItems -> tx("Ghata: kuch item kharid rate se kam me hai. Jaan-boojh ke hai to save karo.", "Loss Warning: One or more items are priced below Cost Price. You can still save if intentional.")
+                                                    else -> tx("MRP se zyada: kuch item MRP se upar hai. Jaan-boojh ke hai to save karo.", "Over-MRP Warning: One or more items exceed MRP. You can still save if intentional.")
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Bold,
@@ -1626,7 +1626,7 @@ fun SalesScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            text = "Insufficient stock for one or more items. Reduce quantity before saving.",
+                                            text = tx("Kuch item ka stock kam hai. Save se pehle qty kam karo.", "Insufficient stock for one or more items. Reduce quantity before saving."),
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
                                             color = LossCrimson,

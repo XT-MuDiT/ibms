@@ -588,7 +588,8 @@ fun EditBillScreen(
         couponAmount: Double,
         couponNote: String
     ) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    usedBillNumbers: Set<String> = emptySet()
 ) {
     val isSale = txn.type == "SALE"
     val relevantParties = remember(parties, isSale) {
@@ -641,6 +642,9 @@ fun EditBillScreen(
 
     var billNumber by remember(txn.id) { mutableStateOf(txn.billNumber) }
     var billDateMs by remember(txn.id) { mutableLongStateOf(txn.effectiveBillDateMs()) }
+    val editNumberTaken = isSale && billNumber.trim().isNotEmpty() &&
+        !billNumber.trim().equals(txn.billNumber.trim(), ignoreCase = true) &&
+        billNumber.trim().lowercase() in usedBillNumbers
     var selectedPartyId by remember(txn.id) { mutableStateOf(txn.partyId.takeIf { it.isNotBlank() }) }
     var paymentMode by remember(txn.id) { mutableStateOf(txn.paymentMode.ifBlank { "CASH" }) }
     var creditDaysText by remember(txn.id) { mutableStateOf(txn.creditDays.takeIf { it > 0 }?.toString() ?: "7") }
@@ -697,9 +701,31 @@ fun EditBillScreen(
         }
     }
 
+    var editQuickAdd by remember { mutableStateOf<Product?>(null) }
+    editQuickAdd?.let { prod ->
+        val inCartNow = editCart.filter { it.product.id == prod.id }.sumOf { it.totalPieces }
+        QuickAddProductDialog(
+            product = prod,
+            isSale = isSale,
+            alreadyInCartPieces = inCartNow,
+            onConfirmAdd = { lvl, qty, customRate ->
+                val idx = editCart.indexOfFirst { it.product.id == prod.id && it.unitLevel == lvl && it.customUnitPrice == customRate }
+                val rateStr = customRate?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
+                if (idx >= 0) {
+                    editCart[idx] = editCart[idx].copy(quantity = editCart[idx].quantity + qty.coerceAtLeast(1L))
+                } else {
+                    editCart.add(CartLineItem(product = prod, unitLevel = lvl, quantity = qty.coerceAtLeast(1L), customUnitPrice = customRate, customRateText = rateStr))
+                }
+                itemQuery = ""
+                editQuickAdd = null
+            },
+            onDismiss = { editQuickAdd = null }
+        )
+    }
+
     fun addProductToEditCart(prod: Product) {
-        val lvl = if (isSale) UnitLevel.LEVEL_1 else prod.highestLevel()
         val inCart = editCart.filter { it.product.id == prod.id }.sumOf { it.totalPieces }
+        val lvl = if (isSale) prod.saleDefaultLevelFitting(prod.stockTotalPieces - inCart) else prod.highestLevel()
         if (isSale && inCart + prod.piecesInLevel(lvl) > prod.stockTotalPieces) return
         val existingIdx = editCart.indexOfFirst { it.product.id == prod.id && it.unitLevel == lvl }
         if (existingIdx >= 0) {
@@ -771,7 +797,10 @@ fun EditBillScreen(
                     billNumber = billNumber,
                     onBillNumberChange = { billNumber = it },
                     billDateMs = billDateMs,
-                    onAdjustDateDays = { delta -> billDateMs += delta * 24L * 60 * 60 * 1000L }
+                    onAdjustDateDays = { delta -> billDateMs = (billDateMs + delta * 24L * 60 * 60 * 1000L).coerceAtMost(System.currentTimeMillis()) },
+                    billNumberError = if (editNumberTaken) com.example.ui.util.tx("Ye bill number pehle se hai", "This bill number is already used") else null,
+                    onUseSuggestedNumber = if (editNumberTaken) ({ billNumber = txn.billNumber }) else null,
+                    onPickDate = { picked -> billDateMs = picked.coerceAtMost(System.currentTimeMillis()) }
                 )
             }
 
@@ -799,7 +828,7 @@ fun EditBillScreen(
                     showCreateItemButton = false,
                     onCreateNewItem = {},
                     onScanBarcode = { showScanner = true },
-                    onPickProduct = { addProductToEditCart(it) }
+                    onPickProduct = { editQuickAdd = it }
                 )
             }
 
@@ -878,8 +907,12 @@ fun EditBillScreen(
                         onNoteChange = { noteText = it },
                         billDateMs = billDateMs,
                         isSaving = isSaving,
-                        canSubmit = editCart.isNotEmpty() && !needsParty && !hasOverStockError,
-                        submitLabel = if (hasOverStockError) "Stock Limit Exceeded" else "Save Changes to Bill",
+                        canSubmit = editCart.isNotEmpty() && !needsParty && !hasOverStockError && !editNumberTaken,
+                        submitLabel = when {
+                            hasOverStockError -> com.example.ui.util.tx("Stock kam hai", "Stock limit exceeded")
+                            editNumberTaken -> com.example.ui.util.tx("Bill number badlo", "Change bill number")
+                            else -> com.example.ui.util.tx("Badlav save karo", "Save changes to bill")
+                        },
                         onSubmit = { showConfirm = true },
                         couponAmountText = couponAmountText,
                         onCouponAmountChange = { couponAmountText = it },

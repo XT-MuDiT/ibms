@@ -159,6 +159,8 @@ import com.example.ui.celebrate.NeoSaleDoneScreen
 import com.example.ui.hub.PrinterSetupDialog
 import com.example.ui.util.NetPrinter
 import com.example.ui.util.ReceiptPainter
+import com.example.ui.util.tx
+import android.widget.Toast
 import com.example.ui.components.GlobalQuickSearchOverlay
 import com.example.ui.components.MainTab
 import com.example.ui.components.PermissionRecoveryDialog
@@ -906,6 +908,9 @@ private fun MainWorkspaceScreen(
     var showShortcutEditor by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showPrinterSetup by remember { mutableStateOf(false) }
+    var printPreviewTxn by remember { mutableStateOf<BusinessTransaction?>(null) }
+    var fullReportPartyId by remember { mutableStateOf<String?>(null) }
+    var printBusy by remember { mutableStateOf(false) }
     val printerAddress by viewModel.printerAddress.collectAsStateWithLifecycle()
     val printerPaperMm by viewModel.printerPaperMm.collectAsStateWithLifecycle()
     val roleLabel = if (isBoss) "MALIK" else (activeStaff?.role?.ifBlank { null } ?: "STAFF")
@@ -1476,7 +1481,11 @@ private fun MainWorkspaceScreen(
                             onSetCategories = { viewModel.setPartyCategories(it) },
                             onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("SUPPLIER")) },
                             onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
-                            onBack = popSubRoute
+                            onBack = popSubRoute,
+                            onRecordEntry = { p, eType, amt, note, dateMs ->
+                                viewModel.recordKhataEntry(party = p, entryType = eType, amount = amt, note = note, alsoLogCashbook = true, entryDateMs = dateMs) {}
+                                Toast.makeText(context, (if (eType.startsWith("PAYMENT")) tx("Jama likh liya ✓ ", "Payment saved ✓ ") else tx("Udhar likh liya ✓ ", "Credit saved ✓ ")) + com.example.ui.util.formatInr(amt), Toast.LENGTH_SHORT).show()
+                            }
                         )
                     }
                 }
@@ -1499,7 +1508,11 @@ private fun MainWorkspaceScreen(
                             onSetCategories = { viewModel.setPartyCategories(it) },
                             onOpenAddParty = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) },
                             onOpenPartyDetail = { party -> subRouteStack.add(SubRoute.PartyDetail(party.id)) },
-                            onBack = popSubRoute
+                            onBack = popSubRoute,
+                            onRecordEntry = { p, eType, amt, note, dateMs ->
+                                viewModel.recordKhataEntry(party = p, entryType = eType, amount = amt, note = note, alsoLogCashbook = true, entryDateMs = dateMs) {}
+                                Toast.makeText(context, (if (eType.startsWith("PAYMENT")) tx("Jama likh liya ✓ ", "Payment saved ✓ ") else tx("Udhar likh liya ✓ ", "Credit saved ✓ ")) + com.example.ui.util.formatInr(amt), Toast.LENGTH_SHORT).show()
+                            }
                         )
                     }
                 }
@@ -1698,6 +1711,48 @@ private fun MainWorkspaceScreen(
                         val sameTypeParties = remember(parties, party.partyType) {
                             parties.filter { it.partyType == party.partyType }.sortedBy { it.name.lowercase() }
                         }
+                        val recordEntry: (String, Double, String, Long) -> Unit = { eType, amt, note, dateMs ->
+                            viewModel.recordKhataEntry(
+                                party = party,
+                                entryType = eType,
+                                amount = amt,
+                                note = note,
+                                alsoLogCashbook = true,
+                                entryDateMs = dateMs
+                            ) {}
+                            Toast.makeText(
+                                context,
+                                when (eType) {
+                                    "PAYMENT_RECEIVED" -> tx("Jama ho gaya ✓ ", "Payment saved ✓ ")
+                                    "PAYMENT_PAID" -> tx("Paisa diya likh liya ✓ ", "Payment saved ✓ ")
+                                    else -> tx("Udhar likh liya ✓ ", "Credit saved ✓ ")
+                                } + com.example.ui.util.formatInr(amt),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        if (fullReportPartyId != party.id) {
+                            com.example.ui.screens.NeoPartyLedgerScreen(
+                                language = language,
+                                party = party,
+                                profile = profile,
+                                partyTransactions = transactions.filter { it.partyId == party.id },
+                                partyEntries = khataEntries.filter { it.partyId == party.id },
+                                onOpenBillDetail = { txnId -> subRouteStack.add(SubRoute.InvoiceDetail(txnId)) },
+                                onRecordEntry = recordEntry,
+                                onNewBill = {
+                                    if (party.partyType == "SUPPLIER") {
+                                        selectedPurchaseSupplierId = party.id
+                                        subRouteStack.add(SubRoute.PurchaseBill)
+                                    } else {
+                                        selectedSaleCustomerId = party.id
+                                        subRouteStack.add(SubRoute.SalesBill)
+                                    }
+                                },
+                                onEditParty = { subRouteStack.add(SubRoute.AddParty(party.partyType, partyId = party.id)) },
+                                onOpenFullReport = { fullReportPartyId = party.id },
+                                onBack = popSubRoute
+                            )
+                        } else
                         PartyDetailScreen(
                             strings = strings,
                             language = language,
@@ -1726,7 +1781,7 @@ private fun MainWorkspaceScreen(
                             onEditParty = { editing ->
                                 subRouteStack.add(SubRoute.AddParty(editing.partyType, partyId = editing.id))
                             },
-                            onBack = popSubRoute
+                            onBack = { fullReportPartyId = null }
                         )
                     }
                 }
@@ -1767,7 +1822,8 @@ private fun MainWorkspaceScreen(
                             onOpenEditBill = { t -> subRouteStack.add(SubRoute.EditBill(t.id)) },
                             onBack = popSubRoute,
                             partyTransactions = if (txn.partyId.isBlank()) listOf(txn) else transactions.filter { it.partyId == txn.partyId },
-                            partyEntries = if (txn.partyId.isBlank()) emptyList() else khataEntries.filter { it.partyId == txn.partyId }
+                            partyEntries = if (txn.partyId.isBlank()) emptyList() else khataEntries.filter { it.partyId == txn.partyId },
+                            onPrint = { t -> printPreviewTxn = t }
                         )
                     }
                 }
@@ -1815,7 +1871,10 @@ private fun MainWorkspaceScreen(
                                     popSubRoute()
                                 }
                             },
-                            onBack = popSubRoute
+                            onBack = popSubRoute,
+                            usedBillNumbers = remember(transactions, txn.id) {
+                                transactions.asSequence().filter { it.type == txn.type && it.id != txn.id }.map { it.billNumber.trim().lowercase() }.toSet()
+                            }
                         )
                     }
                 }
@@ -2374,26 +2433,7 @@ private fun MainWorkspaceScreen(
                         scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "PDF share failed") }
                     }
                 },
-                onPrint = { txn ->
-                    if (printerAddress.isNotBlank()) {
-                        scope.launch {
-                            val bmp = ReceiptPainter.saleReceipt(txn, profile, doneParty, donePartyTxns, donePartyEntries, printerPaperMm)
-                            NetPrinter.printBitmap(printerAddress, bmp)
-                                .onSuccess { snackbarHostState.showSnackbar("Printer pe bhej diya ✓") }
-                                .onFailure { err -> snackbarHostState.showSnackbar(err.localizedMessage ?: "Print nahi hua") }
-                        }
-                    } else {
-                        InvoicePdfGenerator.printThermalBillPdf(
-                            context = context,
-                            txn = txn,
-                            profile = profile,
-                            party = doneParty,
-                            language = language
-                        ).onFailure { err ->
-                            scope.launch { snackbarHostState.showSnackbar(err.localizedMessage ?: "Print failed") }
-                        }
-                    }
-                },
+                onPrint = { txn -> printPreviewTxn = txn },
                 onOpenInvoice = { txn ->
                     completedSaleTxnId = null
                     fallbackCompletedSaleTxn = null
@@ -2407,6 +2447,62 @@ private fun MainWorkspaceScreen(
                     fallbackCompletedSaleTxn = null
                     selectedSaleCustomerId = null
                 }
+            )
+        }
+
+        // Print → first show the slip as the thermal printer will draw it
+        printPreviewTxn?.let { pTxn ->
+            val pParty = parties.firstOrNull { it.id == pTxn.partyId }
+            val pTxns = if (pParty == null) listOf(pTxn) else transactions.filter { it.partyId == pParty.id }.let { list ->
+                if (list.any { it.id == pTxn.id }) list else list + pTxn
+            }
+            val pEntries = if (pParty == null) emptyList() else khataEntries.filter { it.partyId == pParty.id }
+            com.example.ui.celebrate.ReceiptPreviewDialog(
+                txn = pTxn,
+                profile = profile,
+                party = pParty,
+                partyTransactions = pTxns,
+                partyEntries = pEntries,
+                savedPaperMm = printerPaperMm,
+                printerAddress = printerAddress,
+                isPrinting = printBusy,
+                onPrintWifi = { bmp, _ ->
+                    printBusy = true
+                    scope.launch {
+                        NetPrinter.printBitmap(printerAddress, bmp)
+                            .onSuccess {
+                                printPreviewTxn = null
+                                snackbarHostState.showSnackbar(tx("Printer pe bhej diya ✓", "Sent to printer ✓"))
+                            }
+                            .onFailure { err -> Toast.makeText(context, err.localizedMessage ?: tx("Print nahi hua", "Print failed"), Toast.LENGTH_LONG).show() }
+                        printBusy = false
+                    }
+                },
+                onPrintPhone = {
+                    InvoicePdfGenerator.printThermalBillPdf(
+                        context = context,
+                        txn = pTxn,
+                        profile = profile,
+                        party = pParty,
+                        language = language
+                    ).onFailure { err ->
+                        Toast.makeText(context, err.localizedMessage ?: tx("Print nahi hua", "Print failed"), Toast.LENGTH_LONG).show()
+                    }
+                },
+                onShare = {
+                    InvoicePdfGenerator.createAndShareThermalBillPdf(
+                        context = context,
+                        txn = pTxn,
+                        profile = profile,
+                        party = pParty,
+                        language = language,
+                        directWhatsAppPhone = pParty?.phone
+                    ).onFailure { err ->
+                        Toast.makeText(context, err.localizedMessage ?: tx("Share nahi hua", "Share failed"), Toast.LENGTH_LONG).show()
+                    }
+                },
+                onSetupPrinter = { printPreviewTxn = null; showPrinterSetup = true },
+                onDismiss = { printPreviewTxn = null }
             )
         }
 

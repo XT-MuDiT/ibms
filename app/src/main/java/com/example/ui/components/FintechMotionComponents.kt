@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -1175,6 +1176,14 @@ fun KeyboardSafeProductPickerOverlay(
                                     }
                                 }
                             }
+                            var showPickerCalc by remember { mutableStateOf(false) }
+                            IconButton(
+                                onClick = { showPickerCalc = true },
+                                modifier = Modifier.testTag("picker_calculator_btn")
+                            ) {
+                                Icon(Icons.Default.Calculate, contentDescription = com.example.ui.util.tx("Calculator", "Calculator"), tint = palette.textPrimary)
+                            }
+                            QuickCalculatorModal(visible = showPickerCalc, onDismiss = { showPickerCalc = false })
                             IconButton(
                                 onClick = onDismiss,
                                 modifier = Modifier.testTag("picker_close_btn")

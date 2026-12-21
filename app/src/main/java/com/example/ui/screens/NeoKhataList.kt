@@ -52,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -171,11 +173,14 @@ fun NeoKhataListScreen(
     onSetCategories: (List<String>) -> Unit,
     onOpenAddParty: () -> Unit,
     onOpenPartyDetail: (KhataParty) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onRecordEntry: ((party: KhataParty, entryType: String, amount: Double, note: String, dateMs: Long) -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    var jamaFor by remember { mutableStateOf<Pair<KhataParty, String>?>(null) }
+    val payType = if (isSupplierBook) "PAYMENT_PAID" else "PAYMENT_RECEIVED"
     val wantedType = if (isSupplierBook) "SUPPLIER" else "CUSTOMER"
     val parties = ((partiesState as? UiState.Success)?.data ?: emptyList()).filter { it.partyType == wantedType }
     var search by remember { mutableStateOf("") }
@@ -416,7 +421,8 @@ fun NeoKhataListScreen(
                             onLongClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 sheetParty = row.party
-                            }
+                            },
+                            onQuickJama = if (onRecordEntry != null && row.owed > 0.5) ({ jamaFor = row.party to payType }) else null
                         )
                     }
                 }
@@ -484,6 +490,18 @@ fun NeoKhataListScreen(
                         }
                         NeoChip(label = "+ Naya", selected = false, onClick = { showNewCategory = true })
                     }
+                    if (onRecordEntry != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SheetAction(
+                                if (isSupplierBook) com.example.ui.util.tx("Paisa diya", "Paid") else com.example.ui.util.tx("Paisa mila", "Got paid"),
+                                Icons.Default.ArrowDownward, NeoMint, Modifier.weight(1f)
+                            ) { sheetParty = null; jamaFor = party to payType }
+                            SheetAction(
+                                if (isSupplierBook) com.example.ui.util.tx("Udhar liya", "Took credit") else com.example.ui.util.tx("Udhar diya", "Gave credit"),
+                                Icons.Default.ArrowUpward, NeoCoral, Modifier.weight(1f)
+                            ) { sheetParty = null; jamaFor = party to (if (isSupplierBook) "CREDIT_TAKEN" else "UDHAR_GIVEN") }
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (party.phone.isNotBlank()) {
                             SheetAction("Call", Icons.Default.Call, NeoSky, Modifier.weight(1f)) {
@@ -515,6 +533,23 @@ fun NeoKhataListScreen(
             dismissButton = {
                 TextButton(onClick = { sheetParty = null }) { Text("Band", color = palette.textSecondary) }
             }
+        )
+    }
+
+    jamaFor?.let { (jp, jType) ->
+        val jPos = remember(jp, transactions, khataEntries) {
+            com.example.ui.util.KhataLedger.position(jp, transactions.filter { it.partyId == jp.id }, khataEntries.filter { it.partyId == jp.id })
+        }
+        QuickJamaDialog(
+            party = jp,
+            entryType = jType,
+            owedNow = jPos.owedNow,
+            oldestOpen = jPos.openItems.firstOrNull()?.remaining,
+            onSave = { amt, note, date ->
+                onRecordEntry?.invoke(jp, jType, amt, note, date)
+                jamaFor = null
+            },
+            onDismiss = { jamaFor = null }
         )
     }
 
@@ -629,7 +664,8 @@ private fun KhataChatRow(
     isSupplierBook: Boolean,
     categories: List<String>,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    onQuickJama: (() -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
     val p = row.party
@@ -730,6 +766,21 @@ private fun KhataChatRow(
                         maxLines = 1
                     )
                 }
+            }
+            if (onQuickJama != null) {
+                Text(
+                    if (isSupplierBook) com.example.ui.util.tx("Diya", "Pay") else com.example.ui.util.tx("Jama", "Got"),
+                    color = neoInk(NeoMint),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .border(1.dp, NeoMint.copy(alpha = 0.6f), RoundedCornerShape(50))
+                        .background(NeoMint.copy(alpha = 0.10f))
+                        .neoPressable(scaleTo = 0.9f, onClick = onQuickJama)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .testTag("khata_quick_jama_${p.id}")
+                )
             }
         }
         HorizontalDivider(color = palette.border.copy(alpha = 0.6f), modifier = Modifier.padding(start = 78.dp, end = 16.dp))

@@ -64,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -1461,7 +1462,8 @@ fun InvoiceDetailScreen(
     onOpenEditBill: ((BusinessTransaction) -> Unit)? = null,
     onBack: () -> Unit,
     partyTransactions: List<BusinessTransaction> = emptyList(),
-    partyEntries: List<KhataEntry> = emptyList()
+    partyEntries: List<KhataEntry> = emptyList(),
+    onPrint: ((BusinessTransaction) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val lines = remember(txn) { txn.parseLineItems() }
@@ -1469,8 +1471,15 @@ fun InvoiceDetailScreen(
 
     SubScreenScaffold(
         title = txn.billNumber.ifBlank { "Invoice" },
-        subtitle = if (txn.type == "SALE") "Sale Tax Invoice" else "Purchase Voucher",
-        onBack = onBack
+        subtitle = if (txn.type == "SALE") com.example.ui.util.tx("Bikri bill", "Sale invoice") else com.example.ui.util.tx("Kharid bill", "Purchase voucher"),
+        onBack = onBack,
+        actions = {
+            if (onPrint != null && txn.type == "SALE") {
+                IconButton(onClick = { onPrint(txn) }, modifier = Modifier.testTag("invoice_print_btn")) {
+                    Icon(Icons.Default.Print, contentDescription = com.example.ui.util.tx("Print", "Print"), tint = LocalIbmsPalette.current.textPrimary)
+                }
+            }
+        }
     ) { innerModifier ->
         LazyColumn(
             modifier = innerModifier

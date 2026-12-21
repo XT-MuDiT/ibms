@@ -71,6 +71,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ui.util.tx
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -643,21 +645,35 @@ fun QuickAddProductDialog(
         customRateText = formatExactBillRateInput(rateAtLvl)
     }
 
+    var showRateCalc by remember(product) { mutableStateOf(false) }
+    com.example.ui.components.QuickCalculatorModal(
+        visible = showRateCalc,
+        initialValue = customRateText,
+        onApplyResult = { res -> customRateText = formatExactBillRateInput(res) },
+        onDismiss = { showRateCalc = false }
+    )
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.card,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = if (product.itemCode > 0) "#${product.itemCode} • ${product.name}" else product.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = palette.textPrimary,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                    IconButton(onClick = { showRateCalc = true }, modifier = Modifier.size(40.dp).testTag("quick_add_calculator")) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Calculate, contentDescription = tx("Calculator", "Calculator"), tint = palette.textPrimary)
+                    }
+                }
                 Text(
-                    text = "Available Stock: ${product.formattedStockSummary(improvizedMode)}${if (isSale && alreadyInCartPieces > 0) " (In bill: $alreadyInCartPieces ${product.unit1Name})" else ""}",
+                    text = tx("Stock: ", "Stock: ") + product.formattedStockSummary(improvizedMode) + (if (isSale && alreadyInCartPieces > 0) tx(" (bill me: $alreadyInCartPieces ${product.unit1Name})", " (in bill: $alreadyInCartPieces ${product.unit1Name})") else ""),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary
                 )

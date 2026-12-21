@@ -105,7 +105,7 @@ private class LedgerWords(val supplier: Boolean) {
     val heroOwed get() = if (supplier) tx("AAPKO DENA HAI", "YOU HAVE TO PAY") else tx("AAPKO LENA HAI", "YOU WILL GET")
     val heroAdvance get() = if (supplier) tx("ADVANCE DIYA HUA", "PAID IN ADVANCE") else tx("ADVANCE JAMA HAI", "ADVANCE WITH YOU")
     val heroClear get() = tx("HISAAB SAAF", "ALL SETTLED")
-    val payIn get() = if (supplier) tx("Paisa diya", "Paid") else tx("Paisa mila", "Got payment")
+    val payIn get() = if (supplier) tx("Paisa diya", "Paid") else tx("Paisa mila", "Received")
     val payInLong get() = if (supplier) tx("Paisa diya (jama)", "Payment made") else tx("Paisa mila (jama)", "Payment received")
     val credit get() = if (supplier) tx("Udhar liya", "Took credit") else tx("Udhar diya", "Gave credit")
     val payType get() = if (supplier) "PAYMENT_PAID" else "PAYMENT_RECEIVED"

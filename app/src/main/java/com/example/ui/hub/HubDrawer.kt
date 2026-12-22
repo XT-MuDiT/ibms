@@ -150,7 +150,7 @@ fun HubDrawerContent(
                         Modifier
                             .size(56.dp)
                             .clip(RoundedCornerShape(19.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFFFFD875), Color(0xFFFFB01F)))),
+                            .background(Brush.linearGradient(listOf(Color(0xFFC4D6B9), Color(0xFFD9A54A)))),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(shopInitials, color = NeoOnSun, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)

@@ -478,7 +478,7 @@ fun ProductReviewContent(
                 Modifier
                     .weight(1.4f)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun)))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun)))
                     .neoPressable(scaleTo = 0.95f, onClick = onConfirm)
                     .padding(vertical = 15.dp)
                     .testTag("confirm_premium_save_product"),

@@ -88,7 +88,7 @@ fun NeoEmptyArt(@DrawableRes icon: Int, modifier: Modifier = Modifier, size: Dp 
                     .size(card)
                     .offset(y = size * 0.03f)
                     .clip(corner)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun)))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun)))
                     .border(1.dp, Color.White.copy(alpha = 0.45f), corner),
                 contentAlignment = Alignment.Center
             ) {

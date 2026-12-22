@@ -125,7 +125,7 @@ fun NeoSectionHeader(
 }
 
 private val avatarPalettes = listOf(
-    Color(0xFF9CB894) to Color(0xFFFF8A3D),
+    Color(0xFF9CB894) to Color(0xFFE08A74),
     Color(0xFF7DBE8F) to Color(0xFF19A7CE),
     Color(0xFFA8A0CF) to Color(0xFF6C63FF),
     Color(0xFFD98FA0) to Color(0xFFE08A74),

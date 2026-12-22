@@ -549,7 +549,7 @@ private fun HubTopBar(
                         .size(46.dp)
                         .shadow(6.dp, RoundedCornerShape(16.dp), clip = false, ambientColor = NeoSun.copy(alpha = 0.4f), spotColor = NeoSun.copy(alpha = 0.5f))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFFFD875), Color(0xFFFFB01F)))),
+                        .background(Brush.linearGradient(listOf(Color(0xFFC4D6B9), Color(0xFFD9A54A)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(shopInitials, color = NeoOnSun, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
@@ -699,7 +699,7 @@ private fun MoneyCard(
         Column(Modifier.padding(16.dp)) {
             Box(Modifier.fillMaxWidth()) {
                 Box(Modifier.align(Alignment.TopEnd)) { art() }
-                Column(Modifier.padding(top = 46.dp)) {
+                Column(Modifier.padding(top = 60.dp)) {
                     Text(overline.uppercase(), color = palette.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, maxLines = 1)
                     Spacer(Modifier.height(4.dp))
                     Text(amount, style = NeoAmountLarge, color = amountColor, maxLines = 1)

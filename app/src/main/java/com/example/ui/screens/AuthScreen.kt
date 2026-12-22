@@ -1125,7 +1125,7 @@ private fun PortalModeTile(
             .height(52.dp)
             .clip(shape)
             .background(
-                if (selected) Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun))
+                if (selected) Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun))
                 else Brush.verticalGradient(listOf(palette.card, palette.cardMuted))
             )
             .border(1.dp, if (selected) NeoSun.copy(alpha = 0.7f) else palette.border, shape)

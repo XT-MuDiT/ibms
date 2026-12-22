@@ -273,7 +273,7 @@ fun DashboardScreen(
                                             Icon(
                                                 Icons.Default.PictureAsPdf,
                                                 contentDescription = "Export PDF",
-                                                tint = Color(0xFFF0B44A),
+                                                tint = Color(0xFF8FAE88),
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
@@ -346,7 +346,7 @@ fun DashboardScreen(
                                     HeroMetricTile(
                                         label = "PROFIT (${String.format("%.0f", profitMarginPct)}%)",
                                         value = formatCompactInr(summary.netProfit),
-                                        accent = Color(0xFFF0B44A),
+                                        accent = Color(0xFF8FAE88),
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -381,7 +381,7 @@ fun DashboardScreen(
                                                 .clip(RoundedCornerShape(999.dp))
                                                 .background(
                                                     Brush.horizontalGradient(
-                                                        listOf(Color(0xFF2AD39B), Color(0xFFF0B44A))
+                                                        listOf(Color(0xFF2AD39B), Color(0xFF8FAE88))
                                                     )
                                                 )
                                         )

@@ -227,7 +227,7 @@ fun ArtShop(size: Dp = 96.dp, modifier: Modifier = Modifier) = ArtCanvas(size, m
             moveTo(x0, y0); lineTo(x0 + w * 0.36f / stripes, y0 + w * 0.18f / stripes)
             lineTo(x0 + w * 0.36f / stripes, y0 + w * 0.18f / stripes + w * 0.08f); lineTo(x0, y0 + w * 0.08f); close()
         }
-        drawPath(p, if (i % 2 == 0) ArtColors.sageMid else ArtColors.ivory)
+        drawPath(p, if (i % 2 == 0) ArtColors.sageMid else ArtColors.clay)
     }
     // door
     val door = Path().apply {

@@ -190,7 +190,7 @@ private fun BigButton(
         modifier
             .height(54.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(if (primary) Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun)) else Brush.verticalGradient(listOf(palette.cardMuted, palette.cardMuted)))
+            .background(if (primary) Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun)) else Brush.verticalGradient(listOf(palette.cardMuted, palette.cardMuted)))
             .border(1.dp, if (primary) Color.White.copy(alpha = 0.35f) else palette.border, RoundedCornerShape(18.dp))
             .neoPressable(scaleTo = 0.95f, onClick = onClick)
             .padding(horizontal = 16.dp)

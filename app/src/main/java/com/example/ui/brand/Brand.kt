@@ -57,8 +57,8 @@ import com.example.ui.theme.NovaDisplayFamily
 import kotlinx.coroutines.delay
 
 /** Brand colours of the IBMS mark: a sun tile with a dark "check + rising arrow" and a coin. */
-val BrandTileStart = Color(0xFFFFD875)
-val BrandTileEnd = Color(0xFFFFB01F)
+val BrandTileStart = Color(0xFFC4D6B9)
+val BrandTileEnd = Color(0xFFD9A54A)
 val BrandInk = Color(0xFF17130A)
 
 const val BRAND_NAME = "IBMS"

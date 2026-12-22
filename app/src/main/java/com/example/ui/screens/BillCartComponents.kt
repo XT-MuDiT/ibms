@@ -197,61 +197,62 @@ fun BillStepIndicator(
         if (itemCount > 0) tx("2. Maal ($itemCount)", "2. Items ($itemCount)") else tx("2. Maal", "2. Items"),
         tx("3. Payment", "3. Payment")
     )
-    Surface(
-        color = palette.card,
-        border = BorderStroke(1.dp, palette.border),
-        shape = RoundedCornerShape(14.dp),
-        modifier = modifier.fillMaxWidth()
+    // Three numbered stops joined by a thin line: the current one is a solid ink disc,
+    // finished ones turn sage with a tick, the rest stay as quiet rings.
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            steps.forEachIndexed { idx, label ->
-                val isSelected = currentStep == idx
-                val isCompleted = idx < currentStep
-                Surface(
-                    onClick = { onSelectStep(idx) },
-                    color = when {
-                        isSelected -> palette.accentPurple
-                        isCompleted -> AuroraEmerald.copy(alpha = 0.16f)
-                        else -> palette.cardMuted
-                    },
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("bill_step_tab_$idx")
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 9.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+        steps.forEachIndexed { idx, label ->
+            val isSelected = currentStep == idx
+            val isCompleted = idx < currentStep
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onSelectStep(idx) }
+                    .padding(vertical = 4.dp)
+                    .testTag("bill_step_tab_$idx"),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).height(1.5.dp).background(if (idx == 0) Color.Transparent else if (idx <= currentStep) palette.textPrimary else palette.border))
+                    Box(
+                        Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    isSelected -> palette.textPrimary
+                                    isCompleted -> com.example.ui.theme.NeoSun
+                                    else -> Color.Transparent
+                                }
+                            )
+                            .border(1.5.dp, if (isSelected || isCompleted) Color.Transparent else palette.border, CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
                         if (isCompleted) {
-                            Icon(
-                                Icons.Default.Check,
-                                contentDescription = null,
-                                tint = palette.accentEmerald,
-                                modifier = Modifier.size(13.dp)
+                            Icon(Icons.Default.Check, contentDescription = null, tint = com.example.ui.theme.NeoOnSun, modifier = Modifier.size(15.dp))
+                        } else {
+                            Text(
+                                "${idx + 1}",
+                                color = if (isSelected) palette.canvas else palette.textSecondary,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp
                             )
-                            Spacer(Modifier.width(3.dp))
                         }
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
-                            color = when {
-                                isSelected -> NeoOnAccent
-                                isCompleted -> palette.accentEmerald
-                                else -> palette.textSecondary
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
+                    Box(Modifier.weight(1f).height(1.5.dp).background(if (idx == steps.lastIndex) Color.Transparent else if (idx < currentStep) palette.textPrimary else palette.border))
                 }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = label.substringAfter(". "),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    color = if (isSelected) palette.textPrimary else palette.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

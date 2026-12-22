@@ -500,7 +500,7 @@ fun FinanceVaultScreen(
                         } else {
                             listOf(Color(0xFF101923), Color(0xFF132925), Color(0xFF161E29))
                         }
-                        val accent = if (isCredit) Color(0xFFF0B44A) else Color(0xFF2AD39B)
+                        val accent = if (isCredit) Color(0xFF8FAE88) else Color(0xFF2AD39B)
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             // Metallic Obsidian Virtual Card
@@ -598,7 +598,7 @@ fun FinanceVaultScreen(
                                                 Text(
                                                     text = if (secretsUnlocked) card.branchOrCvv.ifBlank { "—" } else "•••",
                                                     style = CredMonoMediumStyle,
-                                                    color = if (secretsUnlocked) Color(0xFFF0B44A) else Color(0xFF9FB0C4),
+                                                    color = if (secretsUnlocked) Color(0xFF8FAE88) else Color(0xFF9FB0C4),
                                                     fontWeight = FontWeight.ExtraBold
                                                 )
                                             }

@@ -49,7 +49,7 @@ data class IbmsPalette(
     val accentRose: Color,     // Coral Alert
     val accentCyan: Color,     // Ice Cyan
     val mintInk: Color = Color(0xFF059669),
-    val goldAccent: Color = Color(0xFFF59E0B),
+    val goldAccent: Color = Color(0xFFC9A25A),
     val gradientStart: Color = Color(0x1E60A5FA),
     val gradientEnd: Color = Color(0x1C8B5CF6)
 )

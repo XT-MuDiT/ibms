@@ -105,7 +105,7 @@ fun HubFab(
             .clip(RoundedCornerShape(99.dp))
             .background(
                 if (open) Brush.linearGradient(listOf(Color(0xFF26262C), Color(0xFF141414)))
-                else Brush.linearGradient(listOf(Color(0xFFFFD875), Color(0xFFFFB01F)))
+                else Brush.linearGradient(listOf(Color(0xFFC4D6B9), Color(0xFFD9A54A)))
             )
             .neoPressable(scaleTo = 0.92f, onClick = onClick)
             .testTag("hub_fab"),

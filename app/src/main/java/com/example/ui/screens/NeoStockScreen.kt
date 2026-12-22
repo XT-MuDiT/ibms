@@ -353,12 +353,12 @@ fun NeoStockScreen(
                                         )
                                     }
                                     Text(
-                                        "Restock list",
+                                        tx("Order list", "Restock list"),
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = if (isIbmsDarkTheme) NeoOnSun else Color.White,
+                                        color = palette.canvas,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(50))
-                                            .background(if (isIbmsDarkTheme) Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun)) else Brush.verticalGradient(listOf(NeoSunInk, NeoSunInk)))
+                                            .background(palette.textPrimary)
                                             .neoPressable(scaleTo = 0.94f) { shareRestockList(context, lowItems) }
                                             .padding(horizontal = 14.dp, vertical = 9.dp)
                                             .testTag("stock_share_restock")
@@ -423,20 +423,20 @@ fun NeoStockScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(painterResource(R.drawable.ic_nova_list), null, tint = sunText, modifier = Modifier.size(18.dp))
-                Text("Bulk add", style = MaterialTheme.typography.labelLarge, color = palette.textPrimary, fontWeight = FontWeight.ExtraBold)
+                Text(tx("Bulk add", "Bulk add"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary, fontWeight = FontWeight.ExtraBold)
             }
             Box(
                 modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFD66B), NeoSun)))
+                    .background(palette.textPrimary)
                     .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
                     .neoPressable(scaleTo = 0.9f, onClick = onOpenAddProduct)
                     .testTag("stock_add_product_fab")
                     .semantics { contentDescription = "Add Product" },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.ic_nova_plus), null, tint = NeoOnSun, modifier = Modifier.size(26.dp))
+                Icon(painterResource(R.drawable.ic_nova_plus), null, tint = palette.canvas, modifier = Modifier.size(26.dp))
             }
         }
     }

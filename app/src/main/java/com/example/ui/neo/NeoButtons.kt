@@ -166,7 +166,10 @@ fun Button(
     content: @Composable RowScope.() -> Unit
 ) {
     val rawFace = if (enabled) colors.containerColor else colors.disabledContainerColor
-    val isPrimary = rawFace == NeoSun || rawFace == NeoSunInk
+    val pal = LocalIbmsPalette.current
+    // Every "go ahead" colour (old sun, sage, emerald, indigo) becomes the one primary key.
+    val isPrimary = rawFace == NeoSun || rawFace == NeoSunInk || rawFace == pal.accentPurple || rawFace == pal.accentEmerald ||
+        rawFace == com.example.ui.theme.FintechEmerald || rawFace == com.example.ui.theme.FintechIndigo || rawFace == com.example.ui.theme.ObsidianPrimary
     // Primary actions are ink-black on light and ivory on dark, like a premium card app.
     val face = if (isPrimary) (if (com.example.ui.theme.isIbmsDarkThemePublic) Color(0xFFEFF1E4) else Color(0xFF14160F)) else rawFace
     val rawContent = if (enabled) colors.contentColor else colors.disabledContentColor

@@ -1892,7 +1892,7 @@ fun BarcodeScannerScreen(
                 // Luminous Aurora Corner Brackets
                 val cornerLen = 44f
                 val bracketBrush = Brush.linearGradient(
-                    listOf(Color(0xFFFFB02E), Color(0xFF46E0A0), Color(0xFF6FB3D2))
+                    listOf(Color(0xFFD9A54A), Color(0xFF46E0A0), Color(0xFF6FB3D2))
                 )
                 val stroke = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 // Top-Left
@@ -1917,7 +1917,7 @@ fun BarcodeScannerScreen(
                 )
                 drawLine(
                     brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color(0xFF2AD39B), Color(0xFFF0B44A), Color.Transparent)
+                        listOf(Color.Transparent, Color(0xFF2AD39B), Color(0xFF8FAE88), Color.Transparent)
                     ),
                     start = Offset(left + 14f, laserY),
                     end = Offset(right - 14f, laserY),
@@ -2000,7 +2000,7 @@ fun BarcodeScannerScreen(
 
             Surface(
                 onClick = { torchEnabled = !torchEnabled },
-                color = if (torchEnabled) Color(0xFFF59E0B) else Color(0xCC131A2E),
+                color = if (torchEnabled) Color(0xFFC9A25A) else Color(0xCC131A2E),
                 shape = CircleShape,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                 modifier = Modifier.minimumInteractiveComponentSize().size(44.dp).testTag("scanner_torch_toggle")

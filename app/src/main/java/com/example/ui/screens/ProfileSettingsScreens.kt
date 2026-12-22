@@ -237,7 +237,7 @@ fun ProfileScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.2.dp, Color(0xFFF5C451).copy(alpha = 0.35f)),
+                border = BorderStroke(1.2.dp, Color(0xFF9CB894).copy(alpha = 0.35f)),
                 shadowElevation = 14.dp,
                 color = Color(0xFF0B1020),
                 modifier = Modifier.fillMaxWidth()
@@ -283,7 +283,7 @@ fun ProfileScreen(
                                     Text(
                                         text = businessCategory.ifBlank { "WHOLESALE BUSINESS STUDIO" }.uppercase(),
                                         style = CredOverlineStyle,
-                                        color = Color(0xFFF5C451),
+                                        color = Color(0xFF9CB894),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -321,7 +321,7 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = if (gstAnalysis.isFullyValid) Icons.Default.Verified else Icons.Default.Storefront,
                                         contentDescription = null,
-                                        tint = if (gstAnalysis.isFullyValid) Color(0xFF34D399) else Color(0xFFF5C451),
+                                        tint = if (gstAnalysis.isFullyValid) Color(0xFF34D399) else Color(0xFF9CB894),
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
@@ -356,7 +356,7 @@ fun ProfileScreen(
                                         codeCopied = true
                                     },
                                     color = Color.White.copy(alpha = 0.10f),
-                                    border = BorderStroke(1.dp, Color(0xFFF5C451).copy(alpha = 0.65f)),
+                                    border = BorderStroke(1.dp, Color(0xFF9CB894).copy(alpha = 0.65f)),
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.testTag("copy_shop_code_profile")
                                 ) {
@@ -368,14 +368,14 @@ fun ProfileScreen(
                                         Icon(
                                             imageVector = if (codeCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                                             contentDescription = strings.copyShopCode,
-                                            tint = Color(0xFFF5C451),
+                                            tint = Color(0xFF9CB894),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
                                             text = if (codeCopied) "Copied!" else strings.copyShopCode,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFFF5C451)
+                                            color = Color(0xFF9CB894)
                                         )
                                     }
                                 }

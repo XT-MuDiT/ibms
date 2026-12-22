@@ -17,7 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Nova brand colours that stay the same in light and dark (the hero card, the plus button). */
-val NovaSaffron = Color(0xFFFFB02E)
+val NovaSaffron = Color(0xFFD9A54A)
 val NovaInk = Color(0xFF1A1200)
 
 /**

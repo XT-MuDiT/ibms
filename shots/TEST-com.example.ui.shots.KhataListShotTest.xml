@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.KhataListShotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-22T03:38:47.362Z" hostname="runnervmee2he" time="0.756">
+  <properties/>
+  <testcase name="khataListLight" classname="com.example.ui.shots.KhataListShotTest" time="0.418"/>
+  <testcase name="khataListDark" classname="com.example.ui.shots.KhataListShotTest" time="0.336"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

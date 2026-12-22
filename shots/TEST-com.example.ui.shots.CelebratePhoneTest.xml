@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.CelebratePhoneTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-22T03:38:29.747Z" hostname="runnervmee2he" time="4.697">
+  <properties/>
+  <testcase name="saleDoneDark" classname="com.example.ui.shots.CelebratePhoneTest" time="0.916"/>
+  <testcase name="bulkAddLight" classname="com.example.ui.shots.CelebratePhoneTest" time="1.055"/>
+  <testcase name="saleDoneLight" classname="com.example.ui.shots.CelebratePhoneTest" time="0.484"/>
+  <testcase name="editorStep1Dark" classname="com.example.ui.shots.CelebratePhoneTest" time="0.403"/>
+  <testcase name="purchaseEnd" classname="com.example.ui.shots.CelebratePhoneTest" time="0.318"/>
+  <testcase name="stockInEnd" classname="com.example.ui.shots.CelebratePhoneTest" time="0.212"/>
+  <testcase name="stockInMid" classname="com.example.ui.shots.CelebratePhoneTest" time="0.212"/>
+  <testcase name="reviewLight" classname="com.example.ui.shots.CelebratePhoneTest" time="0.271"/>
+  <testcase name="editorStep3Light" classname="com.example.ui.shots.CelebratePhoneTest" time="0.82"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

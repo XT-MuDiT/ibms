@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.BillFlowsTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-22T03:38:08.632Z" hostname="runnervmee2he" time="21.099">
+  <properties/>
+  <testcase name="ledgerLight" classname="com.example.ui.shots.BillFlowsTest" time="7.004"/>
+  <testcase name="plusDark" classname="com.example.ui.shots.BillFlowsTest" time="0.517"/>
+  <testcase name="plusEnglish" classname="com.example.ui.shots.BillFlowsTest" time="0.423"/>
+  <testcase name="plusLight" classname="com.example.ui.shots.BillFlowsTest" time="0.403"/>
+  <testcase name="pickerDark" classname="com.example.ui.shots.BillFlowsTest" time="0.503"/>
+  <testcase name="pickerLight" classname="com.example.ui.shots.BillFlowsTest" time="0.306"/>
+  <testcase name="ledgerEnglish" classname="com.example.ui.shots.BillFlowsTest" time="0.265"/>
+  <testcase name="slipLight" classname="com.example.ui.shots.BillFlowsTest" time="3.285"/>
+  <testcase name="jamaSheet" classname="com.example.ui.shots.BillFlowsTest" time="0.341"/>
+  <testcase name="moreDark" classname="com.example.ui.shots.BillFlowsTest" time="0.263"/>
+  <testcase name="pickerEnglish" classname="com.example.ui.shots.BillFlowsTest" time="0.327"/>
+  <testcase name="artGallery" classname="com.example.ui.shots.BillFlowsTest" time="0.3"/>
+  <testcase name="ledgerDark" classname="com.example.ui.shots.BillFlowsTest" time="0.223"/>
+  <testcase name="dockLight" classname="com.example.ui.shots.BillFlowsTest" time="0.265"/>
+  <testcase name="dockDark" classname="com.example.ui.shots.BillFlowsTest" time="0.217"/>
+  <testcase name="slipDarkNoPrinter" classname="com.example.ui.shots.BillFlowsTest" time="3.209"/>
+  <testcase name="skeletonDark" classname="com.example.ui.shots.BillFlowsTest" time="0.215"/>
+  <testcase name="moreLight" classname="com.example.ui.shots.BillFlowsTest" time="0.232"/>
+  <testcase name="skeleton" classname="com.example.ui.shots.BillFlowsTest" time="0.327"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

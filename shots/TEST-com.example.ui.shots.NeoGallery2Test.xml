@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ui.shots.NeoGallery2Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-22T03:38:48.133Z" hostname="runnervmee2he" time="0.992">
+  <properties/>
+  <testcase name="galleryChartsDark" classname="com.example.ui.shots.NeoGallery2Test" time="0.472"/>
+  <testcase name="galleryChartsLight" classname="com.example.ui.shots.NeoGallery2Test" time="0.517"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

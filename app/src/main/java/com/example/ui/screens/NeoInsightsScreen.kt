@@ -147,7 +147,7 @@ fun NeoInsightsScreen(
     val palette = LocalIbmsPalette.current
     var tab by remember { mutableIntStateOf(0) }
     val nowMs = remember { System.currentTimeMillis() }
-    val series = remember { listOf(NeoSun, NeoMint, NeoViolet, NeoSky, NeoCoral, Color(0xFFFF7AB6)) }
+    val series = remember { listOf(NeoSun, NeoMint, NeoViolet, NeoSky, NeoCoral, Color(0xFFD98FA0)) }
 
     val points = summary.chartPoints
     val salesPoints = remember(points) { points.map { NeoPoint(it.label, it.sales.toFloat()) } }

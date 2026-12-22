@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import com.example.ui.theme.DarkCanvas
 
-private val LightCanvas = Color(0xFFF4F1E9)
+private val LightCanvas = Color(0xFFECEEDC)
 
 /** A small tile of random noise. Tiled over the whole screen it gives the surface a printed, film-like texture. */
 @Composable
@@ -52,36 +52,11 @@ fun Modifier.neoBackdrop(isDark: Boolean): Modifier = composed {
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "neo_backdrop_theme"
     )
-    val infinite = rememberInfiniteTransition(label = "neo_backdrop")
-    val drift by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(26000, easing = LinearEasing), RepeatMode.Reverse),
-        label = "neo_backdrop_drift"
-    )
     val grain = rememberGrainBrush()
     this.drawBehind {
         val p = progress.coerceIn(0f, 1f)
-        val d = drift
-        val w = size.width
-        val h = size.height
         drawRect(lerp(LightCanvas, DarkCanvas, p))
-        // Warm sun glow in the top right corner
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(lerp(Color(0x40FFC53D), Color(0x26FFC53D), p), Color.Transparent),
-                center = Offset(w * (0.98f - 0.14f * d), h * 0.04f + 70f * d),
-                radius = w * 0.95f
-            )
-        )
-        // Cool counter glow in the bottom left corner
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(lerp(Color(0x2E3DDC97), Color(0x22A597FF), p), Color.Transparent),
-                center = Offset(w * (0.02f + 0.12f * d), h * 0.94f - 60f * d),
-                radius = w * 1.05f
-            )
-        )
-        drawRect(brush = grain, alpha = androidx.compose.ui.util.lerp(0.32f, 0.5f, p))
+        // flat, quiet canvas: no colour blobs, only a fine paper grain
+        drawRect(brush = grain, alpha = androidx.compose.ui.util.lerp(0.16f, 0.28f, p))
     }
 }

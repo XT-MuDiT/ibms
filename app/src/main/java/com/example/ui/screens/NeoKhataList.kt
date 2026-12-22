@@ -286,7 +286,7 @@ fun NeoKhataListScreen(
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 120.dp)
+                contentPadding = PaddingValues(bottom = 200.dp)
             ) {
                 // ---- Money strip ----
                 item {
@@ -435,7 +435,7 @@ fun NeoKhataListScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(18.dp)
+                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 104.dp)
                 .testTag("add_party_fab")
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))

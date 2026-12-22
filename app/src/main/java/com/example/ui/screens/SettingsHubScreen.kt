@@ -934,7 +934,7 @@ private fun ThemeStudioPreviewCard(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalIbmsPalette.current
-    val canvas = if (isDarkPreview) Color(0xFF09090B) else Color(0xFFF4F1E9)
+    val canvas = if (isDarkPreview) Color(0xFF0A0A0A) else Color(0xFFECEEDC)
     val card = if (isDarkPreview) Color(0xFF1B1B20) else Color.White
     val ink = if (isDarkPreview) Color.White else Color(0xFF17130A)
     val inkSoft = if (isDarkPreview) Color(0xFF9A9AA6) else Color(0xFF6F6A5C)
@@ -958,7 +958,7 @@ private fun ThemeStudioPreviewCard(
             Icon(
                 imageVector = if (isDarkPreview) Icons.Default.DarkMode else Icons.Default.LightMode,
                 contentDescription = title,
-                tint = if (isDarkPreview) NeoSun else Color(0xFFA35F00),
+                tint = if (isDarkPreview) NeoSun else Color(0xFF4C6848),
                 modifier = Modifier.size(20.dp)
             )
             if (selected) {

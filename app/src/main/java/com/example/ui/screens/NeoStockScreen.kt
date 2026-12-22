@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -247,7 +248,7 @@ fun NeoStockScreen(
 
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 120.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 200.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (trainingMode && searchQuery.isBlank()) {
@@ -269,7 +270,7 @@ fun NeoStockScreen(
                                         Text(
                                             text = formatInr(shownTotal),
                                             style = NeoAmountHuge,
-                                            color = Color(0xFFF6F4EF),
+                                            color = Color(0xFFF1F2E8),
                                             maxLines = 1
                                         )
                                         Text(
@@ -288,7 +289,7 @@ fun NeoStockScreen(
                                             "$healthyPct%",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFFF6F4EF)
+                                            color = Color(0xFFF1F2E8)
                                         )
                                     }
                                 }
@@ -405,7 +406,7 @@ fun NeoStockScreen(
 
         // Bulk add pill + raised sun "add" key.
         Row(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 22.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 18.dp, bottom = 108.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -579,7 +580,7 @@ private fun NeoStockRow(
                         formatCompactInr(price),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (isIbmsDarkTheme) NeoMint else Color(0xFF0B7A4B)
+                        color = if (isIbmsDarkTheme) NeoMint else Color(0xFF2E6B42)
                     )
                     Text(
                         if (kgPriceMode) "/Kg" else "/${product.unit1Name}" + if (product.normalizedLevels > 1 && topSp > 0) " \u2022 ${formatCompactInr(topSp)}/${product.unitName(top)}" else "",

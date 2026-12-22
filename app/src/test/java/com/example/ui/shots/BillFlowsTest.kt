@@ -2,6 +2,8 @@ package com.example.ui.shots
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.History
@@ -160,5 +162,39 @@ class BillFlowsTest {
     }
     @Test fun skeletonDark() = rule.shoot("skeleton_dark", dark = true, settleMillis = 600) {
         com.example.ui.brand.SkeletonHomeLoading(caption = "Loading stock, bills and ledger…")
+    }
+
+    private fun plusSheet(dark: Boolean, name: String) = rule.shoot(name, dark = dark, settleMillis = 1500) {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+            com.example.ui.hub.HubActionSheet(
+                visible = true, canSale = true, canPurchase = true, canStock = true, canCashbook = true, canParty = true,
+                onDismiss = {}, onSale = {}, onPurchase = {}, onCashEntry = {}, onAddProduct = {}, onAddCustomer = {}
+            )
+            com.example.ui.hub.HubDock(
+                selected = com.example.ui.hub.DockTab.HOME, plusOpen = true, onHome = {}, onKhata = {}, onPlus = {}, onStock = {}, onMore = {},
+                modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+            )
+        }
+    }
+    @Test fun plusLight() = plusSheet(false, "plus_sheet_light")
+    @Test fun plusDark() = plusSheet(true, "plus_sheet_dark")
+    @Test fun plusEnglish() {
+        com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.EN
+        try { plusSheet(false, "plus_sheet_english") } finally { com.example.ui.util.AppLang.current = com.example.data.model.AppLanguage.HINGLISH }
+    }
+
+    @Test fun artGallery() = rule.shoot("vector_art_light", dark = false, settleMillis = 300) {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().padding(24.dp)) {
+            androidx.compose.foundation.layout.Row {
+                com.example.ui.brand.ArtBoxes(150.dp); com.example.ui.brand.ArtLedger(150.dp)
+            }
+            androidx.compose.foundation.layout.Row {
+                com.example.ui.brand.ArtReceipt(150.dp); com.example.ui.brand.ArtCoins(150.dp)
+            }
+            androidx.compose.foundation.layout.Row {
+                com.example.ui.brand.ArtTruck(150.dp); com.example.ui.brand.ArtShop(150.dp)
+            }
+            com.example.ui.brand.ArtCardChip(60.dp)
+        }
     }
 }

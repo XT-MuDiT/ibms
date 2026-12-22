@@ -139,32 +139,20 @@ fun HubTileView(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(iconBox).graphicsLayer { scaleX = scale; scaleY = scale }) {
-            val fill = if (solid) {
-                Brush.linearGradient(
-                    listOf(tile.tint, tile.tint.copy(alpha = 0.78f)),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            } else {
-                Brush.linearGradient(
-                    listOf(tile.tint.copy(alpha = if (palette.isDark) 0.30f else 0.22f), tile.tint.copy(alpha = 0.06f)),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            }
+            // CRED-style key: a ring with a line icon; pinned shortcuts are solid ink discs
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clip(shape)
-                    .background(fill)
-                    .border(1.dp, tile.tint.copy(alpha = if (solid) 0.0f else 0.30f), shape),
+                    .clip(CircleShape)
+                    .background(if (solid) palette.textPrimary else palette.card)
+                    .border(1.dp, if (solid) palette.textPrimary else palette.border, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = tile.icon,
                     contentDescription = null,
-                    tint = if (solid) (if (tile.tint.isBright()) NeoOnSun else Color.White) else neoInk(tile.tint),
-                    modifier = Modifier.size(iconBox * 0.46f)
+                    tint = if (solid) palette.canvas else palette.textPrimary,
+                    modifier = Modifier.size(iconBox * 0.42f)
                 )
             }
             val badge = tile.badge
@@ -191,7 +179,7 @@ fun HubTileView(
             color = palette.textPrimary,
             fontSize = 12.sp,
             lineHeight = 14.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -237,46 +225,22 @@ fun HubSectionCard(
     onLongPress: ((HubTile) -> Unit)? = null
 ) {
     val palette = LocalIbmsPalette.current
-    NeoCard(modifier = modifier.fillMaxWidth().neoRise(index).testTag("hub_section_${section.key.lowercase()}")) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier
-                        .width(4.dp)
-                        .height(30.dp)
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(Brush.verticalGradient(listOf(section.accent, section.accent.copy(alpha = 0.25f))))
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = section.title,
-                        color = palette.textPrimary,
-                        fontFamily = NovaDisplayFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = section.tagline,
-                        style = NeoSerifTagline.copy(fontSize = 14.sp),
-                        color = palette.textSecondary,
-                        maxLines = 1
-                    )
-                }
-                Text(
-                    text = "${section.tiles.size}",
-                    color = neoInk(section.accent),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(section.accent.copy(alpha = 0.14f))
-                        .padding(horizontal = 9.dp, vertical = 3.dp)
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            HubTileGrid(section.tiles, onLongPress = onLongPress)
+    Column(modifier.fillMaxWidth().neoRise(index).testTag("hub_section_${section.key.lowercase()}")) {
+        Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = section.title.uppercase(),
+                color = palette.textSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+            Text("${section.tiles.size}", color = palette.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
+        HubTileGrid(section.tiles, onLongPress = onLongPress)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.border.copy(alpha = 0.6f)))
     }
 }
 
@@ -288,51 +252,39 @@ fun HubFavouritesCard(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalIbmsPalette.current
-    NeoCard(modifier = modifier.fillMaxWidth().testTag("hub_favourites")) {
-        Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = tx("Aapke shortcuts", "Your shortcuts"),
-                        color = palette.textPrimary,
-                        fontFamily = NovaDisplayFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
-                    Text(
-                        text = tx("Kisi bhi button ko dabake rakho to yahan pin ho jayega", "Long-press any button to pin it here"),
-                        color = palette.textSecondary,
-                        fontSize = 11.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Row(
-                    Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(palette.cardMuted)
-                        .border(1.dp, palette.border, RoundedCornerShape(99.dp))
-                        .neoPressable(scaleTo = 0.94f, onClick = onEdit)
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
-                        .testTag("hub_edit_shortcuts"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(Icons.Default.Edit, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(14.dp))
-                    Text(tx("Badlo", "Edit"), color = palette.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
+    Column(modifier.fillMaxWidth().testTag("hub_favourites")) {
+        Row(Modifier.padding(start = 4.dp, end = 0.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = tx("AAPKE SHORTCUTS", "YOUR SHORTCUTS"),
+                color = palette.textSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(99.dp))
+                    .neoPressable(scaleTo = 0.94f, onClick = onEdit)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .testTag("hub_edit_shortcuts"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(13.dp))
+                Text(tx("badlo", "edit"), color = palette.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            Spacer(Modifier.height(10.dp))
-            if (tiles.isEmpty()) {
-                Text(
-                    text = tx("Abhi koi shortcut nahi. 'Badlo' dabake chuno.", "No shortcuts yet. Tap 'Edit' to choose."),
-                    color = palette.textSecondary,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(vertical = 10.dp)
-                )
-            } else {
-                HubTileGrid(tiles, iconBox = 56.dp, solid = true)
-            }
+        }
+        if (tiles.isEmpty()) {
+            Text(
+                text = tx("Kisi bhi button ko dabake rakho, yahan pin ho jayega.", "Long-press any button to pin it here."),
+                color = palette.textSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 10.dp)
+            )
+        } else {
+            HubTileGrid(tiles, iconBox = 58.dp, solid = true)
         }
     }
 }

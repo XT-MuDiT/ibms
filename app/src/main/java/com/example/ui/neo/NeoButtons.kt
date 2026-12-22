@@ -83,9 +83,12 @@ internal fun NeoPlunk(
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
         label = "neo_plunk"
     )
-    val faceBrush = remember(face) {
-        Brush.verticalGradient(listOf(lerp(face, Color.White, 0.10f), face))
-    }
+    val faceBrush = remember(face) { androidx.compose.ui.graphics.SolidColor(face) }
+    val pressScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 900f),
+        label = "neo_press_scale"
+    )
     // propagateMinConstraints: when the caller forces a width (weight, fillMaxWidth) the face stretches to it
     Box(modifier = modifier.defaultMinSize(minWidth = 56.dp, minHeight = 40.dp + edgeHeight), propagateMinConstraints = true) {
         if (enabled) {
@@ -100,7 +103,7 @@ internal fun NeoPlunk(
         Box(
             modifier = Modifier
                 .padding(bottom = edgeHeight)
-                .graphicsLayer { translationY = travel.toPx() }
+                .graphicsLayer { translationY = travel.toPx(); scaleX = pressScale; scaleY = pressScale }
                 .clip(shape)
                 .background(faceBrush)
                 .then(if (border != null) Modifier.border(border, shape) else Modifier)
@@ -163,9 +166,15 @@ fun Button(
     content: @Composable RowScope.() -> Unit
 ) {
     val rawFace = if (enabled) colors.containerColor else colors.disabledContainerColor
-    val face = if (rawFace == NeoSunInk) NeoSun else rawFace
+    val isPrimary = rawFace == NeoSun || rawFace == NeoSunInk
+    // Primary actions are ink-black on light and ivory on dark, like a premium card app.
+    val face = if (isPrimary) (if (com.example.ui.theme.isIbmsDarkThemePublic) Color(0xFFEFF1E4) else Color(0xFF14160F)) else rawFace
     val rawContent = if (enabled) colors.contentColor else colors.disabledContentColor
-    val content0 = if (enabled) ensureReadable(face, rawContent) else rawContent
+    val content0 = when {
+        !enabled -> rawContent
+        isPrimary -> if (com.example.ui.theme.isIbmsDarkThemePublic) Color(0xFF0A0A0A) else Color(0xFFF1F2E8)
+        else -> ensureReadable(face, rawContent)
+    }
     val isDarkFace = face.luminance() < 0.06f
     val outline = border ?: if (isDarkFace && enabled) BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)) else null
     NeoPlunk(
@@ -178,7 +187,7 @@ fun Button(
         contentColor = content0,
         border = outline,
         contentPadding = contentPadding,
-        edgeHeight = 4.dp,
+        edgeHeight = 0.dp,
         interactionSource = interactionSource,
         content = content
     )
@@ -216,7 +225,7 @@ fun OutlinedButton(
         contentColor = contentColor,
         border = outline,
         contentPadding = contentPadding,
-        edgeHeight = 3.dp,
+        edgeHeight = 0.dp,
         interactionSource = interactionSource,
         content = content
     )

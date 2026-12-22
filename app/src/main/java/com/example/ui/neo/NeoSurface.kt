@@ -34,40 +34,23 @@ fun NeoCard(
 ) {
     val palette = LocalIbmsPalette.current
     val base = if (container == Color.Unspecified) palette.card else container
-    val top = if (palette.isDark) lerp(base, Color.White, 0.05f) else base
-    val bottom = if (palette.isDark) base else lerp(base, Color(0xFFF1EDE2), 0.55f)
-    val hi = if (palette.isDark) Color.White.copy(alpha = 0.17f) else Color.Black.copy(alpha = 0.11f)
-    val lo = if (palette.isDark) Color.White.copy(alpha = 0.04f) else Color.Black.copy(alpha = 0.05f)
-    val borderBrush: Brush = if (borderColor == Color.Unspecified) {
-        Brush.linearGradient(listOf(hi, lo), start = Offset.Zero, end = Offset(900f, 900f))
-    } else {
-        SolidColor(borderColor)
-    }
+    // Flat, premium card: one solid fill and a single hairline. No gradients, no drop shadow.
+    val line = if (borderColor == Color.Unspecified) palette.border else borderColor
     var chain = modifier
-    if (!palette.isDark) {
-        chain = chain.shadow(
-            elevation = 7.dp,
-            shape = shape,
-            clip = false,
-            ambientColor = Color(0x14000000),
-            spotColor = Color(0x22000000)
-        )
-    }
-    chain = chain
         .clip(shape)
-        .background(Brush.verticalGradient(listOf(top, bottom)))
+        .background(base)
     if (glow != Color.Unspecified) {
         chain = chain.drawBehind {
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(glow.copy(alpha = if (palette.isDark) 0.28f else 0.22f), Color.Transparent),
-                    center = Offset(size.width * 0.92f, size.height * 0.0f),
-                    radius = size.width * 0.75f
+                    colors = listOf(glow.copy(alpha = if (palette.isDark) 0.10f else 0.08f), Color.Transparent),
+                    center = Offset(size.width * 0.95f, 0f),
+                    radius = size.width * 0.6f
                 )
             )
         }
     }
-    chain = chain.border(1.dp, borderBrush, shape)
+    chain = chain.border(1.dp, SolidColor(line), shape)
     if (onClick != null) chain = chain.neoPressable(scaleTo = 0.985f, onClick = onClick)
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.material3.LocalContentColor provides palette.textPrimary
@@ -84,7 +67,7 @@ fun NeoCard(
 fun NeoHeroCard(
     modifier: Modifier = Modifier,
     shape: Shape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp),
-    accent: Color = Color(0xFFFFC53D),
+    accent: Color = Color(0xFF789575),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -126,7 +109,7 @@ fun NeoHeroCard(
         .neoSheen()
     if (onClick != null) chain = chain.neoPressable(scaleTo = 0.985f, onClick = onClick)
     androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.material3.LocalContentColor provides Color(0xFFF6F4EF)
+        androidx.compose.material3.LocalContentColor provides Color(0xFFF1F2E8)
     ) {
         Column(modifier = chain, content = content)
     }

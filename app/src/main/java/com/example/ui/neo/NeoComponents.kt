@@ -125,12 +125,12 @@ fun NeoSectionHeader(
 }
 
 private val avatarPalettes = listOf(
-    Color(0xFFFFC53D) to Color(0xFFFF8A3D),
-    Color(0xFF3DDC97) to Color(0xFF19A7CE),
-    Color(0xFFA597FF) to Color(0xFF6C63FF),
-    Color(0xFFFF7AB6) to Color(0xFFFF6B5E),
-    Color(0xFF5CC8FF) to Color(0xFF4F7CFF),
-    Color(0xFFB6E36B) to Color(0xFF3DDC97)
+    Color(0xFF9CB894) to Color(0xFFFF8A3D),
+    Color(0xFF7DBE8F) to Color(0xFF19A7CE),
+    Color(0xFFA8A0CF) to Color(0xFF6C63FF),
+    Color(0xFFD98FA0) to Color(0xFFE08A74),
+    Color(0xFF8DB1CB) to Color(0xFF4F7CFF),
+    Color(0xFFB6E36B) to Color(0xFF7DBE8F)
 )
 
 /** Round initials badge. The colour comes from the name, so a person always looks the same. */
@@ -269,7 +269,7 @@ fun NeoSegmented(
                 .width(segment)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Brush.verticalGradient(listOf(lerp(NeoSun, Color.White, 0.12f), NeoSun)))
+                .background(palette.textPrimary)
         )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, label ->
@@ -283,7 +283,7 @@ fun NeoSegmented(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (i == selectedIndex) NeoOnSun else palette.textSecondary,
+                        color = if (i == selectedIndex) palette.canvas else palette.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -395,7 +395,12 @@ fun NeoEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        NeoEmptyArt(icon = icon, size = 150.dp)
+        Box(
+            Modifier.size(150.dp).clip(CircleShape).border(1.dp, palette.border, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            com.example.ui.brand.ArtShop(size = 112.dp)
+        }
         Text(title, style = MaterialTheme.typography.titleLarge, color = palette.textPrimary, textAlign = TextAlign.Center)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {
@@ -425,7 +430,6 @@ fun NeoTopBar(
                 Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(palette.cardMuted)
                     .border(1.dp, palette.border, CircleShape)
                     .neoPressable(scaleTo = 0.92f, onClick = onBack),
                 contentAlignment = Alignment.Center
@@ -434,7 +438,7 @@ fun NeoTopBar(
             }
         }
         Column(Modifier.weight(1f)) {
-            if (overline != null) NeoOverline(overline, color = palette.accentPurple)
+            if (overline != null) NeoOverline(overline, color = palette.textSecondary)
             Text(title, style = MaterialTheme.typography.headlineMedium, color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
@@ -455,12 +459,17 @@ fun NeoChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (selected) (if (accent.luminanceIsHigh()) NeoOnSun else Color.White) else palette.textPrimary,
+        color = when {
+            !selected -> palette.textPrimary
+            accent == NeoSun -> palette.canvas
+            accent.luminanceIsHigh() -> NeoOnSun
+            else -> Color.White
+        },
         maxLines = 1,
         modifier = modifier
             .clip(shape)
-            .background(if (selected) accent else palette.cardMuted)
-            .border(1.dp, if (selected) accent else palette.border, shape)
+            .background(if (selected) (if (accent == NeoSun) palette.textPrimary else accent) else Color.Transparent)
+            .border(1.dp, if (selected) (if (accent == NeoSun) palette.textPrimary else accent) else palette.border, shape)
             .neoPressable(scaleTo = 0.94f, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )
@@ -481,7 +490,7 @@ fun NeoSearchField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
-        cursorBrush = androidx.compose.ui.graphics.SolidColor(NeoSun),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(palette.textPrimary),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->
             Row(
@@ -561,7 +570,7 @@ fun NeoOrbitHero(
                 .size(size * 0.34f)
                 .graphicsLayer { scaleX = pulse; scaleY = pulse }
                 .clip(RoundedCornerShape(size * 0.1f))
-                .background(Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun)))
+                .background(Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun)))
                 .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(size * 0.1f)),
             contentAlignment = Alignment.Center
         ) {

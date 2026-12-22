@@ -121,7 +121,7 @@ fun Modifier.neoSheen(strength: Float = 0.16f, periodMillis: Int = 7000): Modifi
 /** A short burst of paper confetti. Change [burstKey] to fire it again; 0 means nothing is shown. */
 @Composable
 fun NeoConfetti(burstKey: Int, modifier: Modifier = Modifier) {
-    val colors = listOf(Color(0xFFFFC53D), Color(0xFF3DDC97), Color(0xFFFF6B5E), Color(0xFFA597FF), Color(0xFF5CC8FF), Color(0xFFFFFFFF))
+    val colors = listOf(Color(0xFF9CB894), Color(0xFF7DBE8F), Color(0xFFE08A74), Color(0xFFA8A0CF), Color(0xFF8DB1CB), Color(0xFFFFFFFF))
     val particles = remember(burstKey) {
         val rnd = java.util.Random(burstKey.toLong() * 31L + 5L)
         List(72) {

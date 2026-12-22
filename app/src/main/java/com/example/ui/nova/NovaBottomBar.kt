@@ -159,7 +159,7 @@ fun NovaBottomBar(
                     .align(Alignment.TopCenter)
                     .size(64.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun)))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun)))
                     .neoPressable(scaleTo = 0.92f) {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggleMenu()

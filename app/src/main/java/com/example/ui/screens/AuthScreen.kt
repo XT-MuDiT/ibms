@@ -641,7 +641,7 @@ fun OperatorPortalScreen(
                     Text(
                         text = profile?.businessName?.ifBlank { strings.appTitle } ?: strings.appTitle,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color(0xFFF6F4EF),
+                        color = Color(0xFFF1F2E8),
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(

@@ -159,7 +159,7 @@ private fun NovaSheetTile(
             .alpha(if (enabled) 1f else 0.4f)
             .clip(tileShape)
             .background(
-                if (primary) Brush.verticalGradient(listOf(Color(0xFFFFD36E), NeoSun))
+                if (primary) Brush.verticalGradient(listOf(Color(0xFFC4D6B9), NeoSun))
                 else Brush.verticalGradient(listOf(palette.cardMuted, palette.cardMuted))
             )
             .border(1.dp, if (primary) NeoSun else palette.border, tileShape)

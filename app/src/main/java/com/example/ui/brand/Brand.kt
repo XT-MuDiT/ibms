@@ -215,7 +215,7 @@ fun BrandIntro(onFinished: () -> Unit, durationMillis: Long = 1500L) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF09090B))
+            .background(Color(0xFF0A0A0A))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { finish() }
             .testTag("brand_intro"),
         contentAlignment = Alignment.Center
@@ -224,8 +224,8 @@ fun BrandIntro(onFinished: () -> Unit, durationMillis: Long = 1500L) {
             BrandMark(size = 104.dp, glow = true)
             Spacer(Modifier.height(6.dp))
             BrandWordmark(
-                color = Color(0xFFF6F4EF),
-                taglineColor = Color(0xFFA8A8B3),
+                color = Color(0xFFF1F2E8),
+                taglineColor = Color(0xFFA6A99B),
                 modifier = Modifier.graphicsLayer {
                     alpha = rise.value
                     translationY = (1f - rise.value) * 40f

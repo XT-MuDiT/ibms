@@ -161,7 +161,7 @@ fun NovaMoreScreen(
                     NeoOverline(operatorLabel, color = NeoSun)
                     Text(
                         shopName,
-                        color = Color(0xFFF6F4EF),
+                        color = Color(0xFFF1F2E8),
                         fontFamily = NovaDisplayFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 21.sp,

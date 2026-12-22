@@ -265,7 +265,9 @@ class MainActivity : ComponentActivity() {
             val preferences = remember(applicationContext) { UserPreferences(applicationContext) }
             val darkModeEnabled by preferences.darkModeFlow.collectAsStateWithLifecycle(initialValue = false)
             val appLanguage by preferences.languageFlow.collectAsStateWithLifecycle(initialValue = AppLanguage.HINGLISH)
-            SideEffect { com.example.ui.util.AppLang.current = appLanguage }
+            // read during composition so a language change redraws the app and updates tx()
+            val currentLang = appLanguage
+            SideEffect { com.example.ui.util.AppLang.current = currentLang }
             IbmsTheme(darkTheme = darkModeEnabled) {
                 AppNavigation(preferences = preferences)
             }
@@ -2338,39 +2340,6 @@ private fun MainWorkspaceScreen(
                         onOpenStock = { if (allowed(ScreenPermission.STOCK)) subRouteStack.add(SubRoute.StockManager) },
                         onOpenStaff = { if (isBoss) subRouteStack.add(SubRoute.Staff) }
                     )
-                    HubActionSheet(
-                        visible = isPlusMenuOpen,
-                        canSale = allowed(ScreenPermission.SALES),
-                        canPurchase = allowed(ScreenPermission.PURCHASE),
-                        canStock = allowed(ScreenPermission.STOCK),
-                        canCashbook = allowed(ScreenPermission.CASHBOOK),
-                        canParty = allowed(ScreenPermission.CUSTOMERS),
-                        onDismiss = { isPlusMenuOpen = false },
-                        onSale = openSale,
-                        onPurchase = openPurchase,
-                        onCashEntry = { subRouteStack.add(SubRoute.AddCashEntry) },
-                        onAddProduct = { subRouteStack.add(SubRoute.ProductEditor(null)) },
-                        onAddCustomer = { subRouteStack.add(SubRoute.AddParty("CUSTOMER")) }
-                    )
-                    com.example.ui.hub.HubDock(
-                        selected = com.example.ui.hub.DockTab.HOME,
-                        plusOpen = isPlusMenuOpen,
-                        onHome = { isPlusMenuOpen = false; scope.launch { homeScroll.animateScrollTo(0) } },
-                        onKhata = {
-                            isPlusMenuOpen = false
-                            if (allowed(ScreenPermission.CUSTOMERS)) subRouteStack.add(SubRoute.Customers)
-                            else if (allowed(ScreenPermission.SUPPLIERS)) subRouteStack.add(SubRoute.Suppliers)
-                        },
-                        onPlus = { isPlusMenuOpen = !isPlusMenuOpen },
-                        onStock = { isPlusMenuOpen = false; if (allowed(ScreenPermission.STOCK)) subRouteStack.add(SubRoute.StockManager) },
-                        onMore = { isPlusMenuOpen = false; showHubMore = true },
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    )
-                    com.example.ui.hub.HubMoreScreen(
-                        visible = showHubMore,
-                        sections = hubSections,
-                        onDismiss = { showHubMore = false }
-                    )
                 }
             }
             HubSearchOverlay(
@@ -2392,6 +2361,63 @@ private fun MainWorkspaceScreen(
                 onDismiss = { showShortcutEditor = false }
             )
             }
+        }
+
+        // ── Bottom dock: stays on every tab (home, khata, maal, sab kuch); deeper screens hide it ──
+        val dockTab: com.example.ui.hub.DockTab? = when {
+            topSubRoute == null && showHubMore -> com.example.ui.hub.DockTab.MORE
+            topSubRoute == null -> com.example.ui.hub.DockTab.HOME
+            topSubRoute is SubRoute.Customers || topSubRoute is SubRoute.Suppliers -> com.example.ui.hub.DockTab.KHATA
+            topSubRoute is SubRoute.StockManager -> com.example.ui.hub.DockTab.STOCK
+            else -> null
+        }
+        val goTab: (SubRoute?) -> Unit = { target ->
+            isPlusMenuOpen = false
+            showHubMore = false
+            subRouteStack.clear()
+            if (target != null) subRouteStack.add(target)
+        }
+        if (topSubRoute == null) {
+            com.example.ui.hub.HubMoreScreen(
+                visible = showHubMore,
+                sections = hubSections,
+                onDismiss = { showHubMore = false }
+            )
+        }
+        if (dockTab != null) {
+            BackHandler(enabled = isPlusMenuOpen) { isPlusMenuOpen = false }
+            HubActionSheet(
+                visible = isPlusMenuOpen,
+                canSale = allowed(ScreenPermission.SALES),
+                canPurchase = allowed(ScreenPermission.PURCHASE),
+                canStock = allowed(ScreenPermission.STOCK),
+                canCashbook = allowed(ScreenPermission.CASHBOOK),
+                canParty = allowed(ScreenPermission.CUSTOMERS),
+                onDismiss = { isPlusMenuOpen = false },
+                onSale = { isPlusMenuOpen = false; showHubMore = false; openSale() },
+                onPurchase = { isPlusMenuOpen = false; showHubMore = false; openPurchase() },
+                onCashEntry = { isPlusMenuOpen = false; showHubMore = false; subRouteStack.add(SubRoute.AddCashEntry) },
+                onAddProduct = { isPlusMenuOpen = false; showHubMore = false; subRouteStack.add(SubRoute.ProductEditor(null)) },
+                onAddCustomer = { isPlusMenuOpen = false; showHubMore = false; subRouteStack.add(SubRoute.AddParty("CUSTOMER")) }
+            )
+            com.example.ui.hub.HubDock(
+                selected = dockTab,
+                plusOpen = isPlusMenuOpen,
+                onHome = {
+                    if (dockTab == com.example.ui.hub.DockTab.HOME) { isPlusMenuOpen = false; scope.launch { homeScroll.animateScrollTo(0) } }
+                    else goTab(null)
+                },
+                onKhata = {
+                    when {
+                        allowed(ScreenPermission.CUSTOMERS) -> goTab(SubRoute.Customers)
+                        allowed(ScreenPermission.SUPPLIERS) -> goTab(SubRoute.Suppliers)
+                    }
+                },
+                onPlus = { isPlusMenuOpen = !isPlusMenuOpen },
+                onStock = { if (allowed(ScreenPermission.STOCK)) goTab(SubRoute.StockManager) },
+                onMore = { goTab(null); showHubMore = true },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
 
         SnackbarHost(

@@ -55,7 +55,7 @@ fun NeoPinPad(
     }
     val keyFill = if (onDark) Color.White.copy(alpha = 0.08f) else palette.cardMuted
     val keyBorder = if (onDark) Color.White.copy(alpha = 0.14f) else palette.border
-    val keyText = if (onDark) Color(0xFFF6F4EF) else palette.textPrimary
+    val keyText = if (onDark) Color(0xFFF1F2E8) else palette.textPrimary
     val dotOff = if (onDark) Color.White.copy(alpha = 0.22f) else palette.border
 
     Column(

@@ -67,7 +67,7 @@ import com.example.ui.theme.NovaDisplayFamily
 import com.example.ui.util.tx
 
 /** The dock is always ink-black, in light and dark, like a premium card. */
-private val DockInk = Color(0xFF0B0B0D)
+private val DockInk = Color(0xFF0A0A0A)
 private val DockIdle = Color(0xFF8A8A92)
 
 enum class DockTab { HOME, KHATA, STOCK, MORE }

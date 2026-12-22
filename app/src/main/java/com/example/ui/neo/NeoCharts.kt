@@ -256,9 +256,9 @@ fun NeoAreaChart(
             val th = tag.size.height + 4.dp.toPx()
             val tx = (bp.x - tw / 2f).coerceIn(0f, size.width - tw)
             val ty = (bp.y - th - 8.dp.toPx()).coerceAtLeast(0f)
-            drawRoundRect(Color(0xFFFFC53D), topLeft = Offset(tx, ty), size = Size(tw, th), cornerRadius = CornerRadius(th / 2f))
+            drawRoundRect(Color(0xFF9CB894), topLeft = Offset(tx, ty), size = Size(tw, th), cornerRadius = CornerRadius(th / 2f))
             drawText(tag, topLeft = Offset(tx + 5.dp.toPx(), ty + 2.dp.toPx()))
-            drawCircle(Color(0xFFFFC53D), radius = 3.5.dp.toPx(), center = bp)
+            drawCircle(Color(0xFF9CB894), radius = 3.5.dp.toPx(), center = bp)
         }
         // crosshair that glides between points
         val g = glide.coerceIn(0f, (points.size - 1).toFloat())

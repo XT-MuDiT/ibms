@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -103,7 +104,7 @@ fun HubFab(
             .shadow(16.dp, RoundedCornerShape(99.dp), clip = false, ambientColor = NeoSun.copy(alpha = 0.5f), spotColor = NeoSun.copy(alpha = 0.7f))
             .clip(RoundedCornerShape(99.dp))
             .background(
-                if (open) Brush.linearGradient(listOf(Color(0xFF26262C), Color(0xFF131316)))
+                if (open) Brush.linearGradient(listOf(Color(0xFF26262C), Color(0xFF141414)))
                 else Brush.linearGradient(listOf(Color(0xFFFFD875), Color(0xFFFFB01F)))
             )
             .neoPressable(scaleTo = 0.92f, onClick = onClick)
@@ -209,7 +210,7 @@ fun HubActionSheet(
         Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = veil }
-            .background(Brush.verticalGradient(listOf(Color(0xB3000000), Color(0xF2050507))))
+            .background(Color.Black.copy(alpha = 0.72f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -222,32 +223,57 @@ fun HubActionSheet(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 18.dp, end = 18.dp, bottom = 116.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = 12.dp, end = 12.dp, bottom = 104.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(Color(0xFF0E0E0E))
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(30.dp))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             RisingItem(visible, 0) {
                 Column {
-                    Text(tx("Kya banana hai?", "What do you want to make?"), style = NeoSerifTagline.copy(fontSize = 26.sp), color = Color.White)
-                    Text(tx("Ek tap me shuru karo", "Start in one tap"), color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                    Text(
+                        tx("NAYA SHURU KARO", "START SOMETHING NEW"),
+                        color = Color.White.copy(alpha = 0.45f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tx("kya banana hai?", "what do you want to make?"),
+                        color = Color.White,
+                        fontFamily = NovaDisplayFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 26.sp
+                    )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                big.forEachIndexed { i, action ->
-                    RisingItem(visible, i + 1, Modifier.weight(1f)) {
-                        BigActionCard(action) {
-                            onDismiss()
-                            action.onClick()
-                        }
+            big.forEachIndexed { i, action ->
+                RisingItem(visible, i + 1) {
+                    BigActionCard(action) {
+                        onDismiss()
+                        action.onClick()
                     }
                 }
             }
             if (small.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    small.forEachIndexed { i, action ->
-                        RisingItem(visible, i + 3, Modifier.weight(1f)) {
+                RisingItem(visible, 3) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(Color.White.copy(alpha = 0.04f))
+                            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(22.dp))
+                    ) {
+                        small.forEachIndexed { i, action ->
                             SmallActionChip(action) {
                                 onDismiss()
                                 action.onClick()
+                            }
+                            if (i < small.lastIndex) {
+                                Box(Modifier.fillMaxWidth().padding(start = 70.dp).height(1.dp).background(Color.White.copy(alpha = 0.07f)))
                             }
                         }
                     }
@@ -288,60 +314,50 @@ private fun RisingItem(
 
 @Composable
 private fun BigActionCard(action: SheetAction, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
-    Column(
+    val shape = RoundedCornerShape(24.dp)
+    Row(
         Modifier
             .fillMaxWidth()
-            .height(168.dp)
-            .shadow(18.dp, shape, clip = false, ambientColor = action.tint.copy(alpha = 0.5f), spotColor = action.tint.copy(alpha = 0.6f))
+            .height(112.dp)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(action.tint, action.tint.copy(alpha = 0.72f)), start = Offset.Zero, end = Offset.Infinite))
-            .border(1.dp, Color.White.copy(alpha = 0.35f), shape)
-            .neoPressable(scaleTo = 0.95f, onClick = onClick)
-            .padding(18.dp)
+            .background(Brush.linearGradient(listOf(Color(0xFF1B1D18), Color(0xFF121311)), start = Offset.Zero, end = Offset(900f, 300f)))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+            .neoPressable(scaleTo = 0.97f, onClick = onClick)
+            .padding(start = 18.dp, end = 10.dp)
             .testTag("hub_sheet_${action.key}"),
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.White.copy(alpha = 0.35f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(action.icon, contentDescription = null, tint = NeoOnSun, modifier = Modifier.size(28.dp))
+        Column(Modifier.weight(1f)) {
+            Text(action.title, color = Color.White, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
+            Spacer(Modifier.height(3.dp))
+            Text(action.sub, color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tx("shuru karo", "start"), color = com.example.ui.brand.ArtColors.sage, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                Spacer(Modifier.width(4.dp))
+                Text("→", color = com.example.ui.brand.ArtColors.sage, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
         }
-        Column {
-            Text(action.title, color = NeoOnSun, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 1)
-            Text(action.sub, color = NeoOnSun.copy(alpha = 0.75f), fontSize = 12.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        com.example.ui.brand.ArtFor(action.key, size = 92.dp)
     }
 }
 
 @Composable
 private fun SmallActionChip(action: SheetAction, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
-            .neoPressable(scaleTo = 0.94f, onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 8.dp)
+            .neoPressable(scaleTo = 0.98f, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("hub_sheet_${action.key}"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(action.tint),
+            Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.06f)),
             contentAlignment = Alignment.Center
-        ) {
-            Icon(action.icon, contentDescription = null, tint = NeoOnSun, modifier = Modifier.size(20.dp))
-        }
-        Text(action.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ) { com.example.ui.brand.ArtFor(action.key, size = 40.dp) }
+        Spacer(Modifier.width(12.dp))
+        Text(action.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1)
+        Text("›", color = Color.White.copy(alpha = 0.4f), fontSize = 22.sp)
     }
 }

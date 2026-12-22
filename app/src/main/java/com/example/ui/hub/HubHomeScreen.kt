@@ -47,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -188,7 +191,7 @@ fun HubHomeScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                NeoPill(roleLabel, if (isBoss) NeoSun else NeoSky)
+                NeoPill(if (isBoss) tx("MALIK", "OWNER") else roleLabel, if (isBoss) NeoSun else NeoSky)
             }
             if (trainingMode) {
                 Spacer(Modifier.height(10.dp))
@@ -196,35 +199,24 @@ fun HubHomeScreen(
             }
             Spacer(Modifier.height(14.dp))
 
-            // ---- Hero: today's sales ----
+            // ---- The shop card: today's sales on a premium black card ----
             val todaySales = rememberCountUp(summary.todaySalesTotal)
-            NeoHeroCard(modifier = Modifier.fillMaxWidth().neoRise(1), onClick = onOpenHistory) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        NeoOverline(s.salesToday, color = NeoSun)
-                        NeoPill("${s.bills} ${summary.todayBillsCount}", NeoSun)
-                    }
-                    Text(text = formatInr(todaySales), style = NeoAmountHuge, color = Color.White, maxLines = 1)
-                    if (weekPoints.size >= 2) {
-                        NeoSparkline(
-                            values = weekPoints.map { it.sales.toFloat() },
-                            color = NeoSun,
-                            modifier = Modifier.fillMaxWidth().height(52.dp)
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        HeroStat(s.profit, formatCompactInr(summary.todayProfitTotal), NeoMint, Modifier.weight(1f))
-                        HeroStat(s.cashInHand, formatCompactInr(summary.cashInHand), NeoSun, Modifier.weight(1f))
-                        HeroStat(s.fStock, formatCompactInr(summary.totalStockValue), NeoSky, Modifier.weight(1f))
-                    }
-                }
+            ShopCard(
+                shopName = shopName,
+                overline = s.salesToday,
+                amount = formatInr(todaySales),
+                billsText = "${s.bills} ${summary.todayBillsCount}",
+                points = weekPoints.map { it.sales.toFloat() },
+                onClick = onOpenHistory,
+                modifier = Modifier.fillMaxWidth().neoRise(1)
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth().neoRise(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatCell(s.profit, formatCompactInr(summary.todayProfitTotal), Modifier.weight(1f))
+                StatCell(s.cashInHand, formatCompactInr(summary.cashInHand), Modifier.weight(1f))
+                StatCell(s.fStock, formatCompactInr(summary.totalStockValue), Modifier.weight(1f))
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(22.dp))
 
             // ---- Shortcuts ----
             HubFavouritesCard(tiles = favourites, onEdit = onEditShortcuts, modifier = Modifier.neoRise(2))
@@ -232,22 +224,26 @@ fun HubHomeScreen(
 
             // ---- Lena / Dena ----
             Row(Modifier.fillMaxWidth().neoRise(3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NeoCard(modifier = Modifier.weight(1f), glow = NeoMint, onClick = onOpenCustomers) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        NeoOverline(s.toReceive, color = palette.accentEmerald)
-                        Text(formatCompactInr(summary.totalReceivable), style = NeoAmountLarge, color = palette.accentEmerald, maxLines = 1)
-                        Text(s.partiesNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
-                    }
-                }
-                NeoCard(modifier = Modifier.weight(1f), glow = NeoCoral, onClick = onOpenSuppliers) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        NeoOverline(s.toPay, color = palette.accentRose)
-                        Text(formatCompactInr(summary.totalPayable), style = NeoAmountLarge, color = palette.accentRose, maxLines = 1)
-                        Text(s.suppliersNote, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
-                    }
-                }
+                MoneyCard(
+                    overline = s.toReceive,
+                    amount = formatCompactInr(summary.totalReceivable),
+                    note = s.partiesNote,
+                    amountColor = palette.accentEmerald,
+                    art = { com.example.ui.brand.ArtLedger(64.dp) },
+                    onClick = onOpenCustomers,
+                    modifier = Modifier.weight(1f)
+                )
+                MoneyCard(
+                    overline = s.toPay,
+                    amount = formatCompactInr(summary.totalPayable),
+                    note = s.suppliersNote,
+                    amountColor = palette.accentRose,
+                    art = { com.example.ui.brand.ArtTruck(64.dp) },
+                    onClick = onOpenSuppliers,
+                    modifier = Modifier.weight(1f)
+                )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(22.dp))
 
             // ---- Needs attention (only when something does) ----
             val alerts = buildList<HubAlert> {
@@ -326,13 +322,13 @@ fun HubHomeScreen(
                             }
                             Text(
                                 text = s.remind,
-                                color = NeoOnSun,
+                                color = palette.canvas,
                                 fontFamily = NovaBodyFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.5.sp,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(99.dp))
-                                    .background(NeoSun)
+                                    .background(palette.textPrimary)
                                     .neoPressable(scaleTo = 0.94f) { onRemind(party) }
                                     .padding(horizontal = 14.dp, vertical = 8.dp)
                             )
@@ -443,7 +439,7 @@ fun HubHomeScreen(
                     Spacer(Modifier.height(14.dp))
                     NeoBarChart(
                         bars = weekPoints.map { NeoPoint(it.label.take(3), it.sales.toFloat()) },
-                        color = NeoSun,
+                        color = palette.textPrimary,
                         modifier = Modifier.fillMaxWidth().height(160.dp),
                         valueFormat = { formatCompactInr(it.toDouble()) }
                     )
@@ -608,3 +604,108 @@ private fun HubTopBar(
 
 /** Formats a money badge for a tile: "₹1.8L" style, or null when there is nothing to show. */
 fun hubMoneyBadge(amount: Double): String? = if (amount >= 1.0) formatCompactInr(amount) else null
+
+
+/** Premium black card: shop name, a chip, today's sales and the week's line, with fine engraved lines. */
+@Composable
+private fun ShopCard(
+    shopName: String,
+    overline: String,
+    amount: String,
+    billsText: String,
+    points: List<Float>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        modifier
+            .height(214.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFF20231D), Color(0xFF111210), Color(0xFF0A0A0A)), start = Offset.Zero, end = Offset(1100f, 700f)))
+            .drawBehind {
+                // engraved guilloche-style lines, very faint
+                val step = 14.dp.toPx()
+                var x = -size.height
+                while (x < size.width) {
+                    drawLine(Color.White.copy(alpha = 0.035f), Offset(x, size.height), Offset(x + size.height, 0f), strokeWidth = 1f)
+                    x += step
+                }
+                drawCircle(
+                    brush = Brush.radialGradient(listOf(Color(0x33789575), Color.Transparent), center = Offset(size.width, 0f), radius = size.width * 0.8f),
+                    radius = size.width * 0.8f,
+                    center = Offset(size.width, 0f)
+                )
+            }
+            .border(1.dp, Color.White.copy(alpha = 0.09f), shape)
+            .neoPressable(scaleTo = 0.985f, onClick = onClick)
+            .testTag("hub_shop_card")
+    ) {
+        Column(Modifier.fillMaxSize().padding(22.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    shopName.uppercase(),
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                com.example.ui.brand.ArtCardChip(34.dp)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(overline.uppercase(), color = Color(0xFFA9BE9F), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+            Text(amount, style = NeoAmountHuge, color = Color.White, maxLines = 1)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(billsText.lowercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.weight(1f))
+                if (points.size >= 2) {
+                    NeoSparkline(values = points, color = Color(0xFFA9BE9F), modifier = Modifier.width(140.dp).height(34.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCell(label: String, value: String, modifier: Modifier = Modifier) {
+    val palette = LocalIbmsPalette.current
+    Column(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(label.uppercase(), color = palette.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Text(value, color = palette.textPrimary, fontFamily = NovaDisplayFamily, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun MoneyCard(
+    overline: String,
+    amount: String,
+    note: String,
+    amountColor: Color,
+    art: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalIbmsPalette.current
+    NeoCard(modifier = modifier, onClick = onClick) {
+        Column(Modifier.padding(16.dp)) {
+            Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.align(Alignment.TopEnd)) { art() }
+                Column(Modifier.padding(top = 46.dp)) {
+                    Text(overline.uppercase(), color = palette.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, maxLines = 1)
+                    Spacer(Modifier.height(4.dp))
+                    Text(amount, style = NeoAmountLarge, color = amountColor, maxLines = 1)
+                    Text(note, color = palette.textSecondary, fontFamily = NovaBodyFamily, fontSize = 12.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+}

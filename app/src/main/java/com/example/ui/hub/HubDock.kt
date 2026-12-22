@@ -218,7 +218,7 @@ fun HubMoreContent(sections: List<HubSection>, onDismiss: () -> Unit, modifier: 
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 40.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 140.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             if (shown.isEmpty()) {

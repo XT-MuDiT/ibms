@@ -775,7 +775,8 @@ fun SalesScreen(
                                 isSupplierMode = false,
                                 partyCount = customers.size,
                                 onOpenPicker = { showPartyPicker = true },
-                                onCreateNewParty = onOpenCreateCustomer
+                                onCreateNewParty = onOpenCreateCustomer,
+                                showBalance = false
                             )
                         }
 

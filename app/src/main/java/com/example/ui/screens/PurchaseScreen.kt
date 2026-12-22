@@ -473,7 +473,7 @@ fun PurchaseScreen(
                 androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Default.Calculate,
-                        contentDescription = "Open Calculator",
+                        contentDescription = tx("Calculator kholo", "Open Calculator"),
                         tint = palette.accentPurple,
                         modifier = Modifier.size(21.dp)
                     )
@@ -534,7 +534,8 @@ fun PurchaseScreen(
                                 isSupplierMode = true,
                                 partyCount = suppliers.size,
                                 onOpenPicker = { showPartyPicker = true },
-                                onCreateNewParty = onOpenCreateSupplier
+                                onCreateNewParty = onOpenCreateSupplier,
+                                showBalance = false
                             )
                         }
 
@@ -592,7 +593,7 @@ fun PurchaseScreen(
                                     .testTag("purchase_next_to_items")
                             ) {
                                 Text(
-                                    text = if (selectedSupplier == null) "Choose Supplier First" else "Next: Add Items",
+                                    text = if (selectedSupplier == null) "Choose Supplier First" else tx("Aage: Maal jodo", "Next: Add Items"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold
                                 )
@@ -846,7 +847,7 @@ fun PurchaseScreen(
                                                     }
                                                 }
                                                 IconButton(onClick = { onRemoveCartItem(idx) }, modifier = Modifier.size(30.dp)) {
-                                                    Icon(Icons.Default.Close, contentDescription = "Remove", tint = LossCrimson, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Default.Close, contentDescription = tx("Hatao", "Remove"), tint = LossCrimson, modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                             // Inline tappable unit chips
@@ -978,7 +979,7 @@ fun PurchaseScreen(
                                         onClick = { currentStep = 0 },
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
-                                        Text("Back", fontWeight = FontWeight.Bold)
+                                        Text(tx("Peeche", "Back"), fontWeight = FontWeight.Bold)
                                     }
                                     Button(
                                         onClick = { currentStep = 2 },
@@ -1020,7 +1021,7 @@ fun PurchaseScreen(
                                             color = palette.textSecondary
                                         )
                                         OutlinedButton(onClick = { currentStep = 1 }) {
-                                            Text("Back to Add Items", fontWeight = FontWeight.Bold)
+                                            Text(tx("Wapas maal jodo", "Back to Add Items"), fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }

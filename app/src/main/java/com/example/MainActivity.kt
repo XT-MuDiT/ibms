@@ -2364,7 +2364,10 @@ private fun MainWorkspaceScreen(
         }
 
         // ── Bottom dock: stays on every tab (home, khata, maal, sab kuch); deeper screens hide it ──
+        val homeOverlayOpen = topSubRoute == null &&
+            (isGlobalSearchOpen || showShortcutEditor || drawerState.targetValue == androidx.compose.material3.DrawerValue.Open)
         val dockTab: com.example.ui.hub.DockTab? = when {
+            homeOverlayOpen -> null
             topSubRoute == null && showHubMore -> com.example.ui.hub.DockTab.MORE
             topSubRoute == null -> com.example.ui.hub.DockTab.HOME
             topSubRoute is SubRoute.Customers || topSubRoute is SubRoute.Suppliers -> com.example.ui.hub.DockTab.KHATA

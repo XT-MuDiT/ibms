@@ -267,7 +267,8 @@ fun CompactPartySelectorCard(
     isSupplierMode: Boolean,
     partyCount: Int,
     onOpenPicker: () -> Unit,
-    onCreateNewParty: () -> Unit
+    onCreateNewParty: () -> Unit,
+    showBalance: Boolean = true
 ) {
     val palette = LocalIbmsPalette.current
     CredElevatedCard(elevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
@@ -377,7 +378,7 @@ fun CompactPartySelectorCard(
                 }
             }
 
-            if (selectedParty != null) {
+            if (showBalance && selectedParty != null) {
                 val bal = selectedParty.balance
                 val isOverdueTone = (isSupplierMode && bal < 0) || (!isSupplierMode && bal > 0)
                 val badgeBg = if (isOverdueTone) LossCrimsonBg else palette.cardMuted
